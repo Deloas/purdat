@@ -1,0 +1,19 @@
+# 构建产物
+target/
+
+# 运行日志
+*.log
+logs/
+
+# 临时克隆/搬运数据
+clone-work/
+*.tmp
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+Thumbs.db
+.DS_Store
