@@ -9,7 +9,13 @@ import com.maz.rehearsal.exec.StatementJudgement;
 import com.maz.rehearsal.lock.LongTransactionPrecheck;
 import com.maz.rehearsal.lock.MdlEvidence;
 import com.maz.rehearsal.orchestrator.StatementExecution;
+import com.maz.rehearsal.workload.DbMetricsSampler;
+import com.maz.rehearsal.workload.ImpactAnalyzer;
+import com.maz.rehearsal.workload.SysbenchOutputParser;
+import com.maz.rehearsal.workload.WorkloadEvidence;
 import org.springframework.stereotype.Component;
+
+import java.math.BigDecimal;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -64,7 +70,9 @@ public class ReportAssembler {
             int lockWaitTimeoutS,
             // VS-2：执行前长事务预检快照（可为 null=未执行到预检）与 MDL 场景证据（非场景为 null）
             LongTransactionPrecheck.Snapshot precheckSnapshot,
-            MdlEvidence mdlEvidence
+            MdlEvidence mdlEvidence,
+            // VS-3：QPS_IMPACT 场景证据（非该场景为 null）
+            WorkloadEvidence workloadEvidence
     ) {}
 
     public Report assemble(AssemblyContext ctx) {
@@ -134,7 +142,7 @@ public class ReportAssembler {
         List<Report.StatementReport> statements = new ArrayList<>();
         for (StatementExecution ex : ctx.execs()) {
             statements.add(toStatementReport(ex, draftBySeq.get(ex.row().seq()),
-                    ctx.lockWaitTimeoutS(), ctx.sqlMode(), ctx.mdlEvidence()));
+                    ctx.lockWaitTimeoutS(), ctx.sqlMode(), ctx.mdlEvidence(), ctx.workloadEvidence()));
         }
 
         // ---- 指纹（排除时间戳/容器/端口/runCode；克隆方式为真实环境因子） ----
@@ -147,6 +155,7 @@ public class ReportAssembler {
 
         Report.LongTrxPrecheck precheckView = toReportPrecheck(ctx.precheckSnapshot());
         Report.MdlScenario mdlView = toMdlScenario(ctx.mdlEvidence());
+        Report.WorkloadImpact workloadView = toWorkloadImpact(ctx.workloadEvidence());
 
         Report draft = new Report(
                 "0.1", ctx.runCode(), ctx.runStatus(), conclusionLevel, verdictStatus,
@@ -157,14 +166,14 @@ public class ReportAssembler {
                 new Report.Drift(ctx.drift(), ctx.driftNote()),
                 new Report.Load("NONE", null, null),
                 batch, statements, List.of(), fingerprint, null, ctx.stageTrack(),
-                precheckView, mdlView);
+                precheckView, mdlView, workloadView);
 
         String markdown = markdownRenderer.render(draft);
         return new Report(draft.schemaVersion(), draft.runCode(), draft.status(),
                 draft.conclusionLevel(), draft.verdictStatus(), draft.createdAt(), draft.changeSet(),
                 draft.environment(), draft.cloneSection(), draft.drift(), draft.load(), draft.batch(),
                 draft.statements(), draft.timeline(), draft.fingerprint(), markdown, draft.stageTrack(),
-                draft.longTransactionPrecheck(), draft.mdlScenario());
+                draft.longTransactionPrecheck(), draft.mdlScenario(), draft.workloadImpact());
     }
 
     /** lock 包预检快照 → 报告契约；null（未走到预检）保持 null，不补 CLEAN 冒充测量。 */
@@ -199,6 +208,75 @@ public class ReportAssembler {
                 e.peakPendingMdl(), samples, e.conclusion());
     }
 
+    /** VS-3 workload 包证据 → 报告契约；非 QPS_IMPACT 场景为 null。 */
+    private Report.WorkloadImpact toWorkloadImpact(WorkloadEvidence e) {
+        if (e == null) {
+            return null;
+        }
+        var o = e.options();
+        var s = e.summary();
+        var fp = e.fingerprint();
+        var ddl = e.ddlOutcome();
+
+        List<Report.WorkloadPoint> series = new ArrayList<>();
+        for (DbMetricsSampler.Point p : e.points()) {
+            series.add(new Report.WorkloadPoint(p.offsetMs(),
+                    bd(p.qps()), bd(p.tps()), p.threadsConnected(), p.threadsRunning(),
+                    p.mdlPending(), p.lockWaits(), p.complete()));
+        }
+        List<Report.SysbenchInterval> intervals = new ArrayList<>();
+        if (e.sysbench() != null) {
+            for (SysbenchOutputParser.IntervalPoint ip : e.sysbench().intervals()) {
+                intervals.add(new Report.SysbenchInterval(ip.second(), ip.threads(),
+                        bd(ip.tps()), bd(ip.qps()), bd(ip.latencyPctMs()), bd(ip.errorsPerSec())));
+            }
+        }
+        Report.WorkloadFingerprint fingerprint = fp == null ? null
+                : new Report.WorkloadFingerprint(fp.mysqlVersion(), fp.bufferPoolBytes(),
+                        fp.flushMethod(), fp.ioCapacity(), fp.disk(), fp.diskProbeCommand(),
+                        fp.concurrency(), fp.complete(), fp.missingFields());
+
+        return new Report.WorkloadImpact(
+                o.source(), o.image(),
+                e.sysbench() == null ? null : e.sysbench().version(),
+                o.script(), o.threads(), o.durationS(), o.warmupS(), o.reportIntervalS(),
+                o.tables(), o.tableSize(), o.seed(),
+                e.preparation() == null ? null : e.preparation().runCommand(),
+                e.preparation() == null ? null : e.preparation().prepareCommand(),
+                fingerprint,
+                e.targetSchema(), e.targetTable(), e.targetSeq(),
+                e.sysbenchStartOffsetMs(), e.ddlStartOffsetMs(), e.ddlEndOffsetMs(),
+                ddl == null ? null : ddl.elapsedClientMs(),
+                e.lockAcquired(), o.ddlLockWaitTimeoutS(),
+                ddl == null ? null : ddl.errno(),
+                ddl == null ? null : ddl.sqlState(),
+                ddl == null ? null : ddl.messageRaw(),
+                s == null ? null : bd(s.baselineQps()),
+                s == null ? null : bd(s.troughQps()),
+                s == null ? null : bd(s.dropPct()),
+                s == null ? null : bd(s.recoverySeconds()),
+                s == null ? null : s.recovered(),
+                s == null ? null : s.recoveryCriterion(),
+                s == null ? null : bd(s.p99BeforeMs()),
+                s == null ? null : bd(s.p99DuringMaxMs()),
+                s == null ? null : bd(s.p99AfterMs()),
+                e.sysbench() == null ? null : bd(e.sysbench().latencyP95Ms()),
+                e.sysbench() == null ? null : bd(e.sysbench().latencyP99Ms()),
+                s == null ? null : s.peakConnections(),
+                s == null ? null : s.peakThreadsRunning(),
+                s == null ? null : s.peakMdlPending(),
+                s == null ? null : s.peakLockWaits(),
+                List.copyOf(series), List.copyOf(intervals),
+                e.sysbenchRawLog(), e.prepareLog(),
+                s == null ? null : s.conclusion(),
+                s == null ? "NONE" : s.conclusionLevel(),
+                e.caveats() == null ? List.of() : List.copyOf(e.caveats()));
+    }
+
+    private static BigDecimal bd(Double v) {
+        return v == null ? null : BigDecimal.valueOf(v);
+    }
+
     private String computeVerdict(String runStatus, List<StatementExecution> execs) {
         if ("FAILED".equals(runStatus) || "TIMEOUT".equals(runStatus)) {
             return "UNAVAILABLE";
@@ -217,7 +295,8 @@ public class ReportAssembler {
 
     private Report.StatementReport toStatementReport(StatementExecution ex, StatementDraft draft,
                                                      int lockWaitTimeoutS, String sqlMode,
-                                                     MdlEvidence mdlEvidence) {
+                                                     MdlEvidence mdlEvidence,
+                                                     WorkloadEvidence workloadEvidence) {
         var row = ex.row();
         String schema = row.objectSchema() != null ? row.objectSchema() : null;
         Report.Obj object = new Report.Obj(schema, row.objectName());
@@ -233,9 +312,18 @@ public class ReportAssembler {
         }
         Report.Parse parse = new Report.Parse(row.parseStatus(), parser, issueViews);
 
-        // MDL 场景目标语句实际使用场景级 lock_wait_timeout（可能与全局执行配置不同）
+        // MDL / QPS_IMPACT 场景目标语句实际使用场景级 lock_wait_timeout（可能与全局执行配置不同）
         boolean mdlForThis = mdlEvidence != null && mdlEvidence.targetSeq() == row.seq();
-        int effectiveLockTimeoutS = mdlForThis ? mdlEvidence.lockWaitTimeoutS() : lockWaitTimeoutS;
+        boolean workloadForThis = workloadEvidence != null
+                && workloadEvidence.targetSeq() == row.seq();
+        int effectiveLockTimeoutS;
+        if (mdlForThis) {
+            effectiveLockTimeoutS = mdlEvidence.lockWaitTimeoutS();
+        } else if (workloadForThis) {
+            effectiveLockTimeoutS = workloadEvidence.options().ddlLockWaitTimeoutS();
+        } else {
+            effectiveLockTimeoutS = lockWaitTimeoutS;
+        }
 
         Report.Execution execution;
         if (ex.outcome() != null) {

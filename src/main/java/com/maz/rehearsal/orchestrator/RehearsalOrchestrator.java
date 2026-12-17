@@ -36,6 +36,8 @@ import com.maz.rehearsal.store.MetaStore;
 import com.maz.rehearsal.store.RunRow;
 import com.maz.rehearsal.store.StatementRow;
 import com.maz.rehearsal.web.ApiDtos;
+import com.maz.rehearsal.workload.WorkloadEvidence;
+import com.maz.rehearsal.workload.WorkloadRunner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -84,6 +86,7 @@ public class RehearsalOrchestrator {
     private final ExecutorService worker;
     private final LongTransactionPrecheck longTrxPrecheck;
     private final MdlLockScenario mdlLockScenario;
+    private final WorkloadRunner workloadRunner;
 
     public RehearsalOrchestrator(AppProperties props, MetaStore store,
                                  DataSource metaDataSource, PasteChangeAdapter pasteAdapter,
@@ -95,7 +98,8 @@ public class RehearsalOrchestrator {
                                  RunRegistry registry,
                                  @Qualifier("rehearsalWorker") ExecutorService worker,
                                  LongTransactionPrecheck longTrxPrecheck,
-                                 MdlLockScenario mdlLockScenario) {
+                                 MdlLockScenario mdlLockScenario,
+                                 WorkloadRunner workloadRunner) {
         this.props = props;
         this.store = store;
         this.metaDataSource = metaDataSource;
@@ -113,6 +117,7 @@ public class RehearsalOrchestrator {
         this.worker = worker;
         this.longTrxPrecheck = longTrxPrecheck;
         this.mdlLockScenario = mdlLockScenario;
+        this.workloadRunner = workloadRunner;
     }
 
     // ---------------- 提交（同步解析 + 落库 + 入队） ----------------
@@ -185,6 +190,10 @@ public class RehearsalOrchestrator {
         Connection lockConn = null;
         CloneHandle handle = null;
         Connection cloneConn = null;
+        // VS-3 QPS_IMPACT 场景资源（finally 必须兜底清理容器/网络/采样器）
+        WorkloadRunner.Prepared wlPrepared = null;
+        WorkloadRunner.Measurement wlMeasurement = null;
+        WorkloadEvidence workloadEvidence = null;
 
         try {
             // ---- 单飞：JVM 内单线程 executor 已串行；GET_LOCK 防多实例/遗留进程 ----
@@ -327,6 +336,42 @@ public class RehearsalOrchestrator {
             }
             MdlEvidence mdlEvidence = null;
 
+            // ---- VS-3 QPS_IMPACT 场景目标解析 + 负载准备（网络/账号/sysbench prepare，不计测量窗口） ----
+            boolean workloadScenarioActive = scenario != null
+                    && "QPS_IMPACT".equalsIgnoreCase(scenario.type());
+            int workloadTargetSeq = -1;
+            String workloadSchema = null;
+            String workloadTable = null;
+            if (workloadScenarioActive) {
+                StatementRow firstObjectRow = planned.stream()
+                        .filter(r -> r.objectName() != null && !r.objectName().isBlank())
+                        .findFirst().orElse(null);
+                workloadSchema = (scenario.targetSchema() != null && !scenario.targetSchema().isBlank())
+                        ? scenario.targetSchema()
+                        : (firstObjectRow != null && firstObjectRow.objectSchema() != null
+                                && !firstObjectRow.objectSchema().isBlank()
+                                ? firstObjectRow.objectSchema() : target.defaultSchema());
+                workloadTable = (scenario.targetTable() != null && !scenario.targetTable().isBlank())
+                        ? scenario.targetTable()
+                        : (firstObjectRow == null ? null : firstObjectRow.objectName());
+                if (workloadTable == null || workloadTable.isBlank()) {
+                    throw new OrchestratorFailure("WORKLOAD_TARGET_UNRESOLVED",
+                            "QPS_IMPACT 场景需要目标表：请求未给 targetTable，且 DDL 未解析出对象");
+                }
+                workloadTargetSeq = firstObjectRow != null
+                        ? firstObjectRow.seq()
+                        : (planned.isEmpty() ? -1 : planned.get(0).seq());
+                // prepare 造数（串行纪律：此刻机器上无其他压测；准备阶段本身不是计时测量）
+                wlPrepared = workloadRunner.prepare(scenario, props, handle,
+                        workloadSchema, workloadTable, workloadTargetSeq);
+                log.info("[run {}] QPS_IMPACT 场景就绪 target={}.{} targetSeq={} source={} "
+                                + "threads={} duration={}s tableSize={} seed={}",
+                        runCode, workloadSchema, workloadTable, workloadTargetSeq,
+                        wlPrepared.options().source(), wlPrepared.options().threads(),
+                        wlPrepared.options().durationS(), wlPrepared.options().tableSize(),
+                        wlPrepared.options().seed());
+            }
+
             // ---- S5 RUNNING：按 seq 顺序执行，首败即停，剩余记 SKIPPED ----
             progress.status("RUNNING");
             progress.stageStart("EXECUTE", "顺序执行 " + planned.size() + " 条");
@@ -381,6 +426,8 @@ public class RehearsalOrchestrator {
 
                 // VS-2：目标 seq 套 MDL 夹具（预挂长事务 → 短 lock_wait_timeout → 旁路探针）
                 boolean mdlForThis = mdlScenarioActive && row.seq() == mdlTargetSeq;
+                // VS-3：目标 seq 套 QPS_IMPACT 夹具（sysbench 混合负载 + 秒级采样 + DDL 窗口对齐）
+                boolean workloadForThis = workloadScenarioActive && row.seq() == workloadTargetSeq;
                 MdlLockScenario.Active mdlActive = null;
                 StatementOutcome outcome;
                 try {
@@ -396,7 +443,21 @@ public class RehearsalOrchestrator {
                         // 必须紧贴 execute：先启动旁路阻塞探针，再提交排队 DDL
                         mdlLockScenario.beforeDdl(mdlActive);
                     }
+                    if (workloadForThis) {
+                        // 采样器 + sysbench 启动后先预热；markDdlStart 紧贴 execute，保证窗口对齐
+                        wlMeasurement = workloadRunner.start(wlPrepared);
+                        wlMeasurement.warmup();
+                        wlMeasurement.markDdlStart();
+                        // 负载下 DDL 抢不到 MDL 时用场景显式上限，超时如实记为未获锁，不美化
+                        ddlLockTimeoutS = wlPrepared.options().ddlLockWaitTimeoutS();
+                    }
                     outcome = executor.execute(cloneConn, row.rawSql(), ddlLockTimeoutS);
+                    if (workloadForThis) {
+                        wlMeasurement.markDdlEnd();
+                        // collect 等 sysbench 自然结束（duration 覆盖恢复曲线），随后关采样器
+                        workloadEvidence = wlMeasurement.collect(outcome);
+                        wlMeasurement = null;
+                    }
                     if (mdlForThis) {
                         // collect 会等探针超时返回（2s），必须在 close/ROLLBACK 之前，否则探针会提前获锁
                         mdlEvidence = mdlLockScenario.collect(mdlActive, row.seq(), outcome);
@@ -404,6 +465,14 @@ public class RehearsalOrchestrator {
                 } finally {
                     if (mdlActive != null) {
                         mdlLockScenario.close(mdlActive);
+                    }
+                    if (wlMeasurement != null) {
+                        // 异常路径取消负载/关采样器；容器与网络由外层 finally 的 workloadRunner.cleanup 删
+                        try {
+                            wlMeasurement.close();
+                        } catch (Exception wlCloseError) {
+                            log.warn("[run {}] 测量会话关闭异常: {}", runCode, wlCloseError.getMessage());
+                        }
                     }
                 }
 
@@ -460,7 +529,8 @@ public class RehearsalOrchestrator {
                     env.flushMethod(), env.ioCapacity(), env.changeBuffering(),
                     "docker-desktop/WSL2 overlayfs, 未独立标定",
                     handle, drift, driftNote, execs, track, plannedDrafts(planned),
-                    props.execution().lockWaitTimeoutS(), precheckSnapshot, mdlEvidence);
+                    props.execution().lockWaitTimeoutS(), precheckSnapshot, mdlEvidence,
+                    workloadEvidence);
 
             long agg0 = System.nanoTime();
             Report report = assembler.assemble(ctx);
@@ -497,6 +567,17 @@ public class RehearsalOrchestrator {
             progress.errorCode(code);
             progress.errorMessage(message);
         } finally {
+            // VS-3：先停采样/负载会话，再删 sysbench 容器与 rhbench 网络（必须在克隆容器删除前断网）
+            if (wlMeasurement != null) {
+                try { wlMeasurement.close(); } catch (Exception ignored) { }
+            }
+            if (wlPrepared != null) {
+                try {
+                    workloadRunner.cleanup(wlPrepared);
+                } catch (Exception wlCleanupError) {
+                    log.warn("[run {}] QPS_IMPACT 资源清理失败: {}", runCode, wlCleanupError.getMessage());
+                }
+            }
             if (cloneConn != null) {
                 try { cloneConn.close(); } catch (Exception ignored) { }
             }

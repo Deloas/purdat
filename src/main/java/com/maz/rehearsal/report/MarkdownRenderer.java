@@ -148,6 +148,10 @@ public class MarkdownRenderer {
             sb.append("\n");
         }
 
+        if (r.workloadImpact() != null) {
+            appendWorkloadImpact(sb, r.workloadImpact());
+        }
+
         sb.append("## 语句判决\n\n");
         if (r.statements() != null) {
             for (Report.StatementReport s : r.statements()) {
@@ -207,6 +211,131 @@ public class MarkdownRenderer {
             sb.append("- 复现命令：`").append(r.fingerprint().reproduceCommand()).append("`\n");
         }
         return sb.toString();
+    }
+
+    /** VS-3 QPS_IMPACT 章节：结论 → 复现参数 → 指纹 → DDL 窗口 → 峰值/延迟 → 时序 → 原始日志。 */
+    private void appendWorkloadImpact(StringBuilder sb, Report.WorkloadImpact w) {
+        sb.append("## QPS 影响测量（VS-3）\n\n");
+        sb.append("- 结论级别：**").append(nullToDash(w.conclusionLevel())).append("**");
+        sb.append("；负载源：").append(nullToDash(w.source())).append(" / ")
+                .append(nullToDash(w.script())).append("；sysbench ")
+                .append(nullToDash(w.sysbenchVersion())).append("\n");
+        if (w.conclusion() != null && !w.conclusion().isBlank()) {
+            sb.append("\n> ").append(w.conclusion()).append("\n");
+        }
+
+        sb.append("\n### 复现参数\n\n| 项 | 值 |\n|---|---|\n");
+        sb.append("| image | `").append(nullToDash(w.sourceImage())).append("` |\n");
+        sb.append("| threads（并发度） | ").append(w.threads()).append(" |\n");
+        sb.append("| duration / warmup / reportInterval | ").append(w.durationS())
+                .append(" s / ").append(w.warmupS()).append(" s / ")
+                .append(w.reportIntervalS()).append(" s |\n");
+        sb.append("| tables / tableSize / seed | ").append(w.tables()).append(" / ")
+                .append(w.tableSize()).append(" / ").append(w.seed()).append(" |\n");
+        sb.append("| 目标 | `").append(nullToDash(w.targetSchema())).append("`.`")
+                .append(nullToDash(w.targetTable())).append("`（语句 #").append(w.targetSeq()).append("） |\n");
+        sb.append("| 恢复判据 | ").append(nullToDash(w.recoveryCriterion())).append(" |\n");
+        if (w.runCommand() != null) {
+            sb.append("\n运行命令：\n\n```bash\n").append(w.runCommand()).append("\n```\n");
+        }
+        if (w.prepareCommand() != null) {
+            sb.append("\n造数命令：\n\n```bash\n").append(w.prepareCommand()).append("\n```\n");
+        }
+
+        sb.append("\n### 性能指纹（六项必需）\n\n");
+        Report.WorkloadFingerprint f = w.fingerprint();
+        if (f == null) {
+            sb.append("指纹采集失败，本轮数字不得视为完整实测。\n");
+        } else {
+            sb.append("| 字段 | 值 |\n|---|---|\n");
+            sb.append("| MySQL 版本 | ").append(nullToDash(f.mysqlVersion())).append(" |\n");
+            sb.append("| innodb_buffer_pool_size | ").append(f.bufferPoolBytes() == null
+                    ? "—" : f.bufferPoolBytes() + " B").append(" |\n");
+            sb.append("| innodb_flush_method | ").append(nullToDash(f.flushMethod())).append(" |\n");
+            sb.append("| innodb_io_capacity | ").append(f.ioCapacity() == null ? "—" : f.ioCapacity()).append(" |\n");
+            sb.append("| 磁盘类型/取证 | ").append(nullToDash(f.disk())).append(" |\n");
+            sb.append("| 并发度 concurrency | ").append(f.concurrency()).append(" |\n");
+            sb.append("| 完整性 | **").append(f.complete() ? "齐全" : "缺失")
+                    .append("**；missing=").append(f.missingFields() == null ? "[]" : f.missingFields())
+                    .append(" |\n");
+            if (f.diskProbeCommand() != null) {
+                sb.append("\n磁盘取证命令：`").append(f.diskProbeCommand().replace("`", "'")).append("`\n");
+            }
+        }
+
+        sb.append("\n### DDL 窗口与关键指标\n\n");
+        sb.append("| 项 | 值 |\n|---|---|\n");
+        sb.append("| DDL 窗口 offset | ").append(w.ddlStartOffsetMs()).append(" → ")
+                .append(w.ddlEndOffsetMs()).append(" ms；客户端等待 ")
+                .append(w.ddlWaitedClientMs() == null ? "—" : w.ddlWaitedClientMs() + " ms").append(" |\n");
+        sb.append("| 是否获锁并执行 | **").append(Boolean.TRUE.equals(w.lockAcquired()) ? "是" : "否")
+                .append("**；lock_wait_timeout 上限 ").append(w.ddlLockWaitTimeoutCapS()).append(" s |\n");
+        sb.append("| errno / SQLSTATE | ").append(w.ddlErrno() == null ? "—" : w.ddlErrno())
+                .append(" / ").append(nullToDash(w.ddlSqlstate())).append(" |\n");
+        if (w.ddlMessageRaw() != null && !w.ddlMessageRaw().isBlank()) {
+            sb.append("| 错误原文 | `").append(w.ddlMessageRaw().replace("`", "'")).append("` |\n");
+        }
+        sb.append("| baselineQps（DDL 前中位数，服务端 Com_* 差分） | ").append(num(w.baselineQps())).append(" |\n");
+        sb.append("| troughQps（窗口谷底，服务端 Com_* 差分） | ").append(num(w.troughQps())).append(" |\n");
+        sb.append("| dropPct | ").append(w.dropPct() == null ? "—" : num(w.dropPct()) + "%").append(" |\n");
+        sb.append("| recovered / recoverySeconds | ").append(w.recovered())
+                .append(" / ").append(w.recoverySeconds() == null ? "—" : num(w.recoverySeconds()) + " s").append(" |\n");
+        sb.append("| P99 延迟 前/窗口峰值/后（sysbench 秒级） | ").append(num(w.p99BeforeMs()))
+                .append(" / ").append(num(w.p99DuringMaxMs())).append(" / ")
+                .append(num(w.p99AfterMs())).append(" ms |\n");
+        sb.append("| 全程 P95 / P99（sysbench 末段，P95 可能为直方图近似） | ")
+                .append(num(w.p95WholeRunMs())).append(" / ").append(num(w.p99WholeRunMs())).append(" ms |\n");
+        sb.append("| 峰值 连接/运行线程/MDL PENDING/锁等待 | ").append(w.peakConnections())
+                .append(" / ").append(w.peakThreadsRunning()).append(" / ")
+                .append(w.peakMdlPending()).append(" / ").append(w.peakLockWaits()).append(" |\n");
+
+        if (w.series() != null && !w.series().isEmpty()) {
+            sb.append("\n### 服务端秒级时序（SHOW GLOBAL STATUS 差分；DDL 窗口行加粗）\n\n");
+            sb.append("| offsetMs | QPS | TPS | conn | running | MDL pending | lock waits |\n");
+            sb.append("|---|---|---|---|---|---|---|\n");
+            for (Report.WorkloadPoint p : w.series()) {
+                boolean inDdl = p.offsetMs() >= w.ddlStartOffsetMs() && p.offsetMs() <= w.ddlEndOffsetMs();
+                String prefix = inDdl ? "**" : "";
+                String suffix = inDdl ? "**" : "";
+                sb.append("| ").append(prefix).append(p.offsetMs()).append(suffix)
+                        .append(" | ").append(prefix).append(num(p.qps())).append(suffix)
+                        .append(" | ").append(prefix).append(num(p.tps())).append(suffix)
+                        .append(" | ").append(p.threadsConnected() == null ? "—" : prefix + p.threadsConnected() + suffix)
+                        .append(" | ").append(p.threadsRunning() == null ? "—" : prefix + p.threadsRunning() + suffix)
+                        .append(" | ").append(p.mdlPending() == null ? "—" : prefix + p.mdlPending() + suffix)
+                        .append(" | ").append(p.lockWaits() == null ? "—" : prefix + p.lockWaits() + suffix)
+                        .append(" |\n");
+            }
+        }
+
+        if (w.sysbenchIntervals() != null && !w.sysbenchIntervals().isEmpty()) {
+            sb.append("\n### sysbench 客户端 interval（P99）\n\n");
+            sb.append("| s | tps | qps | P99 ms | err/s |\n|---|---|---|---|---|\n");
+            for (Report.SysbenchInterval i : w.sysbenchIntervals()) {
+                sb.append("| ").append(i.second()).append(" | ").append(num(i.tps()))
+                        .append(" | ").append(num(i.qps())).append(" | ")
+                        .append(num(i.latencyP99Ms())).append(" | ")
+                        .append(num(i.errorsPerSec())).append(" |\n");
+            }
+        }
+
+        if (w.caveats() != null && !w.caveats().isEmpty()) {
+            sb.append("\n### 口径与注意事项\n\n");
+            for (String c : w.caveats()) {
+                sb.append("- ").append(c).append("\n");
+            }
+        }
+
+        if (w.sysbenchRawLog() != null && !w.sysbenchRawLog().isBlank()) {
+            sb.append("\n<details><summary>sysbench 原始输出</summary>\n\n```text\n")
+                    .append(w.sysbenchRawLog().replace("```", "'''"))
+                    .append("\n```\n\n</details>\n");
+        }
+        sb.append("\n");
+    }
+
+    private static String num(java.math.BigDecimal v) {
+        return v == null ? "—" : v.stripTrailingZeros().toPlainString();
     }
 
     /**
