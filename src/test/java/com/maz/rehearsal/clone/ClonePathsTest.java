@@ -2,14 +2,12 @@ package com.maz.rehearsal.clone;
 
 import org.junit.jupiter.api.Test;
 
-import java.nio.file.Path;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * CLONE 物理路径资源命名/路径规则单测（VS-2）：
- * runCode 消毒、容器/helper/卷命名、donor 目录拼接（尾斜杠/相对路径）、宿主中转目录绝对化。
+ * CLONE 物理路径资源命名/路径规则单测（VS-2 + VS-2.1 共享卷直写）：
+ * runCode 消毒、容器/共享卷命名、donor 挂载点规范化、卷内副本 datadir 映射。
  */
 class ClonePathsTest {
 
@@ -25,32 +23,41 @@ class ClonePathsTest {
     }
 
     @Test
-    void containerHelperAndVolumeNamesAreUniqueAndPrefixed() {
+    void containerAndStageVolumeNamesAreUniqueAndPrefixed() {
         assertEquals("rh-run-rh-20261217-0007",
                 ClonePaths.containerName("rh-run-", SUFFIX));
-        assertEquals("rh-run-cp-rh-20261217-0007",
-                ClonePaths.helperContainerName("rh-run-", SUFFIX));
-        assertEquals("rh-clone-rh-20261217-0007", ClonePaths.volumeName(SUFFIX));
+        // 共享卷是 fixture 级固定名（跨 run 复用），未配置时回退 slice-clone-stage
+        assertEquals("slice-clone-stage", ClonePaths.stageVolume(null));
+        assertEquals("slice-clone-stage", ClonePaths.stageVolume("  "));
+        assertEquals("my-stage", ClonePaths.stageVolume(" my-stage "));
     }
 
     @Test
-    void donorDirNormalizesBase() {
-        assertEquals("/tmp/rh-clone-rh-20261217-0007", ClonePaths.donorDir("/tmp", SUFFIX));
+    void donorDirNormalizesCloneBase() {
+        assertEquals("/clone-target/rh-clone-rh-20261217-0007",
+                ClonePaths.donorDir("/clone-target", SUFFIX));
         // 尾斜杠去除，避免出现双斜杠
-        assertEquals("/tmp/rh-clone-rh-20261217-0007", ClonePaths.donorDir("/tmp/", SUFFIX));
+        assertEquals("/clone-target/rh-clone-rh-20261217-0007",
+                ClonePaths.donorDir("/clone-target/", SUFFIX));
         // 相对父目录补前导斜杠（容器内路径必须绝对）
-        assertEquals("/tmp/rh-clone-rh-20261217-0007", ClonePaths.donorDir("tmp", SUFFIX));
-        // 空值回退 /tmp
-        assertEquals("/tmp/rh-clone-rh-20261217-0007", ClonePaths.donorDir("  ", SUFFIX));
+        assertEquals("/clone-target/rh-clone-rh-20261217-0007",
+                ClonePaths.donorDir("clone-target", SUFFIX));
+        // 空值回退 /clone-target（VS-2.1 共享卷挂载点）
+        assertEquals("/clone-target/rh-clone-rh-20261217-0007",
+                ClonePaths.donorDir("  ", SUFFIX));
+        // 旧配置 /tmp 仍然按值拼接（由前置探针决定可写性，不做强制迁移）
+        assertEquals("/tmp/rh-clone-rh-20261217-0007", ClonePaths.donorDir("/tmp", SUFFIX));
     }
 
     @Test
-    void hostStageIsAbsoluteAndScopedBySuffix() {
-        Path p = ClonePaths.hostStage("target/clone-stage", SUFFIX);
-        assertTrue(p.isAbsolute(), "宿主中转目录必须绝对化，避免 docker cp 受工作目录影响");
-        assertTrue(p.endsWith(Path.of("target", "clone-stage", SUFFIX)),
-                "实际: " + p);
-        Path fallback = ClonePaths.hostStage(null, SUFFIX);
-        assertTrue(fallback.endsWith(Path.of("target", "clone-stage", SUFFIX)));
+    void clonedDatadirMapsToVolumeSubdirUnderMysqlMount() {
+        // donor 内 /clone-target/rh-clone-x 与最终容器 /var/lib/mysql/rh-clone-x
+        // 是同一个共享卷里的同一个副本目录（仅挂载点不同）
+        assertEquals("/var/lib/mysql/rh-clone-rh-20261217-0007",
+                ClonePaths.clonedDatadirInContainer("/clone-target", SUFFIX));
+        assertEquals("/var/lib/mysql/rh-clone-rh-20261217-0007",
+                ClonePaths.clonedDatadirInContainer("/clone-target/", SUFFIX));
+        assertEquals("/var/lib/mysql/rh-clone-rh-20261217-0007",
+                ClonePaths.clonedDatadirInContainer(null, SUFFIX));
     }
 }

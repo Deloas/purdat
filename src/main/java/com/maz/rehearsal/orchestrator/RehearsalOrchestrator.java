@@ -248,7 +248,7 @@ public class RehearsalOrchestrator {
                     cc.bufferPoolBytes(), cc.containerNamePrefix(), cc.startupTimeoutS(),
                     cc.batchSize(), cc.fetchSize(),
                     effectiveRequestedMethod, cc.logicalFallback(),
-                    cc.sourceContainer(), cc.donorCloneBase(), cc.stagingDir());
+                    cc.sourceContainer(), cc.donorCloneBase(), cc.stageVolume());
             handle = provisioner.provision(cloneRequest);
             var stats = handle.stats();
             // clone_method 落实际路径（CLONE/LOGICAL）；降级时与请求路径不同，报告另存 fallbackReason
@@ -264,7 +264,7 @@ public class RehearsalOrchestrator {
                                         ? "（" + handle.physicalCloneBytes() + " B，含固定税）" : ""),
                         "OK", handle.physicalCloneMs() == null ? 0L : handle.physicalCloneMs()));
                 progress.addPoint(new Report.StageTrackPoint("DATADIR_PREPARE",
-                        "datadir 搬运/卷/chown/清 auto.cnf", "OK",
+                        "清 auto.cnf/pid/sock（共享卷直写，无宿主中转）", "OK",
                         handle.datadirPrepareMs() == null ? 0L : handle.datadirPrepareMs()));
             } else {
                 progress.addPoint(new Report.StageTrackPoint("LOGICAL_CLONE",

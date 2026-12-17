@@ -70,7 +70,7 @@ public class DockerCloneProvisioner implements CloneProvisioner {
                         + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai",
                 System.currentTimeMillis(), warnings, null, tStartContainer, 0, 0,
                 ClonePathPolicy.LOGICAL, ClonePathPolicy.LOGICAL, null,
-                null, null, null, null, null, null, null);
+                null, null, null, null, null, null);
 
         long c0 = System.currentTimeMillis();
         List<CloneStats.TableCloneStat> cloned = cloner.cloneData(req, base);
@@ -84,7 +84,7 @@ public class DockerCloneProvisioner implements CloneProvisioner {
                 base.user(), base.password(), base.schema(), base.jdbcUrl(),
                 base.startedAtEpochMs(), warnings, stats, tStartContainer, logicalMs, verifyMs,
                 ClonePathPolicy.LOGICAL, ClonePathPolicy.LOGICAL, null,
-                null, null, null, null, null, null, null);
+                null, null, null, null, null, null);
     }
 
     @Override

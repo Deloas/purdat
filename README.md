@@ -18,7 +18,7 @@
 powershell -NoProfile -ExecutionPolicy Bypass -File <repo-root>\scripts\setup-source.ps1
 ```
 
-脚本幂等：不存在则 `docker run` 起名为 `slice-src` 的 `mysql:8.0` 容器（root 密码 `exp`，`innodb_buffer_pool_size=512MiB`），等待就绪后加载仓库 `experiments/exp3_setup.sql`、`exp3_fill.sql` 并调用 `CALL exp3.exp3_fill(100000)`。完成后 `exp3.orders` 为 100000 行。重复执行会 TRUNCATE 重灌。
+脚本幂等：不存在则创建两个命名卷 `slice-src-data`（挂 `/var/lib/mysql`，datadir）与 `slice-clone-stage`（挂 `/clone-target`，VS-2.1 物理克隆共享落点），再 `docker run` 起名为 `slice-src` 的 `mysql:8.0` 容器（root 密码 `exp`，`innodb_buffer_pool_size=512MiB`），等待就绪后加载仓库 `experiments/exp3_setup.sql`、`exp3_fill.sql` 并调用 `CALL exp3.exp3_fill(100000)`。完成后 `exp3.orders` 为 100000 行。重复执行会 TRUNCATE 重灌；已存在但缺少 `/clone-target` 挂载的旧容器会被告警提示（CLONE 路径此时自动降级 LOGICAL，重建容器后获得直写能力）。
 
 ### 1.2 元数据库 rehearsal-meta（端口 13307，存 6 张表与报告快照）
 
@@ -52,7 +52,7 @@ mvn -o -DskipTests package
 java -jar target\db-rehearsal-0.1.0.jar
 ```
 
-单元测试（58 个纯 JUnit5 用例，覆盖 AC-7 切分 fixture、H1 聚合、1845/1846 message 解析、探测 SQL、重建判决、binlog 增量、指纹稳定性）：
+单元测试（80 个纯 JUnit5 用例，覆盖 AC-7 切分 fixture、H1 聚合、1845/1846 message 解析、探测 SQL、重建判决、binlog 增量、指纹稳定性、克隆路径/命名规则、CLONE→LOGICAL 路由降级编排、长事务预检与 MDL 结论）：
 
 ```powershell
 mvn -o test
@@ -150,3 +150,11 @@ docker stop slice-src rehearsal-meta
 ```
 
 不要删除 `rehearsal-meta` 容器，除非你想让 Flyway 与全部运行历史从头初始化；`slice-src` 中的 `orders` 始终是 100000 行且不含 `channel` 列（所有 DDL 只打在一次性克隆容器上）。
+
+---
+
+## 4. VS-2/VS-2.1 补充：CLONE 物理克隆、MDL 场景与搬运税治理
+
+- 克隆默认走物理路径（`app.clone.method=CLONE`）：在 `slice-src` 内 `CLONE LOCAL DATA DIRECTORY='/clone-target/rh-clone-<suffix>'`，数据直接写入共享命名卷 `slice-clone-stage`；一次性实例把同一卷挂到 `/var/lib/mysql` 并以卷内副本子目录作为 `--datadir`。CLONE 失败且 `app.clone.logical-fallback=true` 时自动降级 VS-1 逻辑克隆，请求/实际路径与降级原因写入报告 JSON/Markdown。
+- VS-2.1 已移除旧的「docker cp 到 Windows 宿主 → 命名卷 → 递归 chown」中转。同机同请求配对实测（RH-20261217-0014 改造前 → RH-20261217-0015 改造后）：`datadirPrepareMs` 9588 → 343 ms（−96.4%），run 总耗时 17636 → 8698 ms（−50.7%），COUNT/CHECKSUM 一致；降级实测 RH-20261217-0016（`CLONE_STAGE_NOT_MOUNTED` → LOGICAL 成功）。完整指纹、口径与被否的远程 CLONE INSTANCE 方案见 [`e2e-evidence/clone-tax-comparison.md`](e2e-evidence/clone-tax-comparison.md)。
+- MDL/长事务实测场景与 VS-2 批次证据见 `e2e-evidence/run-a…run-i` 与 `e2e-evidence/app-log-excerpt.txt`。
