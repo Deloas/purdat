@@ -35,12 +35,21 @@ app:
     buffer-pool-bytes: 536870912
     container-name-prefix: rh-run-
     startup-timeout-s: 90
-    # 逻辑克隆批量写（规格 §0 决策：SHOW CREATE + JDBC 批量写）
+    # 逻辑克隆批量写（兜底路径：SHOW CREATE + JDBC 批量写）
     batch-size: 1000
     fetch-size: 1000
+    # VS-2：CLONE LOCAL DATA DIRECTORY 为默认主路径（实验记录 §4.7/§6.6，120 万行 7.3x）
+    method: ${CLONE_METHOD:CLONE}   # CLONE（默认）| LOGICAL（强制走逻辑克隆）
+    logical-fallback: true          # CLONE 前置条件不满足/执行失败时自动降级 LOGICAL
+    source-container: slice-src     # donor 容器（CLONE LOCAL 在此容器内执行，只写其 /tmp 副本）
+    donor-clone-base: /tmp          # 克隆目标父目录；最终目录必须不存在且 mysql(uid 999) 可写
+    staging-dir: target/clone-stage # 宿主侧中转（docker cp donor:/tmp/... → 命名卷），已 gitignore
   execution:
     lock-wait-timeout-s: 5    # 预演会话刻意短，快速失败
     hard-timeout-s: 900
+    # VS-2 执行前 innodb_trx 长事务预检：age >= 该值即命中；非 MDL 演练命中且 block-ddl=true 时不直接跑
+    long-trx-threshold-s: 3
+    long-trx-block-ddl: true
   bench-lock-name: db_rehearsal_bench
 
 logging:

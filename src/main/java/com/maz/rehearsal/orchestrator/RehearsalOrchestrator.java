@@ -3,6 +3,7 @@ package com.maz.rehearsal.orchestrator;
 import com.maz.rehearsal.adapter.ExtractedScript;
 import com.maz.rehearsal.adapter.PasteChangeAdapter;
 import com.maz.rehearsal.clone.CloneHandle;
+import com.maz.rehearsal.clone.ClonePathPolicy;
 import com.maz.rehearsal.clone.CloneProvisioner;
 import com.maz.rehearsal.clone.CloneRequest;
 import com.maz.rehearsal.clone.LogicalCloner;
@@ -22,6 +23,9 @@ import com.maz.rehearsal.exec.RebuildJudge;
 import com.maz.rehearsal.exec.StatementExecutor;
 import com.maz.rehearsal.exec.StatementJudgement;
 import com.maz.rehearsal.exec.StatementOutcome;
+import com.maz.rehearsal.lock.LongTransactionPrecheck;
+import com.maz.rehearsal.lock.MdlEvidence;
+import com.maz.rehearsal.lock.MdlLockScenario;
 import com.maz.rehearsal.metrics.BinlogPosition;
 import com.maz.rehearsal.metrics.EvidenceCollector;
 import com.maz.rehearsal.metrics.H1TableIdAggregator;
@@ -78,6 +82,8 @@ public class RehearsalOrchestrator {
     private final ReversibilityClassifier reversibilityClassifier;
     private final RunRegistry registry;
     private final ExecutorService worker;
+    private final LongTransactionPrecheck longTrxPrecheck;
+    private final MdlLockScenario mdlLockScenario;
 
     public RehearsalOrchestrator(AppProperties props, MetaStore store,
                                  DataSource metaDataSource, PasteChangeAdapter pasteAdapter,
@@ -87,7 +93,9 @@ public class RehearsalOrchestrator {
                                  RebuildJudge judge, ReportAssembler assembler,
                                  ReversibilityClassifier reversibilityClassifier,
                                  RunRegistry registry,
-                                 @Qualifier("rehearsalWorker") ExecutorService worker) {
+                                 @Qualifier("rehearsalWorker") ExecutorService worker,
+                                 LongTransactionPrecheck longTrxPrecheck,
+                                 MdlLockScenario mdlLockScenario) {
         this.props = props;
         this.store = store;
         this.metaDataSource = metaDataSource;
@@ -103,6 +111,8 @@ public class RehearsalOrchestrator {
         this.reversibilityClassifier = reversibilityClassifier;
         this.registry = registry;
         this.worker = worker;
+        this.longTrxPrecheck = longTrxPrecheck;
+        this.mdlLockScenario = mdlLockScenario;
     }
 
     // ---------------- 提交（同步解析 + 落库 + 入队） ----------------
@@ -157,14 +167,19 @@ public class RehearsalOrchestrator {
         log.info("[submit] {} orderId={} statements={} seed={}", runCode, orderId,
                 extracted.statements().size(), seed);
 
-        worker.submit(() -> executeRun(runCode, runId, orderId, effectiveSqlMode, seed, req.declaredSchemaHash()));
+        String requestedCloneMethod = (req.cloneMethod() == null || req.cloneMethod().isBlank())
+                ? null : req.cloneMethod().trim();
+        ApiDtos.ScenarioRequest scenario = req.scenario();
+        worker.submit(() -> executeRun(runCode, runId, orderId, effectiveSqlMode, seed,
+                req.declaredSchemaHash(), requestedCloneMethod, scenario));
         return runCode;
     }
 
     // ---------------- 异步执行状态机 ----------------
 
     private void executeRun(String runCode, long runId, long orderId,
-                            String sqlMode, long seed, String declaredHash) {
+                            String sqlMode, long seed, String declaredHash,
+                            String requestedCloneMethod, ApiDtos.ScenarioRequest scenario) {
         RunRegistry.Progress progress = registry.get(runCode);
         long wallStart = System.currentTimeMillis();
         Connection lockConn = null;
@@ -225,27 +240,92 @@ public class RehearsalOrchestrator {
             store.updateStatus(runId, "CLONING", null, null);
 
             AppProperties.Clone cc = props.cloneConfig();
+            // 单次请求可覆盖克隆路径；未指定时取 app.clone.method（默认 CLONE）
+            String effectiveRequestedMethod = requestedCloneMethod != null
+                    ? requestedCloneMethod : cc.method();
             CloneRequest cloneRequest = new CloneRequest(runCode, target, objects,
                     target.defaultSchema(), cc.image(), cc.rootPassword(), cc.hostPort(),
                     cc.bufferPoolBytes(), cc.containerNamePrefix(), cc.startupTimeoutS(),
-                    cc.batchSize(), cc.fetchSize());
+                    cc.batchSize(), cc.fetchSize(),
+                    effectiveRequestedMethod, cc.logicalFallback(),
+                    cc.sourceContainer(), cc.donorCloneBase(), cc.stagingDir());
             handle = provisioner.provision(cloneRequest);
             var stats = handle.stats();
-            store.updateCloneStats(runId, "LOGICAL", stats.rowsCloned(),
+            // clone_method 落实际路径（CLONE/LOGICAL）；降级时与请求路径不同，报告另存 fallbackReason
+            store.updateCloneStats(runId, handle.actualMethod(), stats.rowsCloned(),
                     stats.dataBytes(), stats.indexBytes());
 
             progress.addPoint(new Report.StageTrackPoint("START_CONTAINER",
-                    "起临时实例", "OK", handle.startContainerMs()));
-            progress.addPoint(new Report.StageTrackPoint("LOGICAL_CLONE",
-                    "逻辑克隆 " + stats.rowsCloned() + " 行", "OK", handle.logicalCloneMs()));
+                    "起临时实例（" + handle.actualMethod() + "）", "OK", handle.startContainerMs()));
+            if (ClonePathPolicy.CLONE.equals(handle.actualMethod())) {
+                progress.addPoint(new Report.StageTrackPoint("PHYSICAL_CLONE",
+                        "CLONE LOCAL 物理克隆"
+                                + (handle.physicalCloneBytes() != null
+                                        ? "（" + handle.physicalCloneBytes() + " B，含固定税）" : ""),
+                        "OK", handle.physicalCloneMs() == null ? 0L : handle.physicalCloneMs()));
+                progress.addPoint(new Report.StageTrackPoint("DATADIR_PREPARE",
+                        "datadir 搬运/卷/chown/清 auto.cnf", "OK",
+                        handle.datadirPrepareMs() == null ? 0L : handle.datadirPrepareMs()));
+            } else {
+                progress.addPoint(new Report.StageTrackPoint("LOGICAL_CLONE",
+                        "逻辑克隆 " + stats.rowsCloned() + " 行", "OK", handle.logicalCloneMs()));
+            }
             progress.addPoint(new Report.StageTrackPoint("VERIFY",
-                    "校验（COUNT/CHECKSUM）", "OK", handle.verifyMs()));
+                    "ANALYZE + 校验（COUNT/CHECKSUM）", "OK", handle.verifyMs()));
 
             // ---- S4：克隆会话受控 sql_mode + p_s 采集开关 ----
             cloneConn = cloner.openClone(handle);
             executor.applySessionSqlMode(cloneConn, sqlMode);
             evidence.enableInstruments(cloneConn);
             long threadId = evidence.currentThreadId(cloneConn);
+
+            // ---- S4.5 执行前长事务预检（VS-2）：扫描 DDL 目标实例 innodb_trx ----
+            long trxThresholdS = props.execution().longTrxThresholdS();
+            LongTransactionPrecheck.Snapshot precheckSnapshot = longTrxPrecheck.scan(
+                    cloneConn, trxThresholdS, false, props.execution().longTrxBlockDdl());
+            boolean precheckBlocked = precheckSnapshot.ddlBlocked();
+            if (precheckBlocked) {
+                log.warn("[run {}] 长事务预检 BLOCKED：{}", runCode, precheckSnapshot.warning());
+            }
+
+            // ---- VS-2 MDL_LOCK_WAIT 场景目标解析（可选；不引入 sysbench/QPS） ----
+            boolean mdlScenarioActive = scenario != null
+                    && "MDL_LOCK_WAIT".equalsIgnoreCase(scenario.type());
+            int mdlTargetSeq = -1;
+            String mdlSchema = null;
+            String mdlTable = null;
+            int mdlLockTimeoutS = props.execution().lockWaitTimeoutS();
+            long mdlWarmupMs = Math.max(4000L, (trxThresholdS + 1) * 1000L);
+            if (mdlScenarioActive) {
+                StatementRow firstObjectRow = planned.stream()
+                        .filter(r -> r.objectName() != null && !r.objectName().isBlank())
+                        .findFirst().orElse(null);
+                mdlSchema = (scenario.targetSchema() != null && !scenario.targetSchema().isBlank())
+                        ? scenario.targetSchema()
+                        : (firstObjectRow != null && firstObjectRow.objectSchema() != null
+                                && !firstObjectRow.objectSchema().isBlank()
+                                ? firstObjectRow.objectSchema() : target.defaultSchema());
+                mdlTable = (scenario.targetTable() != null && !scenario.targetTable().isBlank())
+                        ? scenario.targetTable()
+                        : (firstObjectRow == null ? null : firstObjectRow.objectName());
+                if (mdlTable == null || mdlTable.isBlank()) {
+                    throw new OrchestratorFailure("MDL_TARGET_UNRESOLVED",
+                            "MDL_LOCK_WAIT 场景需要目标表：请求未给 targetTable，且 DDL 未解析出对象");
+                }
+                mdlTargetSeq = firstObjectRow != null
+                        ? firstObjectRow.seq()
+                        : (planned.isEmpty() ? -1 : planned.get(0).seq());
+                if (scenario.lockWaitTimeoutS() != null) {
+                    mdlLockTimeoutS = scenario.lockWaitTimeoutS();
+                }
+                if (scenario.holderWarmupMs() != null) {
+                    mdlWarmupMs = scenario.holderWarmupMs();
+                }
+                log.info("[run {}] MDL_LOCK_WAIT 场景激活 target={}.{} targetSeq={} "
+                                + "lockWaitTimeout={}s warmup={}ms",
+                        runCode, mdlSchema, mdlTable, mdlTargetSeq, mdlLockTimeoutS, mdlWarmupMs);
+            }
+            MdlEvidence mdlEvidence = null;
 
             // ---- S5 RUNNING：按 seq 顺序执行，首败即停，剩余记 SKIPPED ----
             progress.status("RUNNING");
@@ -264,11 +344,25 @@ public class RehearsalOrchestrator {
                     // 跳过=从未 execute()，客户端耗时落 NULL（不是 0），与报告 JSON 的 null 语义一致
                     store.finishStatementRun(statementRunId, "SKIPPED", null, null, null, null,
                             sj.rebuilt(), sj.actualAlgorithm(), null, null,
-                            null, null, null, row.reversibleClass());
+                            null, null, null, null, null, row.reversibleClass());
                     execs.add(new StatementExecution(row, "SKIPPED", null, null,
                             null, null, null, null, null, null, sj,
                             "FIRST_FAILURE_STOP", statementRunId));
                     log.info("[run {}] #{} SKIPPED（首败即停）", runCode, row.seq());
+                    continue;
+                }
+
+                if (precheckBlocked) {
+                    // 长事务预检命中且配置阻断：不执行任何 DDL，全部记 SKIPPED（区别于首败即停）
+                    StatementJudgement sj = judge.judge("SKIPPED", null, null, null, null);
+                    store.finishStatementRun(statementRunId, "SKIPPED", null, null, null, null,
+                            sj.rebuilt(), sj.actualAlgorithm(), null, null,
+                            null, null, null, null, null, row.reversibleClass());
+                    execs.add(new StatementExecution(row, "SKIPPED", null, null,
+                            null, null, null, null, null, null, sj,
+                            "LONG_TRX_PRECHECK_BLOCK", statementRunId));
+                    log.info("[run {}] #{} SKIPPED（长事务预检 BLOCKED，未执行 DDL）",
+                            runCode, row.seq());
                     continue;
                 }
 
@@ -285,8 +379,33 @@ public class RehearsalOrchestrator {
                 long sinceEventId = evidence.maxStageEventId(cloneConn, threadId);
                 BinlogPosition binlogBefore = evidence.binlogPosition(cloneConn);
 
-                StatementOutcome outcome = executor.execute(cloneConn, row.rawSql(),
-                        props.execution().lockWaitTimeoutS());
+                // VS-2：目标 seq 套 MDL 夹具（预挂长事务 → 短 lock_wait_timeout → 旁路探针）
+                boolean mdlForThis = mdlScenarioActive && row.seq() == mdlTargetSeq;
+                MdlLockScenario.Active mdlActive = null;
+                StatementOutcome outcome;
+                try {
+                    int ddlLockTimeoutS = props.execution().lockWaitTimeoutS();
+                    if (mdlForThis) {
+                        mdlActive = mdlLockScenario.prepare(handle, mdlSchema, mdlTable,
+                                mdlLockTimeoutS, mdlWarmupMs, trxThresholdS);
+                        // 场景内预检为 SCENARIO（持有者是预期夹具），覆盖执行前的 CLEAN 快照进报告
+                        if (mdlActive.precheckSnapshot() != null) {
+                            precheckSnapshot = mdlActive.precheckSnapshot();
+                        }
+                        ddlLockTimeoutS = mdlLockTimeoutS;
+                        // 必须紧贴 execute：先启动旁路阻塞探针，再提交排队 DDL
+                        mdlLockScenario.beforeDdl(mdlActive);
+                    }
+                    outcome = executor.execute(cloneConn, row.rawSql(), ddlLockTimeoutS);
+                    if (mdlForThis) {
+                        // collect 会等探针超时返回（2s），必须在 close/ROLLBACK 之前，否则探针会提前获锁
+                        mdlEvidence = mdlLockScenario.collect(mdlActive, row.seq(), outcome);
+                    }
+                } finally {
+                    if (mdlActive != null) {
+                        mdlLockScenario.close(mdlActive);
+                    }
+                }
 
                 H1TableIdAggregator.Aggregated idAfter =
                         evidence.tableIds(cloneConn, resolvedSchema, row.objectName());
@@ -305,7 +424,12 @@ public class RehearsalOrchestrator {
                         judgement.rebuilt(), judgement.actualAlgorithm(),
                         idBefore == null ? null : idBefore.serialized(),
                         idAfter == null ? null : idAfter.serialized(),
-                        evidenceJson, binlogDdlBytes, null, row.reversibleClass());
+                        evidenceJson, binlogDdlBytes, null,
+                        (mdlEvidence != null && mdlEvidence.targetSeq() == row.seq())
+                                ? mdlEvidence.waitedClientMs() : null,
+                        (mdlEvidence != null && mdlEvidence.targetSeq() == row.seq())
+                                ? mdlEvidence.peakPendingMdl() : null,
+                        row.reversibleClass());
 
                 execs.add(new StatementExecution(row, outcome.status(), outcome, probes,
                         idBefore, idAfter, stages, binlogBefore, binlogAfter, binlogDdlBytes,
@@ -336,7 +460,7 @@ public class RehearsalOrchestrator {
                     env.flushMethod(), env.ioCapacity(), env.changeBuffering(),
                     "docker-desktop/WSL2 overlayfs, 未独立标定",
                     handle, drift, driftNote, execs, track, plannedDrafts(planned),
-                    props.execution().lockWaitTimeoutS());
+                    props.execution().lockWaitTimeoutS(), precheckSnapshot, mdlEvidence);
 
             long agg0 = System.nanoTime();
             Report report = assembler.assemble(ctx);
@@ -352,8 +476,11 @@ public class RehearsalOrchestrator {
                     Json.toJson(report), report.markdown(), null, null);
             progress.report(report);
             progress.status("SUCCEEDED");
-            log.info("[run {}] SUCCEEDED in {} ms (clone total={} ms)", runCode, totalMs,
-                    handle.startContainerMs() + handle.logicalCloneMs() + handle.verifyMs());
+            long cloneTotalMs = handle.startContainerMs() + handle.logicalCloneMs() + handle.verifyMs()
+                    + (handle.physicalCloneMs() == null ? 0L : handle.physicalCloneMs())
+                    + (handle.datadirPrepareMs() == null ? 0L : handle.datadirPrepareMs());
+            log.info("[run {}] SUCCEEDED in {} ms (clone {} total={} ms)", runCode, totalMs,
+                    handle.actualMethod(), cloneTotalMs);
 
         } catch (Exception e) {
             String code = (e instanceof CloneProvisioner.CloneException ce) ? ce.code()

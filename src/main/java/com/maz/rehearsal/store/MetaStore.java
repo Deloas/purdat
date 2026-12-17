@@ -220,14 +220,16 @@ public class MetaStore {
                                    String errorMessageRaw, Long elapsedClientMs, String rebuilt,
                                    String actualAlgorithm, String tableIdBefore, String tableIdAfter,
                                    String evidenceJson, Long binlogDdlBytes, Long binlogDmlBytes,
+                                   Long lockBlockedMs, Integer mdlPeakQueue,
                                    String reversibleClass) {
         jdbc.update("UPDATE statement_run SET status=?,errno=?,`sqlstate`=?,error_message_raw=?,"
                         + "elapsed_client_ms=?,rebuilt=?,actual_algorithm=?,table_id_before=?,"
                         + "table_id_after=?,evidence_json=?,binlog_ddl_bytes=?,binlog_dml_bytes=?,"
-                        + "reversible_class=?,finished_at=? WHERE id=?",
+                        + "lock_blocked_ms=?,mdl_peak_queue=?,reversible_class=?,finished_at=? WHERE id=?",
                 status, errno, sqlState, truncate(errorMessageRaw, 65000), elapsedClientMs, rebuilt,
                 actualAlgorithm, tableIdBefore, tableIdAfter, evidenceJson, binlogDdlBytes,
-                binlogDmlBytes, reversibleClass, Timestamp.valueOf(LocalDateTime.now()), statementRunId);
+                binlogDmlBytes, lockBlockedMs, mdlPeakQueue, reversibleClass,
+                Timestamp.valueOf(LocalDateTime.now()), statementRunId);
     }
 
     // ---------------- metric_sample ----------------

@@ -56,16 +56,96 @@ public class MarkdownRenderer {
         if (r.cloneSection() != null) {
             Report.CloneSection c = r.cloneSection();
             sb.append("## 克隆\n\n");
-            sb.append("- 行数：").append(c.rowsCloned())
+            sb.append("- 克隆模式：请求 **").append(nullToDash(c.requestedMethod()))
+                    .append("** → 实际 **").append(nullToDash(c.actualMethod())).append("**");
+            if (c.fallbackReason() != null && !c.fallbackReason().isBlank()) {
+                sb.append("\n- ⚠️ 降级原因：").append(c.fallbackReason());
+            }
+            sb.append("\n- 行数：").append(c.rowsCloned())
                     .append("；落地 data/index：").append(c.dataBytes()).append(" / ").append(c.indexBytes()).append(" B");
             if (c.tableToPoolRatio() != null) {
                 sb.append("；tableToPoolRatio=").append(String.format("%.4f", c.tableToPoolRatio()));
             }
             sb.append("\n- 耗时：总 ").append(c.durationMs()).append(" ms（起实例 ")
-                    .append(c.startContainerMs()).append(" / 逻辑克隆 ").append(c.logicalCloneMs())
-                    .append(" / 校验 ").append(c.verifyMs()).append("）\n");
+                    .append(c.startContainerMs());
+            if ("CLONE".equals(c.actualMethod())) {
+                sb.append(" / CLONE LOCAL ").append(c.physicalCloneMs() == null ? "-" : c.physicalCloneMs())
+                        .append(" ms");
+                if (c.physicalCloneBytes() != null) {
+                    sb.append(" / 克隆体积 ").append(c.physicalCloneBytes()).append(" B（含 110-190MB 固定税，不含 binlog/redo）");
+                }
+                sb.append(" / datadir 准备 ").append(c.datadirPrepareMs() == null ? "-" : c.datadirPrepareMs())
+                        .append(" ms");
+            } else {
+                sb.append(" / 逻辑克隆 ").append(c.logicalCloneMs());
+            }
+            sb.append(" / 校验 ").append(c.verifyMs()).append("）\n");
             sb.append("- 校验：countMatch=").append(c.verify().countMatch())
                     .append("，checksumMatch=").append(c.verify().checksumMatch()).append("\n\n");
+        }
+
+        if (r.longTransactionPrecheck() != null) {
+            Report.LongTrxPrecheck p = r.longTransactionPrecheck();
+            sb.append("## 执行前长事务预检（innodb_trx）\n\n");
+            sb.append("- 状态：**").append(p.status()).append("**；阈值 ").append(p.thresholdSeconds())
+                    .append(" s；命中=").append(p.hit())
+                    .append("；DDL 阻断=").append(p.ddlBlocked())
+                    .append("；演练夹具=").append(p.scenarioInduced()).append("\n");
+            if (p.warning() != null && !p.warning().isBlank()) {
+                sb.append("- 警告：").append(p.warning()).append("\n");
+            }
+            if (p.transactions() != null && !p.transactions().isEmpty()) {
+                sb.append("\n| trx_id | 线程 | 年龄(s) | 状态 | 持锁行 | 修改行 | 语句 |\n|---|---|---|---|---|---|---|\n");
+                for (Report.LongTrxView t : p.transactions()) {
+                    sb.append("| ").append(nullToDash(t.trxId()))
+                            .append(" | ").append(nullToDash(t.mysqlThreadId()))
+                            .append(" | ").append(t.ageSeconds())
+                            .append(" | ").append(nullToDash(t.state()))
+                            .append(" | ").append(t.rowsLocked())
+                            .append(" | ").append(t.rowsModified())
+                            .append(" | ").append(t.query() == null ? "-" : t.query().replace("|", "\\|"))
+                            .append(" |\n");
+                }
+            }
+            sb.append("\n");
+        }
+
+        if (r.mdlScenario() != null) {
+            Report.MdlScenario m = r.mdlScenario();
+            sb.append("## MDL / 锁等待场景（VS-2）\n\n");
+            sb.append("- 目标：`").append(nullToDash(m.targetSchema())).append("`.`")
+                    .append(nullToDash(m.targetTable())).append("`（语句 #").append(m.targetSeq())
+                    .append("）；lock_wait_timeout=").append(m.lockWaitTimeoutS()).append(" s\n");
+            if (m.holder() != null) {
+                sb.append("- 持锁线程：").append(m.holder().mysqlThreadId())
+                        .append("；年龄约 ").append(m.holder().trxAgeSecondsAtDdl() == null
+                                ? "-" : m.holder().trxAgeSecondsAtDdl() + " s")
+                        .append("；持锁 SQL：").append(inlineSql(m.holder().holdSql())).append("\n");
+            }
+            if (m.ddlWait() != null) {
+                Report.MdlDdlWait w = m.ddlWait();
+                sb.append("- DDL 等待：客户端实测 **").append(w.waitedClientMs()).append(" ms**；")
+                        .append("触发 lock wait timeout=").append(w.lockWaitTimeout())
+                        .append("；errno=").append(w.errno() == null ? "-" : w.errno())
+                        .append("；SQLSTATE=").append(nullToDash(w.sqlstate())).append("\n");
+                if (w.messageRaw() != null && !w.messageRaw().isBlank()) {
+                    sb.append("- 错误原文：`").append(w.messageRaw().replace("`", "'")).append("`\n");
+                }
+            }
+            sb.append("- PENDING MDL 峰值：").append(m.peakPendingMdl()).append("\n");
+            if (m.blockingProbe() != null) {
+                Report.MdlProbe bp = m.blockingProbe();
+                sb.append("- 旁路探针：").append(inlineSql(bp.sql())).append("；完成=")
+                        .append(bp.completed());
+                if (bp.observedMs() != null) {
+                    sb.append("；实测 ").append(bp.observedMs()).append(" ms");
+                }
+                sb.append("\n  - ").append(nullToDash(bp.outcome())).append("\n");
+            }
+            if (m.conclusion() != null && !m.conclusion().isBlank()) {
+                sb.append("\n> 结论：").append(m.conclusion()).append("\n");
+            }
+            sb.append("\n");
         }
 
         sb.append("## 语句判决\n\n");
@@ -127,6 +207,18 @@ public class MarkdownRenderer {
             sb.append("- 复现命令：`").append(r.fingerprint().reproduceCommand()).append("`\n");
         }
         return sb.toString();
+    }
+
+    /**
+     * 行内 SQL 展示：SQL 自带的反引号标识符引号会提前闭合 Markdown 单行 code span
+     * （例如 `SELECT * FROM `exp3`.`orders``）。Markdown 仅用于人类阅读，这里去掉内部反引号；
+     * 带反引号的权威 SQL 原文仍完整保留在报告 JSON 与 statement_run 中。
+     */
+    private static String inlineSql(String sql) {
+        if (sql == null || sql.isBlank()) {
+            return "-";
+        }
+        return "`" + sql.replace("`", "").trim() + "`";
     }
 
     private static String nullToDash(String s) {

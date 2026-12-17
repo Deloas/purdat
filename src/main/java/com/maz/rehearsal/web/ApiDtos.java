@@ -9,7 +9,22 @@ public final class ApiDtos {
     private ApiDtos() {}
 
     public record SubmitRequest(String sql, String title, Long seed,
-                                String sqlMode, String declaredSchemaHash) {}
+                                String sqlMode, String declaredSchemaHash,
+                                // VS-2：可选单次覆盖克隆路径（CLONE|LOGICAL）；null 取 app.clone.method
+                                String cloneMethod,
+                                // VS-2：可选锁场景，目前支持 {"type":"MDL_LOCK_WAIT", ...}
+                                ScenarioRequest scenario) {}
+
+    /**
+     * MDL 锁等待演练参数（VS-2）。
+     * @param type              固定 MDL_LOCK_WAIT
+     * @param lockWaitTimeoutS   DDL 会话 lock_wait_timeout（null 用执行配置，演练建议 3）
+     * @param holderWarmupMs     持锁后预热毫秒，使 innodb_trx 年龄越过长事务阈值
+     * @param targetSchema       目标表 schema（null 取 DDL 解析出的对象）
+     * @param targetTable        目标表名（null 取第一条带对象的 DDL）
+     */
+    public record ScenarioRequest(String type, Integer lockWaitTimeoutS, Integer holderWarmupMs,
+                                  String targetSchema, String targetTable) {}
 
     public record SubmitResponse(String runCode) {}
 
