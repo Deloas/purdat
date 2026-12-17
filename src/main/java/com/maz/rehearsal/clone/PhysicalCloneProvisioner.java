@@ -5,44 +5,45 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
 /**
  * CLONE 物理克隆主路径（规格 §3.5；实验记录 §4.1–§4.7/§6.6）。
  *
- * <p>流程（全部为本次一次性资源）：
+ * <p>VS-2.1 起消除 Windows 宿主中转税：克隆目标直接落在 donor 已挂载的共享命名卷上，
+ * 不再「docker cp 到宿主 → 再 cp 进 helper → 递归 chown」（旧路径 datadirPrepare 约 9.6–12.1s）。
+ *
+ * <p>流程（测量容器与本次副本子目录均为一次性资源；共享卷本身是 fixture 资源，随 slice-src 保留）：
  * <ol>
- *   <li>前置：donor 安装 clone 插件、当前账号具备 BACKUP_ADMIN；目标末级目录必须不存在；</li>
- *   <li>在 donor 内执行 {@code CLONE LOCAL DATA DIRECTORY='...'}（本地克隆不经网络，
- *       binlog/redo 不计入体积，但有 110–190MB 固定税）；</li>
- *   <li>docker cp 克隆目录到宿主中转区，再经 helper 容器灌入独立命名卷，
- *       chown 999:999（mysql 用户），删除 auto.cnf 解决与 donor 的 server_uuid 冲突；</li>
- *   <li>用该命名卷启动一次性 mysqld（datadir 已初始化，不再注入 MYSQL_ROOT_PASSWORD）；</li>
+ *   <li>前置：donor 在线；共享克隆卷已挂到 {@code donorCloneBase}（默认 /clone-target）且 mysql(999) 可写；
+ *       目标末级目录必须不存在；donor 已装 clone 插件、账号具备 BACKUP_ADMIN；</li>
+ *   <li>在 donor 内执行 {@code CLONE LOCAL DATA DIRECTORY='<共享卷挂载点>/rh-clone-<suffix>'}，
+ *       数据直接写入命名卷（本地克隆不经网络，binlog/redo 不计入体积，但有 110–190MB 固定税）；</li>
+ *   <li>在 donor 内删除副本的 auto.cnf/pid/sock（解决与 donor 的 server_uuid 冲突）；
+ *       文件由 mysql 自己写出，属主天然正确，无需 chown，也无宿主搬运；</li>
+ *   <li>一次性实例把同一共享卷挂到 /var/lib/mysql，以卷内副本子目录作为 --datadir 启动
+ *       （datadir 已初始化，不再注入 MYSQL_ROOT_PASSWORD）；</li>
  *   <li>{@link LogicalCloner#verify} 对每表先 ANALYZE TABLE 再读 I_S 统计（VS-1 踩过的坑），
  *       并完成 COUNT/CHECKSUM 校验。</li>
  * </ol>
- * 任何步骤失败都清理半成品资源后抛出 {@link CloneProvisioner.CloneException}，
- * 由 {@link RoutingCloneProvisioner} 按配置决定是否降级 LOGICAL。
+ * 任何步骤失败都清理本次测量容器与副本子目录后抛出 {@link CloneProvisioner.CloneException}，
+ * 由 {@link RoutingCloneProvisioner} 按配置决定是否降级 LOGICAL（例如旧 donor 没挂共享卷时
+ * 前置直接报 CLONE_STAGE_NOT_MOUNTED 并自动降级，不会整体挂掉）。
  */
 @Component
 public class PhysicalCloneProvisioner implements CloneProvisioner {
 
     private static final Logger log = LoggerFactory.getLogger(PhysicalCloneProvisioner.class);
 
-    /** mysql:8.0 镜像内 mysqld 运行 uid/gid（实验 §4.3：属主不对会静默起不来）。 */
+    /** mysql:8.0 镜像内 mysqld 运行 uid/gid（空命名卷根默认 root 属主，需一次性放权）。 */
     private static final String MYSQL_UID_GID = "999:999";
-    private static final int CLONE_TIMEOUT_S = 600;
-    private static final int COPY_TIMEOUT_S = 300;
 
     private final DockerCli docker;
     private final LogicalCloner cloner;
@@ -58,41 +59,41 @@ public class PhysicalCloneProvisioner implements CloneProvisioner {
     public CloneHandle provision(CloneRequest req) {
         String suffix = ClonePaths.suffix(req.runCode());
         String containerName = ClonePaths.containerName(req.containerNamePrefix(), suffix);
-        String helperName = ClonePaths.helperContainerName(req.containerNamePrefix(), suffix);
-        String volume = ClonePaths.volumeName(suffix);
+        String stageVolume = ClonePaths.stageVolume(req.stageVolume());
         String donorContainer = req.sourceContainer();
-        String donorDir = ClonePaths.donorDir(req.donorCloneBase(), suffix);
-        Path hostStage = ClonePaths.hostStage(req.stagingDir(), suffix);
+        String cloneBase = ClonePaths.cloneBase(req.donorCloneBase());
+        String donorDir = ClonePaths.donorDir(cloneBase, suffix);
+        String clonedDatadir = ClonePaths.clonedDatadirInContainer(cloneBase, suffix);
         int port = req.hostPort() > 0 ? req.hostPort() : PortPicker.freePort();
         List<String> warnings = new ArrayList<>();
 
-        long physicalMs = -1;
-        long physicalBytes = -1;
-        long prepareMs = -1;
+        long physicalMs;
+        long physicalBytes;
+        long prepareMs;
         long startContainerMs;
 
         try {
-            cleanupResidue(containerName, helperName, volume, donorContainer, donorDir, hostStage);
+            cleanupResidue(containerName, donorContainer, donorDir);
 
-            // 1) donor 前置：clone 插件 + BACKUP_ADMIN + 目标目录不存在（三个已知坑）
-            prepareDonor(req, donorContainer, donorDir);
+            // 1) donor 前置：在线 + 共享卷挂载/可写 + 目标目录不存在 + clone 插件/BACKUP_ADMIN
+            prepareDonor(req, donorContainer, cloneBase, donorDir);
 
-            // 2) CLONE LOCAL DATA DIRECTORY（在 donor 容器的 MySQL 内执行）
+            // 2) CLONE LOCAL DATA DIRECTORY，直接写共享命名卷
             long c0 = System.currentTimeMillis();
-            runLocalClone(req, donorDir);
+            runLocalClone(req, donorContainer, donorDir);
             physicalMs = System.currentTimeMillis() - c0;
             physicalBytes = donorDirBytes(donorContainer, donorDir);
-            log.info("[physical-clone] CLONE LOCAL 完成 donor={}:{} 耗时={}ms 目录体积={}B（含 110-190MB 固定税，不含 binlog/redo）",
-                    donorContainer, donorDir, physicalMs, physicalBytes);
+            log.info("[physical-clone] CLONE LOCAL 完成 donor={}:{}（卷 {}）耗时={}ms 目录体积={}B（含固定税）",
+                    donorContainer, donorDir, stageVolume, physicalMs, physicalBytes);
 
-            // 3) 搬运到命名卷 + chown + 删除 auto.cnf（server_uuid 冲突处理）
+            // 3) 副本身份清理：删 auto.cnf（server_uuid 冲突处理）与 pid/sock；无搬运/无递归 chown
             long p0 = System.currentTimeMillis();
-            prepareVolumeFromClone(req, donorContainer, donorDir, hostStage, helperName, volume);
+            prepareClonedDatadir(donorContainer, donorDir);
             prepareMs = System.currentTimeMillis() - p0;
 
-            // 4) 用克隆 datadir 起一次性 mysqld
+            // 4) 同一共享卷挂到 /var/lib/mysql，以副本子目录为 datadir 起一次性 mysqld
             long s0 = System.currentTimeMillis();
-            startClonedContainer(req, containerName, volume, port, suffix);
+            startClonedContainer(req, containerName, stageVolume, clonedDatadir, port, suffix);
             readiness.waitReady(containerName, port, req.source().password(), req.startupTimeoutS());
             startContainerMs = System.currentTimeMillis() - s0;
 
@@ -103,7 +104,7 @@ public class PhysicalCloneProvisioner implements CloneProvisioner {
                     System.currentTimeMillis(), warnings, null, startContainerMs, 0, 0,
                     ClonePathPolicy.CLONE, ClonePathPolicy.CLONE, null,
                     physicalMs, physicalBytes, prepareMs,
-                    donorContainer, donorDir, volume, hostStage.toString());
+                    donorContainer, donorDir, stageVolume);
 
             // 5) ANALYZE + COUNT/CHECKSUM + 落地体积（verify 内部先 ANALYZE 再读 I_S）
             List<CloneStats.TableCloneStat> seeded = new ArrayList<>();
@@ -121,12 +122,12 @@ public class PhysicalCloneProvisioner implements CloneProvisioner {
                     base.startedAtEpochMs(), warnings, stats, startContainerMs, 0, verifyMs,
                     ClonePathPolicy.CLONE, ClonePathPolicy.CLONE, null,
                     physicalMs, physicalBytes, prepareMs,
-                    donorContainer, donorDir, volume, hostStage.toString());
+                    donorContainer, donorDir, stageVolume);
         } catch (CloneProvisioner.CloneException e) {
-            cleanupResidue(containerName, helperName, volume, donorContainer, donorDir, hostStage);
+            cleanupResidue(containerName, donorContainer, donorDir);
             throw e;
         } catch (Exception e) {
-            cleanupResidue(containerName, helperName, volume, donorContainer, donorDir, hostStage);
+            cleanupResidue(containerName, donorContainer, donorDir);
             throw new CloneProvisioner.CloneException("PHYSICAL_CLONE_FAILED",
                     "CLONE 物理路径异常: " + e.getMessage(), e);
         }
@@ -137,17 +138,11 @@ public class PhysicalCloneProvisioner implements CloneProvisioner {
         if (h == null) {
             return;
         }
-        // 测量容器 + 中转 helper + 命名卷 + donor 内克隆副本 + 宿主中转目录，全部为本次临时资源
+        // 测量容器强制删除；共享命名卷是 fixture 资源（挂在 slice-src 上），不删，只清本次副本子目录
         docker.removeForce(h.containerName());
-        if (h.dataVolume() != null) {
-            docker.run(List.of("volume", "rm", "-f", h.dataVolume()), 60);
-        }
         if (h.donorContainer() != null && h.donorDir() != null) {
             docker.run(List.of("exec", "-u", "root", h.donorContainer(),
                     "rm", "-rf", h.donorDir()), 60);
-        }
-        if (h.hostStageDir() != null) {
-            deleteQuietly(Path.of(h.hostStageDir()));
         }
     }
 
@@ -155,11 +150,39 @@ public class PhysicalCloneProvisioner implements CloneProvisioner {
     // 步骤实现
     // ------------------------------------------------------------------
 
-    private void prepareDonor(CloneRequest req, String donorContainer, String donorDir) {
+    private void prepareDonor(CloneRequest req, String donorContainer, String cloneBase, String donorDir) {
         if (!docker.containerExists(donorContainer) || !docker.isRunning(donorContainer)) {
             throw new CloneProvisioner.CloneException("CLONE_DONOR_UNAVAILABLE",
                     "donor 容器 " + donorContainer + " 不存在或未运行（先跑 scripts/setup-source.ps1）");
         }
+
+        // 共享卷挂载点必须存在：旧 fixture（只把匿名卷挂在 /var/lib/mysql）会在这里被识别，
+        // 随后由 RoutingCloneProvisioner 自动降级 LOGICAL，而不是硬凑或整体失败。
+        DockerCli.Result baseTest = docker.run(
+                List.of("exec", donorContainer, "test", "-d", cloneBase), 30);
+        if (baseTest.exitCode() != 0) {
+            throw new CloneProvisioner.CloneException("CLONE_STAGE_NOT_MOUNTED",
+                    "donor " + donorContainer + " 内不存在共享克隆卷挂载点 " + cloneBase
+                            + "；请用更新后的 scripts/setup-source.ps1 重建 slice-src"
+                            + "（需 -v <stageVolume>:" + cloneBase + "），或接受本次自动降级 LOGICAL");
+        }
+
+        // 空命名卷根默认 root:root；幂等放权给 mysql，随后用 999 身份做真实写探针
+        DockerCli.Result chown = docker.run(
+                List.of("exec", "-u", "root", donorContainer, "chown", MYSQL_UID_GID, cloneBase), 30);
+        if (!chown.ok()) {
+            throw new CloneProvisioner.CloneException("CLONE_STAGE_CHOWN_FAILED",
+                    "共享克隆卷挂载点放权失败 " + cloneBase + ": " + chown.stderr());
+        }
+        String probe = cloneBase + "/.rh-write-probe";
+        DockerCli.Result touch = docker.run(
+                List.of("exec", "-u", MYSQL_UID_GID, donorContainer, "touch", probe), 30);
+        if (!touch.ok()) {
+            throw new CloneProvisioner.CloneException("CLONE_STAGE_NOT_WRITABLE",
+                    "mysql(999) 无法写共享克隆卷 " + cloneBase + ": " + touch.stderr());
+        }
+        docker.run(List.of("exec", "-u", MYSQL_UID_GID, donorContainer, "rm", "-f", probe), 30);
+
         // 目标末级目录必须不存在（CLONE 强制要求；存在即报错，不做递归删除业务目录的危险动作）
         DockerCli.Result test = docker.run(
                 List.of("exec", donorContainer, "test", "-e", donorDir), 30);
@@ -223,7 +246,7 @@ public class PhysicalCloneProvisioner implements CloneProvisioner {
                 "当前 donor 账号缺少 BACKUP_ADMIN 权限（CLONE LOCAL 必需；root 默认具备）");
     }
 
-    private void runLocalClone(CloneRequest req, String donorDir) {
+    private void runLocalClone(CloneRequest req, String donorContainer, String donorDir) {
         String sql = "CLONE LOCAL DATA DIRECTORY = '" + donorDir + "'";
         try (Connection c = cloner.openSource(req.source(), req.schemaName());
              Statement st = c.createStatement()) {
@@ -235,7 +258,7 @@ public class PhysicalCloneProvisioner implements CloneProvisioner {
         }
         // 落盘标记校验：缺 mysql.ibd 基本就是属主/权限坑（实验 §4.3：静默产生空目录）
         DockerCli.Result marker = docker.run(
-                List.of("exec", req.sourceContainer(), "test", "-f", donorDir + "/mysql.ibd"), 30);
+                List.of("exec", donorContainer, "test", "-f", donorDir + "/mysql.ibd"), 30);
         if (marker.exitCode() != 0) {
             throw new CloneProvisioner.CloneException("CLONE_TARGET_EMPTY",
                     "CLONE 报告成功但 " + donorDir + "/mysql.ibd 不存在；"
@@ -257,81 +280,43 @@ public class PhysicalCloneProvisioner implements CloneProvisioner {
         return -1;
     }
 
-    private void prepareVolumeFromClone(CloneRequest req, String donorContainer, String donorDir,
-                                        Path hostStage, String helperName, String volume) {
-        // 3a. donor 容器 → 宿主中转（docker cp 不经 PowerShell 管道，二进制安全）
-        try {
-            Files.createDirectories(hostStage.getParent());
-        } catch (Exception e) {
-            throw new CloneProvisioner.CloneException("CLONE_STAGE_IO",
-                    "创建宿主中转目录失败: " + hostStage.getParent() + " " + e.getMessage(), e);
+    /**
+     * 删除克隆副本内的 auto.cnf（否则新实例沿用 donor 的 server_uuid，构成同机标识冲突）
+     * 以及可能被一起克隆的 pid/sock。文件由 donor mysqld 以 999 写出，无需 chown。
+     */
+    private void prepareClonedDatadir(String donorContainer, String donorDir) {
+        DockerCli.Result rm = docker.run(List.of(
+                "exec", "-u", "root", donorContainer,
+                "rm", "-f",
+                donorDir + "/auto.cnf",
+                donorDir + "/mysqld.pid",
+                donorDir + "/mysql.sock",
+                donorDir + "/mysql.sock.lock"), 60);
+        if (!rm.ok()) {
+            throw new CloneProvisioner.CloneException("CLONE_AUTO_CNF_REMOVE_FAILED",
+                    "删除克隆副本 auto.cnf/pid/sock 失败: " + rm.stderr());
         }
-        DockerCli.Result cp1 = docker.run(
-                List.of("cp", donorContainer + ":" + donorDir, hostStage.toString()), COPY_TIMEOUT_S);
-        if (!cp1.ok()) {
-            throw new CloneProvisioner.CloneException("CLONE_CP_OUT_FAILED",
-                    "docker cp donor 克隆目录到宿主失败: " + cp1.stderr());
-        }
-        Path copied = hostStage;
-        if (!Files.isDirectory(copied.resolve("mysql")) && !Files.exists(copied.resolve("mysql.ibd"))) {
-            // docker cp 在目标末级不存在时会以源目录名落地；兼容两种行为
-            Path nested = hostStage.resolve(hostStage.getFileName());
-            if (Files.isDirectory(nested)) {
-                copied = nested;
-            }
-        }
-        if (!Files.exists(copied.resolve("mysql.ibd"))) {
-            throw new CloneProvisioner.CloneException("CLONE_STAGE_INCOMPLETE",
-                    "宿主中转目录缺少 mysql.ibd: " + copied);
-        }
-
-        // 3b. 命名卷 + helper：宿主中转 → /staged → 卷 /data，改属主并删 auto.cnf
-        DockerCli.Result vol = docker.run(List.of("volume", "create", volume), 60);
-        if (!vol.ok() && !vol.stderr().contains("already exists")) {
-            throw new CloneProvisioner.CloneException("VOLUME_CREATE_FAILED",
-                    "创建命名卷失败: " + vol.stderr());
-        }
-        DockerCli.Result helper = docker.run(List.of(
-                "run", "-d", "--name", helperName,
-                "-v", volume + ":/data",
-                "--entrypoint", "sleep",
-                req.image(), "infinity"), 120);
-        if (!helper.ok()) {
-            throw new CloneProvisioner.CloneException("HELPER_START_FAILED",
-                    "克隆搬运 helper 启动失败: " + helper.stderr());
-        }
-        DockerCli.Result cp2 = docker.run(
-                List.of("cp", copied.toString(), helperName + ":/staged"), COPY_TIMEOUT_S);
-        if (!cp2.ok()) {
-            throw new CloneProvisioner.CloneException("CLONE_CP_IN_FAILED",
-                    "docker cp 中转目录进 helper 失败: " + cp2.stderr());
-        }
-        // cp -a 保留内容；删 auto.cnf 让新实例首次启动重新生成 server_uuid（实验 §4.3 冲突坑）；
-        // 清掉可能被一起克隆的 pid/sock；最后递归改属主为 mysql uid/gid。
-        String setup = String.join(" && ",
-                "cp -a /staged/. /data/",
-                "rm -rf /staged",
-                "rm -f /data/auto.cnf /data/mysqld.pid /data/mysql.sock /data/mysql.sock.lock",
-                "chown -R " + MYSQL_UID_GID + " /data",
-                "test -f /data/mysql.ibd");
-        DockerCli.Result exec = docker.run(
-                List.of("exec", "-u", "root", helperName, "sh", "-c", setup), COPY_TIMEOUT_S);
-        docker.removeForce(helperName);
-        if (!exec.ok()) {
-            throw new CloneProvisioner.CloneException("CLONE_VOLUME_PREPARE_FAILED",
-                    "克隆 datadir 灌入命名卷/改属主/清 auto.cnf 失败: " + exec.stderr());
+        // 删除后必须确认 auto.cnf 确实不存在（server_uuid 冲突处理的正确性闭环）
+        DockerCli.Result check = docker.run(
+                List.of("exec", donorContainer, "test", "-e", donorDir + "/auto.cnf"), 30);
+        if (check.exitCode() == 0) {
+            throw new CloneProvisioner.CloneException("CLONE_AUTO_CNF_STILL_EXISTS",
+                    donorDir + "/auto.cnf 删除后仍存在，新实例 server_uuid 将与 donor 冲突");
         }
     }
 
     private void startClonedContainer(CloneRequest req, String containerName,
-                                     String volume, int port, String suffix) {
+                                      String stageVolume, String clonedDatadir,
+                                      int port, String suffix) {
         // 注意：datadir 已由 CLONE 初始化，禁止再传 MYSQL_ROOT_PASSWORD/MYSQL_DATABASE，
         // 否则 entrypoint 会走初始化分支；root 口令沿用 donor（req.source().password()）。
+        // 共享卷挂到 /var/lib/mysql，真正 datadir 是卷内副本子目录（--datadir）。
         List<String> args = new ArrayList<>(List.of(
                 "run", "-d", "--name", containerName,
                 "-p", port + ":3306",
-                "-v", volume + ":/var/lib/mysql",
+                "-v", stageVolume + ":" + ClonePaths.MYSQL_DATADIR_MOUNT,
                 req.image(),
+                "--datadir=" + clonedDatadir,
                 "--innodb-buffer-pool-size=" + req.bufferPoolBytes(),
                 "--performance-schema=ON",
                 "--local-infile=ON",
@@ -343,38 +328,14 @@ public class PhysicalCloneProvisioner implements CloneProvisioner {
             throw new CloneProvisioner.CloneException("CONTAINER_START_FAILED",
                     "克隆实例 docker run 失败: " + run.stderr());
         }
-        log.info("[physical-clone] 克隆实例 {} 已挂载卷 {} 启动 hostPort={}", containerName, volume, port);
+        log.info("[physical-clone] 克隆实例 {} 已挂载共享卷 {}（datadir={}）启动 hostPort={}",
+                containerName, stageVolume, clonedDatadir, port);
     }
 
-    private void cleanupResidue(String containerName, String helperName, String volume,
-                                String donorContainer, String donorDir, Path hostStage) {
+    private void cleanupResidue(String containerName, String donorContainer, String donorDir) {
         docker.removeForce(containerName);
-        docker.removeForce(helperName);
-        if (volume != null) {
-            docker.run(List.of("volume", "rm", "-f", volume), 60);
-        }
         if (donorContainer != null && donorDir != null) {
             docker.run(List.of("exec", "-u", "root", donorContainer, "rm", "-rf", donorDir), 60);
-        }
-        if (hostStage != null) {
-            deleteQuietly(hostStage);
-        }
-    }
-
-    private static void deleteQuietly(Path root) {
-        if (root == null || !Files.exists(root)) {
-            return;
-        }
-        try (var paths = Files.walk(root)) {
-            paths.sorted(Comparator.reverseOrder()).forEach(p -> {
-                try {
-                    Files.deleteIfExists(p);
-                } catch (Exception ignored) {
-                    // 中转目录清理失败不影响结论，可由 target/ 整体删除兜底
-                }
-            });
-        } catch (Exception ignored) {
-            // 同上
         }
     }
 

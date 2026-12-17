@@ -41,9 +41,12 @@ app:
     # VS-2：CLONE LOCAL DATA DIRECTORY 为默认主路径（实验记录 §4.7/§6.6，120 万行 7.3x）
     method: ${CLONE_METHOD:CLONE}   # CLONE（默认）| LOGICAL（强制走逻辑克隆）
     logical-fallback: true          # CLONE 前置条件不满足/执行失败时自动降级 LOGICAL
-    source-container: slice-src     # donor 容器（CLONE LOCAL 在此容器内执行，只写其 /tmp 副本）
-    donor-clone-base: /tmp          # 克隆目标父目录；最终目录必须不存在且 mysql(uid 999) 可写
-    staging-dir: target/clone-stage # 宿主侧中转（docker cp donor:/tmp/... → 命名卷），已 gitignore
+    source-container: slice-src     # donor 容器（CLONE LOCAL 在此容器内执行）
+    # VS-2.1：共享命名卷直挂 donor，CLONE LOCAL 直接写卷内子目录，绕开 Windows 宿主 docker cp 中转税。
+    # 该卷由 scripts/setup-source.ps1 创建并挂载（-v slice-clone-stage:/clone-target）；
+    # 一次性实例把同一卷挂到 /var/lib/mysql，并以卷内副本子目录作为 --datadir。
+    donor-clone-base: /clone-target
+    stage-volume: slice-clone-stage
   execution:
     lock-wait-timeout-s: 5    # 预演会话刻意短，快速失败
     hard-timeout-s: 900

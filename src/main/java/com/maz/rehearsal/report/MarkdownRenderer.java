@@ -74,7 +74,7 @@ public class MarkdownRenderer {
                 if (c.physicalCloneBytes() != null) {
                     sb.append(" / 克隆体积 ").append(c.physicalCloneBytes()).append(" B（含 110-190MB 固定税，不含 binlog/redo）");
                 }
-                sb.append(" / datadir 准备 ").append(c.datadirPrepareMs() == null ? "-" : c.datadirPrepareMs())
+                sb.append(" / 副本清理(auto.cnf/pid/sock) ").append(c.datadirPrepareMs() == null ? "-" : c.datadirPrepareMs())
                         .append(" ms");
             } else {
                 sb.append(" / 逻辑克隆 ").append(c.logicalCloneMs());

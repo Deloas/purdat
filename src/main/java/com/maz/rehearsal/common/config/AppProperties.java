@@ -22,8 +22,8 @@ public record AppProperties(
                         String method,                 // CLONE | LOGICAL
                         boolean logicalFallback,       // CLONE 失败后是否自动降级逻辑克隆
                         String sourceContainer,        // donor 容器名（CLONE LOCAL 在其内执行）
-                        String donorCloneBase,         // donor 容器内克隆落点父目录（必须 mysql 可写）
-                        String stagingDir) {           // 宿主侧 docker cp 中转目录（target/ 下，不入库）
+                        String donorCloneBase,         // donor 内共享克隆卷挂载点（默认 /clone-target）
+                        String stageVolume) {          // 共享克隆命名卷（挂到 donor:donorCloneBase）
     }
 
     public record Execution(int lockWaitTimeoutS, int hardTimeoutS,
