@@ -1,0 +1,409 @@
+/* ---------- Reset / 文档基线 ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--paper);
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'kern' 1;
+  min-height: 100vh;
+}
+
+/* 极轻纸纹：固定、不拦截事件、不做动画 */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+blockquote,
+dl,
+dd {
+  margin: 0;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--font-mono);
+}
+
+/* ---------- 焦点（键盘可见，点击不显） ---------- */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
+}
+
+/* ---------- 布局骨架 ---------- */
+.shell {
+  width: 100%;
+  max-width: var(--shell-w);
+  margin-inline: auto;
+  padding-inline: clamp(18px, 4vw, 48px);
+}
+
+.main {
+  display: block;
+}
+
+/* VS-4：小节之间靠留白分层，不再每节压一条发丝线。
+   全页内容区分区线只保留三处：报告头收口、附录通栏顶线、页脚。 */
+.section {
+  padding-block: clamp(56px, 8vh, 96px);
+  scroll-margin-top: calc(var(--header-h) + var(--subnav-h) + 12px);
+}
+
+.section--tight {
+  padding-block: clamp(40px, 5vh, 60px);
+}
+
+.prose {
+  max-width: 72ch;
+}
+
+/* ---------- 排版工具 ---------- */
+.eyebrow {
+  font-size: var(--fs-eyebrow);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  line-height: 1.4;
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-6);
+  margin-bottom: var(--sp-8);
+  flex-wrap: wrap;
+}
+
+.section-head h2 {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-h2);
+  font-weight: 600;
+  /* 标题含中文，不使用负字距（design-system §2.2） */
+  letter-spacing: 0;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.section-head .section-aside {
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+  max-width: 46ch;
+  text-align: right;
+}
+
+.num,
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+.serif {
+  font-family: var(--font-serif);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+.muted {
+  color: var(--ink-3);
+}
+
+/* 彩色 callout 底上的次级文字需要再压深一档才过 4.5:1 */
+.callout .muted {
+  color: var(--ink-2);
+}
+
+.small {
+  font-size: var(--fs-caption);
+}
+
+/* ---------- 注释三档标度（VS-4，解决「注释挤在同一档」） ----------
+   tier1 .t-label：区块/字段标签——11–11.5px、600、中性灰；中文不加大字距，
+                   纯拉丁 eyebrow 仍可用 .eyebrow 的 .16em。
+   tier2 .t-note ：度量单位与口径——12–12.5px、ink-3，紧随数字或置于副标题。
+   tier3 .t-foot ：脚注/证据引用——11–12px、ink-4、行高 1.75；引用用 mono。 */
+.t-label {
+  font-size: var(--fs-eyebrow);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  line-height: 1.5;
+}
+
+.t-note {
+  font-size: var(--fs-caption);
+  line-height: 1.65;
+  color: var(--ink-3);
+}
+
+.t-foot {
+  font-size: 11.5px;
+  line-height: 1.75;
+  color: var(--ink-4);
+}
+
+.t-foot--mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: -0.01em;
+}
+
+/* 数字与单位：单位用窄空格分隔，百分号贴紧 */
+.num-unit {
+  margin-left: 0.18em;
+  font-family: var(--font-sans);
+  font-size: 0.34em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.num-unit--tight {
+  margin-left: 0.06em;
+}
+
+/* 定义网格里的统计型值（批次总数等），替代内联 serif 20px */
+.dstat {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+.dstat--ok {
+  color: var(--ok);
+}
+
+.dstat .dstat__unit {
+  margin-left: 4px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+/* 定义网格里的 mono 规格值（镜像/线程/时长等），替代内联字号 */
+.dcell-code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- L3 附录通栏（环境/指纹/产物，视觉明显退后） ---------- */
+.appendix {
+  margin-top: clamp(48px, 7vh, 84px);
+  padding-block: clamp(48px, 7vh, 80px) clamp(28px, 4vh, 44px);
+  background: var(--paper-sunken);
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: calc(var(--header-h) + var(--subnav-h) + 12px);
+}
+
+.appendix .section-head {
+  margin-bottom: var(--sp-6);
+}
+
+.appendix .section-head h2 {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.appendix .eyebrow {
+  color: var(--ink-4);
+}
+
+.appendix .section-aside {
+  font-size: 12px;
+  color: var(--ink-4);
+}
+
+.appendix .dgrid--quiet .ditem dd {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.appendix .callout {
+  font-size: 13px;
+}
+
+.break-anywhere {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* 视觉隐藏但屏幕阅读器可达 */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 跳转链接 */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 9px 16px;
+  background: var(--ink);
+  color: var(--paper-raised);
+  border-radius: var(--r-sm);
+  font-size: 13px;
+  font-weight: 500;
+  transform: translateY(-160%);
+  transition: transform var(--d-fast) var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+  color: var(--paper-raised);
+  text-decoration: none;
+}
+
+/* ---------- 入场动效（v-reveal） ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity var(--d-slow) var(--ease-out),
+    transform var(--d-slow) var(--ease-out);
+  will-change: opacity, transform;
+}
+
+.reveal--in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- 减少动态 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- 通用响应式 ---------- */
+@media (max-width: 760px) {
+  .section {
+    padding-block: 40px;
+  }
+
+  .section-head {
+    margin-bottom: var(--sp-6);
+  }
+
+  .section-head .section-aside {
+    text-align: left;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --rule: #b6ab8d;
+    --rule-strong: #8f8468;
+    --ink-3: #56503f;
+  }
+}
