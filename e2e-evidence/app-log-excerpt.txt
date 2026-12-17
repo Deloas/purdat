@@ -1,0 +1,71 @@
+2026-12-17T17:37:46.362+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.clone.DockerCli        : 已清理临时容器 rh-run-rh-20261217-0007
+2026-12-17T17:37:46.514+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.clone.DockerCli        : 已清理临时容器 rh-run-cp-rh-20261217-0007
+2026-12-17T17:37:48.454+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] c.m.r.clone.PhysicalCloneProvisioner     : [physical-clone] CLONE LOCAL 完成 donor=slice-src:/tmp/rh-clone-rh-20261217-0007 耗时=923ms 目录体积=128317321B（含 110-190MB 固定税，不含 binlog/redo）
+2026-12-17T17:38:00.527+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.clone.DockerCli        : 已清理临时容器 rh-run-cp-rh-20261217-0007
+2026-12-17T17:38:01.403+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] c.m.r.clone.PhysicalCloneProvisioner     : [physical-clone] 克隆实例 rh-run-rh-20261217-0007 已挂载卷 rh-clone-rh-20261217-0007 启动 hostPort=61552
+2026-12-17T17:38:04.278+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] c.m.r.clone.RoutingCloneProvisioner      : [clone-route] 实际路径 CLONE（rh-run-rh-20261217-0007）
+2026-12-17T17:38:07.197+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] c.m.r.o.RehearsalOrchestrator            : [run RH-20261217-0007] SUCCEEDED in 21048 ms (clone CLONE total=16745 ms)
+2026-12-17T17:38:08.082+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.clone.DockerCli        : 已清理临时容器 rh-run-rh-20261217-0007
+2026-12-17T17:39:03.310+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.clone.DockerCli        : 已清理临时容器 rh-run-rh-20261217-0008
+2026-12-17T17:39:03.435+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.clone.DockerCli        : 已清理临时容器 rh-run-cp-rh-20261217-0008
+2026-12-17T17:39:05.091+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] c.m.r.clone.PhysicalCloneProvisioner     : [physical-clone] CLONE LOCAL 完成 donor=slice-src:/tmp/rh-clone-rh-20261217-0008 耗时=700ms 目录体积=128317311B（含 110-190MB 固定税，不含 binlog/redo）
+2026-12-17T17:39:17.782+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.clone.DockerCli        : 已清理临时容器 rh-run-cp-rh-20261217-0008
+2026-12-17T17:39:18.629+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] c.m.r.clone.PhysicalCloneProvisioner     : [physical-clone] 克隆实例 rh-run-rh-20261217-0008 已挂载卷 rh-clone-rh-20261217-0008 启动 hostPort=59681
+2026-12-17T17:39:21.668+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] c.m.r.clone.RoutingCloneProvisioner      : [clone-route] 实际路径 CLONE（rh-run-rh-20261217-0008）
+2026-12-17T17:39:21.718+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] c.m.r.o.RehearsalOrchestrator            : [run RH-20261217-0008] MDL_LOCK_WAIT 场景激活 target=exp3.orders targetSeq=1 lockWaitTimeout=3s warmup=4000ms
+2026-12-17T17:39:23.114+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.lock.MdlLockScenario   : [mdl] holder thread=11 已持有 exp3.orders 的 MDL/行锁，预热 4000ms 使事务达到长事务阈值
+2026-12-17T17:39:27.140+08:00  WARN 25796 --- [db-rehearsal] [ehearsal-worker] c.m.r.lock.LongTransactionPrecheck       : [precheck] 命中 1 个长事务（阈值 3s）状态=SCENARIO：执行前预检发现 1 个持续 >= 3s 的未提交事务；其持有的元数据锁会使 DDL 排队，DDL 排他锁请求还会阻塞队列后续查询。 当前为显式 MDL_LOCK_WAIT 演练，该长事务为预期夹具，继续执行并采集真实等待证据。
+2026-12-17T17:39:27.612+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] c.m.r.o.RehearsalOrchestrator            : [run RH-20261217-0008] #1 FAILED errno=1072，后续语句全部跳过
+2026-12-17T17:39:27.689+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] c.m.r.o.RehearsalOrchestrator            : [run RH-20261217-0008] SUCCEEDED in 24620 ms (clone CLONE total=17277 ms)
+2026-12-17T17:39:28.277+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.clone.DockerCli        : 已清理临时容器 rh-run-rh-20261217-0008
+2026-12-17T17:40:36.179+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.clone.DockerCli        : 已清理临时容器 rh-run-rh-20261217-0009
+2026-12-17T17:40:36.367+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.clone.DockerCli        : 已清理临时容器 rh-run-cp-rh-20261217-0009
+2026-12-17T17:40:38.385+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] c.m.r.clone.PhysicalCloneProvisioner     : [physical-clone] CLONE LOCAL 完成 donor=slice-src:/tmp/rh-clone-rh-20261217-0009 耗时=674ms 目录体积=128317311B（含 110-190MB 固定税，不含 binlog/redo）
+2026-12-17T17:40:50.442+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.clone.DockerCli        : 已清理临时容器 rh-run-cp-rh-20261217-0009
+2026-12-17T17:40:51.503+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] c.m.r.clone.PhysicalCloneProvisioner     : [physical-clone] 克隆实例 rh-run-rh-20261217-0009 已挂载卷 rh-clone-rh-20261217-0009 启动 hostPort=60309
+2026-12-17T17:40:54.473+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] c.m.r.clone.RoutingCloneProvisioner      : [clone-route] 实际路径 CLONE（rh-run-rh-20261217-0009）
+2026-12-17T17:40:54.517+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] c.m.r.o.RehearsalOrchestrator            : [run RH-20261217-0009] MDL_LOCK_WAIT 场景激活 target=exp3.orders targetSeq=1 lockWaitTimeout=3s warmup=4000ms
+2026-12-17T17:40:56.482+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.lock.MdlLockScenario   : [mdl] holder thread=11 已持有 exp3.orders 的 MDL/行锁，预热 4000ms 使事务达到长事务阈值
+2026-12-17T17:41:00.506+08:00  WARN 25796 --- [db-rehearsal] [ehearsal-worker] c.m.r.lock.LongTransactionPrecheck       : [precheck] 命中 1 个长事务（阈值 3s）状态=SCENARIO：执行前预检发现 1 个持续 >= 3s 的未提交事务；其持有的元数据锁会使 DDL 排队，DDL 排他锁请求还会阻塞队列后续查询。 当前为显式 MDL_LOCK_WAIT 演练，该长事务为预期夹具，继续执行并采集真实等待证据。
+2026-12-17T17:41:03.578+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] c.m.r.o.RehearsalOrchestrator            : [run RH-20261217-0009] #1 FAILED errno=1205，后续语句全部跳过
+2026-12-17T17:41:03.713+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] c.m.r.o.RehearsalOrchestrator            : [run RH-20261217-0009] SUCCEEDED in 27811 ms (clone CLONE total=16762 ms)
+2026-12-17T17:41:04.502+08:00  INFO 25796 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.clone.DockerCli        : 已清理临时容器 rh-run-rh-20261217-0009
+2026-12-17T17:46:16.577+08:00  INFO 37104 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.clone.DockerCli        : 已清理临时容器 rh-run-rh-20261217-0010
+2026-12-17T17:46:16.759+08:00  INFO 37104 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.clone.DockerCli        : 已清理临时容器 rh-run-cp-rh-20261217-0010
+2026-12-17T17:46:18.468+08:00  INFO 37104 --- [db-rehearsal] [ehearsal-worker] c.m.r.clone.PhysicalCloneProvisioner     : [physical-clone] CLONE LOCAL 完成 donor=slice-src:/tmp/rh-clone-rh-20261217-0010 耗时=588ms 目录体积=128317311B（含 110-190MB 固定税，不含 binlog/redo）
+2026-12-17T17:46:29.539+08:00  INFO 37104 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.clone.DockerCli        : 已清理临时容器 rh-run-cp-rh-20261217-0010
+2026-12-17T17:46:30.396+08:00  INFO 37104 --- [db-rehearsal] [ehearsal-worker] c.m.r.clone.PhysicalCloneProvisioner     : [physical-clone] 克隆实例 rh-run-rh-20261217-0010 已挂载卷 rh-clone-rh-20261217-0010 启动 hostPort=51111
+2026-12-17T17:46:33.180+08:00  INFO 37104 --- [db-rehearsal] [ehearsal-worker] c.m.r.clone.RoutingCloneProvisioner      : [clone-route] 实际路径 CLONE（rh-run-rh-20261217-0010）
+2026-12-17T17:46:33.222+08:00  INFO 37104 --- [db-rehearsal] [ehearsal-worker] c.m.r.o.RehearsalOrchestrator            : [run RH-20261217-0010] MDL_LOCK_WAIT 场景激活 target=exp3.orders targetSeq=1 lockWaitTimeout=3s warmup=4000ms
+2026-12-17T17:46:35.434+08:00  INFO 37104 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.lock.MdlLockScenario   : [mdl] holder thread=11 已持有 exp3.orders 的 MDL/行锁，预热 4000ms 使事务达到长事务阈值
+2026-12-17T17:46:39.463+08:00  WARN 37104 --- [db-rehearsal] [ehearsal-worker] c.m.r.lock.LongTransactionPrecheck       : [precheck] 命中 1 个长事务（阈值 3s）状态=SCENARIO：执行前预检发现 1 个持续 >= 3s 的未提交事务；其持有的元数据锁会使 DDL 排队，DDL 排他锁请求还会阻塞队列后续查询。 当前为显式 MDL_LOCK_WAIT 演练，该长事务为预期夹具，继续执行并采集真实等待证据。
+2026-12-17T17:46:42.516+08:00  INFO 37104 --- [db-rehearsal] [ehearsal-worker] c.m.r.o.RehearsalOrchestrator            : [run RH-20261217-0010] #1 FAILED errno=1205，后续语句全部跳过
+2026-12-17T17:46:42.632+08:00  INFO 37104 --- [db-rehearsal] [ehearsal-worker] c.m.r.o.RehearsalOrchestrator            : [run RH-20261217-0010] SUCCEEDED in 26327 ms (clone CLONE total=15298 ms)
+2026-12-17T17:46:43.365+08:00  INFO 37104 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.clone.DockerCli        : 已清理临时容器 rh-run-rh-20261217-0010
+2026-12-17T17:51:01.964+08:00  INFO 33188 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.clone.DockerCli        : 已清理临时容器 rh-run-rh-20261217-0011
+2026-12-17T17:51:02.155+08:00  INFO 33188 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.clone.DockerCli        : 已清理临时容器 rh-run-cp-rh-20261217-0011
+2026-12-17T17:51:03.829+08:00  INFO 33188 --- [db-rehearsal] [ehearsal-worker] c.m.r.clone.PhysicalCloneProvisioner     : [physical-clone] CLONE LOCAL 完成 donor=slice-src:/tmp/rh-clone-rh-20261217-0011 耗时=639ms 目录体积=128317311B（含 110-190MB 固定税，不含 binlog/redo）
+2026-12-17T17:51:13.939+08:00  INFO 33188 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.clone.DockerCli        : 已清理临时容器 rh-run-cp-rh-20261217-0011
+2026-12-17T17:51:14.741+08:00  INFO 33188 --- [db-rehearsal] [ehearsal-worker] c.m.r.clone.PhysicalCloneProvisioner     : [physical-clone] 克隆实例 rh-run-rh-20261217-0011 已挂载卷 rh-clone-rh-20261217-0011 启动 hostPort=57787
+2026-12-17T17:51:17.446+08:00  INFO 33188 --- [db-rehearsal] [ehearsal-worker] c.m.r.clone.RoutingCloneProvisioner      : [clone-route] 实际路径 CLONE（rh-run-rh-20261217-0011）
+2026-12-17T17:51:17.492+08:00  INFO 33188 --- [db-rehearsal] [ehearsal-worker] c.m.r.o.RehearsalOrchestrator            : [run RH-20261217-0011] MDL_LOCK_WAIT 场景激活 target=exp3.orders targetSeq=1 lockWaitTimeout=3s warmup=4000ms
+2026-12-17T17:51:19.681+08:00  INFO 33188 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.lock.MdlLockScenario   : [mdl] holder thread=11 已持有 exp3.orders 的 MDL/行锁，预热 4000ms 使事务达到长事务阈值
+2026-12-17T17:51:23.704+08:00  WARN 33188 --- [db-rehearsal] [ehearsal-worker] c.m.r.lock.LongTransactionPrecheck       : [precheck] 命中 1 个长事务（阈值 3s）状态=SCENARIO：执行前预检发现 1 个持续 >= 3s 的未提交事务；其持有的元数据锁会使 DDL 排队，DDL 排他锁请求还会阻塞队列后续查询。 当前为显式 MDL_LOCK_WAIT 演练，该长事务为预期夹具，继续执行并采集真实等待证据。
+2026-12-17T17:51:26.751+08:00  INFO 33188 --- [db-rehearsal] [ehearsal-worker] c.m.r.o.RehearsalOrchestrator            : [run RH-20261217-0011] #1 FAILED errno=1205，后续语句全部跳过
+2026-12-17T17:51:26.841+08:00  INFO 33188 --- [db-rehearsal] [ehearsal-worker] c.m.r.o.RehearsalOrchestrator            : [run RH-20261217-0011] SUCCEEDED in 25235 ms (clone CLONE total=14255 ms)
+2026-12-17T17:51:27.405+08:00  INFO 33188 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.clone.DockerCli        : 已清理临时容器 rh-run-rh-20261217-0011
+2026-12-17T17:53:07.986+08:00  INFO 33188 --- [db-rehearsal] [ehearsal-worker] c.m.r.clone.RoutingCloneProvisioner      : [clone-route] 显式指定 LOGICAL，走逻辑克隆兜底路径
+2026-12-17T17:53:47.814+08:00  INFO 33188 --- [db-rehearsal] [ehearsal-worker] c.m.r.o.RehearsalOrchestrator            : [run RH-20261217-0012] SUCCEEDED in 39959 ms (clone LOGICAL total=35316 ms)
+2026-12-17T17:53:48.386+08:00  INFO 33188 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.clone.DockerCli        : 已清理临时容器 rh-run-rh-20261217-0012
+2026-12-17T17:57:35.184+08:00  INFO 4088 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.clone.DockerCli        : 已清理临时容器 rh-run-rh-20261217-0013
+2026-12-17T17:57:35.323+08:00  INFO 4088 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.clone.DockerCli        : 已清理临时容器 rh-run-cp-rh-20261217-0013
+2026-12-17T17:57:36.835+08:00  INFO 4088 --- [db-rehearsal] [ehearsal-worker] c.m.r.clone.PhysicalCloneProvisioner     : [physical-clone] CLONE LOCAL 完成 donor=slice-src:/tmp/rh-clone-rh-20261217-0013 耗时=644ms 目录体积=128317311B（含 110-190MB 固定税，不含 binlog/redo）
+2026-12-17T17:57:47.943+08:00  INFO 4088 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.clone.DockerCli        : 已清理临时容器 rh-run-cp-rh-20261217-0013
+2026-12-17T17:57:48.662+08:00  INFO 4088 --- [db-rehearsal] [ehearsal-worker] c.m.r.clone.PhysicalCloneProvisioner     : [physical-clone] 克隆实例 rh-run-rh-20261217-0013 已挂载卷 rh-clone-rh-20261217-0013 启动 hostPort=54987
+2026-12-17T17:57:51.379+08:00  INFO 4088 --- [db-rehearsal] [ehearsal-worker] c.m.r.clone.RoutingCloneProvisioner      : [clone-route] 实际路径 CLONE（rh-run-rh-20261217-0013）
+2026-12-17T17:57:51.443+08:00  INFO 4088 --- [db-rehearsal] [ehearsal-worker] c.m.r.o.RehearsalOrchestrator            : [run RH-20261217-0013] MDL_LOCK_WAIT 场景激活 target=exp3.orders targetSeq=1 lockWaitTimeout=3s warmup=4000ms
+2026-12-17T17:57:53.601+08:00  INFO 4088 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.lock.MdlLockScenario   : [mdl] holder thread=11 已持有 exp3.orders 的 MDL/行锁，预热 4000ms 使事务达到长事务阈值
+2026-12-17T17:57:57.622+08:00  WARN 4088 --- [db-rehearsal] [ehearsal-worker] c.m.r.lock.LongTransactionPrecheck       : [precheck] 命中 1 个长事务（阈值 3s）状态=SCENARIO：执行前预检发现 1 个持续 >= 3s 的未提交事务；其持有的元数据锁会使 DDL 排队，DDL 排他锁请求还会阻塞队列后续查询。 当前为显式 MDL_LOCK_WAIT 演练，该长事务为预期夹具，继续执行并采集真实等待证据。
+2026-12-17T17:58:00.677+08:00  INFO 4088 --- [db-rehearsal] [ehearsal-worker] c.m.r.o.RehearsalOrchestrator            : [run RH-20261217-0013] #1 FAILED errno=1205，后续语句全部跳过
+2026-12-17T17:58:00.803+08:00  INFO 4088 --- [db-rehearsal] [ehearsal-worker] c.m.r.o.RehearsalOrchestrator            : [run RH-20261217-0013] SUCCEEDED in 25895 ms (clone CLONE total=15185 ms)
+2026-12-17T17:58:01.390+08:00  INFO 4088 --- [db-rehearsal] [ehearsal-worker] com.maz.rehearsal.clone.DockerCli        : 已清理临时容器 rh-run-rh-20261217-0013

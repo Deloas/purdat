@@ -6,6 +6,8 @@ import com.maz.rehearsal.common.model.StatementDraft;
 import com.maz.rehearsal.exec.ProbeLadderResult;
 import com.maz.rehearsal.exec.ProbeResult;
 import com.maz.rehearsal.exec.StatementJudgement;
+import com.maz.rehearsal.lock.LongTransactionPrecheck;
+import com.maz.rehearsal.lock.MdlEvidence;
 import com.maz.rehearsal.orchestrator.StatementExecution;
 import org.springframework.stereotype.Component;
 
@@ -59,7 +61,10 @@ public class ReportAssembler {
             List<StatementExecution> execs,
             List<Report.StageTrackPoint> stageTrack,
             List<StatementDraft> drafts,
-            int lockWaitTimeoutS
+            int lockWaitTimeoutS,
+            // VS-2：执行前长事务预检快照（可为 null=未执行到预检）与 MDL 场景证据（非场景为 null）
+            LongTransactionPrecheck.Snapshot precheckSnapshot,
+            MdlEvidence mdlEvidence
     ) {}
 
     public Report assemble(AssemblyContext ctx) {
@@ -95,21 +100,29 @@ public class ReportAssembler {
         }
         if (ratio == null) missing.add("tableToPoolRatio");
         boolean fingerprintComplete = missing.isEmpty();
+        // 克隆方式取实际落地路径（降级后可能与请求路径不同）；无句柄（未走到克隆）为 UNKNOWN，不写死 LOGICAL
+        String effectiveCloneMethod = ctx.cloneHandle() == null
+                ? "UNKNOWN" : ctx.cloneHandle().actualMethod();
         Report.Environment environment = new Report.Environment(
                 ctx.mysqlVersion(), ctx.versionComment(), ctx.bufferPoolBytes(), ctx.flushMethod(),
-                ctx.ioCapacity(), ctx.changeBuffering(), ctx.disk(), "LOGICAL",
+                ctx.ioCapacity(), ctx.changeBuffering(), ctx.disk(), effectiveCloneMethod,
                 fingerprintComplete, missing);
 
         // ---- 克隆段 ----
         Report.CloneSection cloneSection = null;
         if (ctx.cloneHandle() != null && ctx.cloneHandle().stats() != null) {
-            var st = ctx.cloneHandle().stats();
-            long cloneDuration = ctx.cloneHandle().startContainerMs() + ctx.cloneHandle().logicalCloneMs()
-                    + ctx.cloneHandle().verifyMs();
+            var ch = ctx.cloneHandle();
+            var st = ch.stats();
+            long physicalMs = ch.physicalCloneMs() == null ? 0L : ch.physicalCloneMs();
+            long prepareMs = ch.datadirPrepareMs() == null ? 0L : ch.datadirPrepareMs();
+            long cloneDuration = ch.startContainerMs() + ch.logicalCloneMs() + ch.verifyMs()
+                    + physicalMs + prepareMs;
             cloneSection = new Report.CloneSection("FULL", st.rowsCloned(), st.dataBytes(),
                     st.indexBytes(), ratio, cloneDuration,
                     new Report.Verify(st.countMatch(), st.checksumMatch()),
-                    ctx.cloneHandle().startContainerMs(), ctx.cloneHandle().logicalCloneMs(), ctx.cloneHandle().verifyMs());
+                    ch.startContainerMs(), ch.logicalCloneMs(), ch.verifyMs(),
+                    ch.requestedMethod(), ch.actualMethod(), ch.fallbackReason(),
+                    ch.physicalCloneMs(), ch.physicalCloneBytes(), ch.datadirPrepareMs());
         }
 
         // ---- 四套状态之 2/3：结论级别 + 整份可用性 ----
@@ -121,16 +134,19 @@ public class ReportAssembler {
         List<Report.StatementReport> statements = new ArrayList<>();
         for (StatementExecution ex : ctx.execs()) {
             statements.add(toStatementReport(ex, draftBySeq.get(ex.row().seq()),
-                    ctx.lockWaitTimeoutS(), ctx.sqlMode()));
+                    ctx.lockWaitTimeoutS(), ctx.sqlMode(), ctx.mdlEvidence()));
         }
 
-        // ---- 指纹（排除时间戳/容器/端口/runCode） ----
+        // ---- 指纹（排除时间戳/容器/端口/runCode；克隆方式为真实环境因子） ----
         List<String> hashes = ctx.execs().stream().map(e -> e.row().stmtHash()).toList();
         String fp = fingerprintService.sha256(hashes, ctx.mysqlVersion(), ctx.sqlMode(), ctx.seed(),
-                "LOGICAL", ctx.baselineHash(), ctx.bufferPoolBytes(), ctx.flushMethod(),
+                effectiveCloneMethod, ctx.baselineHash(), ctx.bufferPoolBytes(), ctx.flushMethod(),
                 ctx.ioCapacity(), ctx.changeBuffering());
         Report.Fingerprint fingerprint = new Report.Fingerprint(fp,
                 fingerprintService.reproduceCommand(ctx.runCode(), ctx.seed()));
+
+        Report.LongTrxPrecheck precheckView = toReportPrecheck(ctx.precheckSnapshot());
+        Report.MdlScenario mdlView = toMdlScenario(ctx.mdlEvidence());
 
         Report draft = new Report(
                 "0.1", ctx.runCode(), ctx.runStatus(), conclusionLevel, verdictStatus,
@@ -140,13 +156,47 @@ public class ReportAssembler {
                 environment, cloneSection,
                 new Report.Drift(ctx.drift(), ctx.driftNote()),
                 new Report.Load("NONE", null, null),
-                batch, statements, List.of(), fingerprint, null, ctx.stageTrack());
+                batch, statements, List.of(), fingerprint, null, ctx.stageTrack(),
+                precheckView, mdlView);
 
         String markdown = markdownRenderer.render(draft);
         return new Report(draft.schemaVersion(), draft.runCode(), draft.status(),
                 draft.conclusionLevel(), draft.verdictStatus(), draft.createdAt(), draft.changeSet(),
                 draft.environment(), draft.cloneSection(), draft.drift(), draft.load(), draft.batch(),
-                draft.statements(), draft.timeline(), draft.fingerprint(), markdown, draft.stageTrack());
+                draft.statements(), draft.timeline(), draft.fingerprint(), markdown, draft.stageTrack(),
+                draft.longTransactionPrecheck(), draft.mdlScenario());
+    }
+
+    /** lock 包预检快照 → 报告契约；null（未走到预检）保持 null，不补 CLEAN 冒充测量。 */
+    private Report.LongTrxPrecheck toReportPrecheck(LongTransactionPrecheck.Snapshot s) {
+        if (s == null) {
+            return null;
+        }
+        List<Report.LongTrxView> views = s.transactions().stream()
+                .map(r -> new Report.LongTrxView(r.trxId(), r.mysqlThreadId(), r.ageSeconds(),
+                        r.state(), r.query(), r.rowsLocked(), r.rowsModified()))
+                .toList();
+        return new Report.LongTrxPrecheck(s.status(), s.thresholdSeconds(), s.hit(),
+                s.ddlBlocked(), s.scenarioInduced(), s.warning(), views);
+    }
+
+    /** lock 包 MDL 证据 → 报告契约；非 MDL 场景为 null。 */
+    private Report.MdlScenario toMdlScenario(MdlEvidence e) {
+        if (e == null) {
+            return null;
+        }
+        List<Report.MdlSample> samples = e.samples().stream()
+                .map(s -> new Report.MdlSample(s.tOffsetMs(), s.pending(), s.granted(),
+                        s.waitingThreadIds()))
+                .toList();
+        return new Report.MdlScenario("MDL_LOCK_WAIT", e.targetSeq(), e.targetSchema(),
+                e.targetTable(), e.lockWaitTimeoutS(),
+                new Report.MdlHolder(e.holderThreadId(), e.holdSql(), e.trxAgeSecondsAtDdl()),
+                new Report.MdlDdlWait(e.errno(), e.sqlState(), e.messageRaw(), e.waitedClientMs(),
+                        e.lockWaitTimeout(), e.lockWaitTimeoutS()),
+                new Report.MdlProbe(e.probeSql(), e.probeCompleted(), e.probeObservedMs(),
+                        e.probeOutcome()),
+                e.peakPendingMdl(), samples, e.conclusion());
     }
 
     private String computeVerdict(String runStatus, List<StatementExecution> execs) {
@@ -166,7 +216,8 @@ public class ReportAssembler {
     }
 
     private Report.StatementReport toStatementReport(StatementExecution ex, StatementDraft draft,
-                                                     int lockWaitTimeoutS, String sqlMode) {
+                                                     int lockWaitTimeoutS, String sqlMode,
+                                                     MdlEvidence mdlEvidence) {
         var row = ex.row();
         String schema = row.objectSchema() != null ? row.objectSchema() : null;
         Report.Obj object = new Report.Obj(schema, row.objectName());
@@ -182,19 +233,27 @@ public class ReportAssembler {
         }
         Report.Parse parse = new Report.Parse(row.parseStatus(), parser, issueViews);
 
+        // MDL 场景目标语句实际使用场景级 lock_wait_timeout（可能与全局执行配置不同）
+        boolean mdlForThis = mdlEvidence != null && mdlEvidence.targetSeq() == row.seq();
+        int effectiveLockTimeoutS = mdlForThis ? mdlEvidence.lockWaitTimeoutS() : lockWaitTimeoutS;
+
         Report.Execution execution;
         if (ex.outcome() != null) {
             var o = ex.outcome();
             execution = new Report.Execution(ex.status(), o.elapsedClientMs(), o.errno(),
-                    o.sqlState(), o.messageRaw(), lockWaitTimeoutS);
+                    o.sqlState(), o.messageRaw(), effectiveLockTimeoutS);
         } else {
-            execution = new Report.Execution("SKIPPED", null, null, null, null, lockWaitTimeoutS);
+            execution = new Report.Execution("SKIPPED", null, null, null, null, effectiveLockTimeoutS);
         }
 
         Report.Reconstruction reconstruction = toReconstruction(ex);
 
-        // VS-1 不采集锁/MDL/QPS：全部 null，禁止写 0 冒充实测（规格 §4 / AGENTS 纪律 2）
-        Report.Lock lock = new Report.Lock(null, null, null);
+        // 非 MDL 场景不采集锁/MDL/QPS：全部 null，禁止写 0 冒充实测（规格 §4 / AGENTS 纪律 2）；
+        // MDL 目标语句填真实等待耗时、PENDING 峰值与采样曲线引用（samples 在顶层 mdlScenario）
+        Report.Lock lock = mdlForThis
+                ? new Report.Lock(mdlEvidence.waitedClientMs(), mdlEvidence.peakPendingMdl(),
+                        "mdlScenario.samples#seq" + row.seq())
+                : new Report.Lock(null, null, null);
         Report.Performance performance = new Report.Performance(null, null, null, null);
 
         Report.Binlog binlog = new Report.Binlog(ex.binlogDdlBytes(), null,

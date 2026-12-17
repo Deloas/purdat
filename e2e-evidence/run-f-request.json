@@ -1,0 +1,5 @@
+{
+  "title": "E2E-F explicit LOGICAL path switch (rollback capability)",
+  "sql": "ALTER TABLE exp3.orders ADD INDEX idx_logical_probe (status, amount);",
+  "cloneMethod": "LOGICAL"
+}

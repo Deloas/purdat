@@ -17,7 +17,16 @@ public record AppProperties(
 
     public record Clone(String image, String rootPassword, int hostPort,
                         long bufferPoolBytes, String containerNamePrefix,
-                        int startupTimeoutS, int batchSize, int fetchSize) {}
+                        int startupTimeoutS, int batchSize, int fetchSize,
+                        // VS-2：CLONE 物理路径为默认主路径（实验记录 §6.6），LOGICAL 仅兜底
+                        String method,                 // CLONE | LOGICAL
+                        boolean logicalFallback,       // CLONE 失败后是否自动降级逻辑克隆
+                        String sourceContainer,        // donor 容器名（CLONE LOCAL 在其内执行）
+                        String donorCloneBase,         // donor 容器内克隆落点父目录（必须 mysql 可写）
+                        String stagingDir) {           // 宿主侧 docker cp 中转目录（target/ 下，不入库）
+    }
 
-    public record Execution(int lockWaitTimeoutS, int hardTimeoutS) {}
+    public record Execution(int lockWaitTimeoutS, int hardTimeoutS,
+                            long longTrxThresholdS,    // innodb_trx 长事务阈值（秒）
+                            boolean longTrxBlockDdl) {} // 预检命中非演练长事务时是否阻断 DDL
 }

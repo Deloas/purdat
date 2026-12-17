@@ -29,7 +29,9 @@ public record Report(
         List<TimelinePoint> timeline,
         Fingerprint fingerprint,
         String markdown,
-        List<StageTrackPoint> stageTrack
+        List<StageTrackPoint> stageTrack,
+        LongTrxPrecheck longTransactionPrecheck,
+        MdlScenario mdlScenario
 ) {
 
     public record ChangeSetSection(
@@ -44,7 +46,35 @@ public record Report(
     public record CloneSection(
             String mode, long rowsCloned, long dataBytes, long indexBytes, Double tableToPoolRatio,
             long durationMs, Verify verify,
-            long startContainerMs, long logicalCloneMs, long verifyMs) {}
+            long startContainerMs, long logicalCloneMs, long verifyMs,
+            // VS-2：克隆路径模式字段（请求路径/实际路径/降级原因）+ CLONE 物理路径实测段
+            String requestedMethod, String actualMethod, String fallbackReason,
+            Long physicalCloneMs, Long physicalCloneBytes, Long datadirPrepareMs) {}
+
+    /** 执行前 innodb_trx 长事务预检（VS-2）。status: CLEAN/WARN/BLOCKED/SCENARIO/UNAVAILABLE。 */
+    public record LongTrxPrecheck(
+            String status, long thresholdSeconds, boolean hit, boolean ddlBlocked,
+            boolean scenarioInduced, String warning, List<LongTrxView> transactions) {}
+
+    public record LongTrxView(
+            String trxId, String mysqlThreadId, long ageSeconds, String state,
+            String query, long rowsLocked, long rowsModified) {}
+
+    /** VS-2 MDL_LOCK_WAIT 场景证据；非该场景时整个字段为 null。 */
+    public record MdlScenario(
+            String type, int targetSeq, String targetSchema, String targetTable,
+            int lockWaitTimeoutS, MdlHolder holder, MdlDdlWait ddlWait, MdlProbe blockingProbe,
+            int peakPendingMdl, List<MdlSample> samples, String conclusion) {}
+
+    public record MdlHolder(long mysqlThreadId, String holdSql, Long trxAgeSecondsAtDdl) {}
+
+    public record MdlDdlWait(
+            Integer errno, String sqlstate, String messageRaw, long waitedClientMs,
+            boolean lockWaitTimeout, Integer configuredTimeoutS) {}
+
+    public record MdlProbe(String sql, boolean completed, Long observedMs, String outcome) {}
+
+    public record MdlSample(long tOffsetMs, int pending, int granted, String waitingThreadIds) {}
 
     public record Verify(boolean countMatch, Boolean checksumMatch) {}
 

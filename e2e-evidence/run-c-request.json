@@ -1,0 +1,11 @@
+{
+  "title": "E2E-C MDL lock wait scenario (valid DDL on real columns)",
+  "sql": "ALTER TABLE exp3.orders ADD INDEX idx_user_status (user_id, status);",
+  "scenario": {
+    "type": "MDL_LOCK_WAIT",
+    "lockWaitTimeoutS": 3,
+    "holderWarmupMs": 4000,
+    "targetSchema": "exp3",
+    "targetTable": "orders"
+  }
+}
