@@ -1,0 +1,379 @@
+# DB Rehearsal 前端设计基线（Design System v1）
+
+> 适用范围：`rehearsal/frontend/`（Vue 3 + TS + Vite）及其产出到 `src/main/resources/static/` 的全部页面。
+> 本文件是**执行标准**，不是风格散文：新页面/新组件必须使用这里的 token 与模式；偏离需在 PR 说明理由。
+> 数据诚实规则（AGENTS.md H1–H4、sql_mode 绑定）在本文件中拥有最高优先级，与视觉规则冲突时以诚实表达为准。
+
+---
+
+## 0. 审美定调：暖纸证据仪器（Warm-Paper Evidence Instrument）
+
+一句话：**像 Fathom/Stripe Press 的技术调查报告与老式测量仪器面板的交集——暖纸、墨字、衬线大数字、细发丝线、克制的赭橙信号色；信息密度高但呼吸充分；动效只用于呈现因果与状态变化。**
+
+为什么这个方向不会第一眼像「AI 做的」（研究结论，依据见文末来源）：
+
+1. **暖色纸张底色而非冷灰白**：Anthropic/claude.ai 最核心的识别决策是 cream canvas（`#faf9f5` 系）+ 暖墨 `#141413` + 珊瑚赭橙 `#d97757`，刻意区别于 AI 产品默认的冷蓝/紫渐变。本项目在此基础上再压深半档，更像「归档报告纸」。
+2. **编辑级字体声音**：衬线展示面（Copernicus/Tiempos 风格）+ 人文无衬线正文 + 等宽证据文本的三层分工；大字号用 regular 字重、负字距。本项目用 Newsreader（衬线，数字有光学修养）+ IBM Plex Sans/Mono（工程血统）落地；中文走系统 CJK 栈，不下载庞大中文字体。
+3. **发丝线和排版节奏承担结构，不靠卡片堆阴影**：成熟产品的高级感来自 1px 暖灰描边、编号小节、统一基线网格和大量「排版即层级」，不是圆角白卡 + 柔阴影。
+4. **克制的强调色**：赭橙只用于 DDL 窗口、关键谷底、主按钮等「当前叙事焦点」；语义色全部压深以通过 AA。满屏彩色 = 模板感。
+5. **动效有因果**：曲线描绘 = 测量过程的展开；轨道增长 = 阶段耗时；滚动联动 = 章节定位。没有任何无主漂浮、渐变流动、自动循环装饰。
+6. **证据美学**：SQL、errno、hash、原始报文用深色「证物块」承载（对应 Claude 的 dark product surface 节奏），与暖纸主体形成明暗呼吸；证据缺失用**虚线 + 原因码**诚实表达，而不是塞一个绿色对勾。
+
+明确不做（用户负面清单，违反即返工）：紫色/彩色渐变 hero；三列特性卡片；emoji 当图标；默认组件库长相（Element/AntD/Vuetify 等成品观感）；无意义漂浮/视差/循环动效；玻璃拟态堆叠（sticky 顶栏也用实色纸底，不做 backdrop-blur 玻璃）。
+
+---
+
+## 1. 色彩 Token
+
+CSS 变量定义在 `frontend/src/styles/tokens.css`，组件只允许引用 `var(--*)`，禁止在组件里写死 hex（图表 SVG 同此约束，通过 `currentColor` 或 CSS 变量取色）。
+
+### 1.1 纸面与墨
+
+| Token | 值 | 用途 |
+| --- | --- | --- |
+| `--paper` | `#f6f3ea` | 页面底色（暖纸，比 claude.ai 略深半档） |
+| `--paper-raised` | `#fbf9f3` | 抬升面：tooltip、下拉、证物块外的浅色块 |
+| `--paper-sunken` | `#efe8d7` | 凹陷/填充面：inline code、callout、表头底 |
+| `--paper-deep` | `#e7dfca` | 选中分段控件、强调条带 |
+| `--ink` | `#1d1a14` | 标题、最重要数字 |
+| `--ink-1` | `#2b271e` | 正文强文字 |
+| `--ink-2` | `#454034` | 正文默认（纸底对比度 ≥ 9:1） |
+| `--ink-3` | `#6e6858` | 次要文字、caption、轴标签（≥ 4.6:1） |
+| `--ink-4` | `#978f7c` | 仅装饰性/非关键文字、占位；不承载关键信息 |
+| `--rule` | `#e1d9c4` | 1px 发丝分隔线、卡片边 |
+| `--rule-strong` | `#c7bda2` | 输入框边、图表坐标轴线、hover 描边 |
+
+### 1.2 强调与语义（全部为压深的暖色/矿物色，不用高饱和默认色）
+
+| Token | 值 | 用途 |
+| --- | --- | --- |
+| `--accent` | `#b8492a` | 赭橙（文字/细线/主按钮，纸底约 5.3:1，AA） |
+| `--accent-hover` | `#9a3a20` | 主按钮 hover/active |
+| `--accent-line` | `#d97757` | 仅大面积图形：DDL 窗口边、焦点环辅助 |
+| `--accent-soft` | `#f2dacd` | DDL 窗口填充（8–12% 透明度场景用 `color-mix` 或 rgba） |
+| `--ok` | `#476238` | APPLIED / recovered / 校验通过（深鼠尾草绿，AA） |
+| `--ok-soft` | `#e3e8d4` | 成功态浅底 |
+| `--ok-line` | `#788c5d` | 成功态图形/描边 |
+| `--fail` | `#9e3527` | FAILED / errno / 错误（深砖红，AA） |
+| `--fail-soft` | `#f2d7cf` | 失败浅底 |
+| `--fail-line` | `#c64545` | 失败图形 |
+| `--unknown` | `#6b6555` | UNAVAILABLE / UNKNOWN / SKIPPED（石灰，**不是红色**） |
+| `--unknown-soft` | `#e9e3d3` | 不可用态浅底 |
+| `--ochre` | `#94691c` | MDL/锁等待序列（赭黄） |
+| `--ochre-soft` | `#f0e1bd` | MDL 柱填充 |
+| `--info` | `#3d6388` | 次级数据序列（P99/TPS，暗板岩蓝） |
+| `--info-soft` | `#dce5ee` | 次级浅底 |
+
+语义纪律：
+
+- **颜色永远不是唯一信道**：状态必须同时有文字（APPLIED/FAILED/判定不可用）与形状（实线/虚线/空心菱形）。
+- `UNAVAILABLE/UNKNOWN/null` 使用 `--unknown` + 虚线/空心，**禁止借用红色**（红色只给失败与错误）。
+- 深色证物面：`--code-bg:#201d17`、`--code-ink:#ece4d3`、`--code-muted:#a79e89`、`--code-rule:#38332a`。SQL/原始日志/报文一律深底，形成节奏。
+
+### 1.3 主题取舍
+
+**本轮只交付暖纸浅色主题**，所有 token 以 CSS 变量组织，为将来深色主题留映射层（深色不只是反色：证物块在深色主题里要变成纸色面）。报告页是长时间阅读 + 表格/图表 + 可能打印/导出的场景，浅色优先；不做无设计投入的 `prefers-color-scheme` 半成品深色。`<meta name="color-scheme" content="light">`。
+
+---
+
+## 2. 字体与字号阶梯
+
+### 2.1 字体族（本地 fontsource 打包，运行时不依赖 Google Fonts）
+
+```css
+--font-serif: "Newsreader", "Source Han Serif SC", "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
+--font-sans:  "IBM Plex Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+--font-mono:  "IBM Plex Mono", "Cascadia Code", Consolas, "JetBrains Mono", monospace;
+```
+
+- 衬线**只用于**：关键大数字、英文展示词、引述句。中文标题默认走 sans（Windows 上中文衬线回退到 SimSun 风险高），通过 `.num-serif` / `.display-serif` 类显式使用。
+- 所有指标数字、表格数值、轴标签：`font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1;`，防止数字宽度跳动。
+- SQL、runCode、hash、errno、字段名、命令、JSON 路径：mono，且加 `translate="no"`。
+- 中文正文用 `--font-sans`，行高 1.7；混排英文/数字时依赖字体回退，不手工切字体。
+
+### 2.2 字号阶梯（桌面；移动端用 clamp 收敛）
+
+| Token | 大小/行高/字重/字距 | 用途 |
+| --- | --- | --- |
+| `--fs-metric` | `clamp(40px,5vw,62px)` / 1.02 / 500 / 衬线 / `-0.02em` | 英雄区核心数字（旧四指标同号，VS-4 后仅用于非主导大数字场景） |
+| `--fs-lead` | `clamp(54px,6.4vw,80px)` / 1.02 / 500 / 衬线 / 0 | **L1 唯一主导数字**（QPS 跌幅 41.2%，配 `.metric--drop` + accent 色） |
+| `--fs-lead-sub` | `clamp(38px,4.4vw,54px)` / 1.05 / 500 / 衬线 / 0 | L1 次级数字（恢复用时 11.9s，配 `.metric--recovery`，墨色不用绿） |
+| `--fs-support` | `clamp(23px,2.3vw,29px)` / 1.1 / 500 / 衬线 / 0 | L1 支撑指标（谷底 906.53、等待 25.97s，配 `.metric--support`） |
+| `--fs-h1` | `clamp(25px,2.8vw,33px)` / 1.28 / 600 / sans / `-0.01em` / `text-wrap:balance` | 页面唯一 h1 |
+| `--fs-h2` | `20px` / 1.32 / 600 | 小节标题（配 `01 /` 编号 eyebrow） |
+| `--fs-h3` | `15.5px` / 1.45 / 600 | 记录内分组标题 |
+| `--fs-body-l` | `16px` / 1.7 | 结论导语 |
+| `--fs-body` | `14px` / 1.7 | 默认正文、表格 |
+| `--fs-caption` | `12.5px` / 1.6 | 注记、口径说明 |
+| `--fs-eyebrow` | `11px` / 1.4 / 600 / `letter-spacing:.16em` / 大写 | 小节编号、字段组标签 |
+| `--fs-code` | `12.5px` / 1.65 / mono | SQL、JSON、命令、表格内 ID |
+
+标题不用 700+ 粗体（中文 600 即够）；衬线大数字用 500。禁止负字距作用于中文。
+
+**注释三档标度（VS-4，禁止三档混在同一字号/灰度）**：
+
+| 类 | 字号/行高/字重/颜色/字距 | 用途 |
+| --- | --- | --- |
+| `.t-label` | 11.5px / 1.4 / 600 / `--ink-3` / `.04em` | tier1 区块/字段标签（替代过度拉开的 uppercase 字距） |
+| `.t-note` | 12px / 1.65 / 400 / `--ink-3` | tier2 度量单位、口径注记（紧随数字） |
+| `.t-foot` | 11.5px / 1.75 / 400 / `--ink-4` | tier3 脚注、证据引用、免责说明；可叠加 `.t-foot--mono` |
+
+数字与单位之间用窄空格或 `.num-unit` / `.num-unit--tight`（单位字号降一档、颜色降一档）；同一屏字号档位与字重各不超过 3 种（大数字阶梯除外，但须由 `--fs-lead*` token 成阶）。
+
+---
+
+## 3. 间距、栅格、圆角、阴影
+
+### 3.1 间距（4px 基准）
+
+`--sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px; --sp-8:32px; --sp-10:40px; --sp-12:48px; --sp-14:56px; --sp-18:72px; --sp-24:96px;`
+
+- 小节纵向节奏：`padding-block: clamp(56px, 8vh, 96px)`（`.section--tight` 用于连续证据小节）；**VS-4 起 `.section` 不再带 `border-bottom`**，小节之间靠留白分层。整页结构性发丝线控制在 2–3 处（报告头/指标行组分隔、粘性 nav 底线、附录顶线），数据行内部的虚线/实线不属于分区线。
+- 同组元素间距 ≤ 12px；组与组 24–32px；小节 56px+。间距必须成阶，禁止 14/18/22 这类即兴值。
+
+### 3.2 栅格与容器
+
+- `.shell`：`max-width:1180px; margin-inline:auto; padding-inline:clamp(18px,4vw,48px)`。
+- 内部 12 列栅格，`gap:24px`；阅读型文字块 `max-width:72ch`。
+- 图表/证物块允许在 shell 内占满 12 列；英雄区用 8/4 不对称分栏（窄屏堆叠，元信息列沉到下方）。
+- 指标行（Stat Rule Row）：桌面 4 列 `minmax(0,1.16fr) minmax(0,1fr) minmax(0,.92fr) minmax(0,1.12fr)`，**无外框、无卡片底、无渐变**；仅第 2/3 列之间保留一根组间竖线（≤640px 全部边线清零、单列堆叠）。VS-4 信息层级：第 1 列 `.metric--drop`（`--fs-lead` + accent）为全页唯一 L1 主导，第 2 列 `.metric--recovery`（`--fs-lead-sub` + ink）次之，第 3/4 列 `.metric--support`（`--fs-support`）为支撑读数；**不要做成四张等高、同字号、同音量的特性卡，也不要让恢复数字用绿色与跌幅抢色**。
+
+### 3.3 圆角
+
+`--r-xs:3px`（inline code、小标签）、`--r-sm:5px`（证物块内元素）、`--r-md:8px`（按钮、输入、证物块、图表 tooltip）、`--r-lg:12px`（大容器，慎用）、`--r-pill:999px`（仅状态胶囊）。
+
+整体偏「仪器」：数据面以直角/3–8px 为主，禁止全站 16–24px 大圆角。
+
+### 3.4 描边与阴影
+
+- 默认结构语言：`1px solid var(--rule)`；强分隔用 `--rule-strong`。
+- 阴影只给浮层：
+  - `--shadow-pop: 0 1px 2px rgba(29,26,20,.06), 0 10px 28px -14px rgba(29,26,20,.28);`（tooltip/菜单）
+  - 页面普通区块**无阴影**。禁止彩色辉光、禁止多层柔阴影卡片海。
+
+---
+
+## 4. 动效 Token 与使用许可
+
+### 4.1 Token
+
+```css
+--ease-out: cubic-bezier(.22, 1, .36, 1);   /* 出场 */
+--ease-in-out: cubic-bezier(.65, 0, .35, 1);
+--d-fast: 140ms;   /* hover、按下 */
+--d-base: 260ms;   /* 小区域显隐、分段切换 */
+--d-slow: 520ms;   /* 区块入场、条增长 */
+--d-draw: 900ms;   /* SVG 曲线描绘 */
+```
+
+只动 `transform` / `opacity` / `stroke-dashoffset` / `scaleX`；**禁止 `transition: all`**，显式列出属性。
+
+### 4.2 允许的动效（每条都对应因果/状态）
+
+| 动效 | 触发 | 语义 |
+| --- | --- | --- |
+| 区块 `translateY(10px)→0 + opacity 0→1`，一次，stagger ≤ 60ms | IntersectionObserver 进入视口 | 报告内容按阅读顺序展开 |
+| SVG QPS 路径 `pathLength=1`，dashoffset 1→0，900ms `--ease-out` | 图表进入视口 | 测量曲线被「描绘」出来 |
+| 阶段条 `scaleX(0→1)`，transform-origin:left，按序 stagger 80ms | 轨道进入视口 | 各阶段耗时长短的视觉编码 |
+| 英雄数字 count-up 800ms，仅一次 | 英雄区进入视口 | 测量值落定（必须用真实值，禁止假计数） |
+| 图表 crosshair/tooltip、scrubber 联动 | hover / 键盘方向键 | 精确读数 |
+| 小节导航激活指示条滑动（transform） | scroll-spy / 点击 | 当前位置 |
+| 状态切换（如图表 Tab 换序列） | 点击分段控件 | 数据集切换，200ms cross-fade |
+
+### 4.3 禁止与降级
+
+- 禁止：自动循环漂浮、渐变位置动画、无视口触发的整页 stagger 轰炸、视差滚动、无数据意义的骨架微光（加载态除外，且用 `--paper-sunken` 纯色 pulse）。
+- `@media (prefers-reduced-motion: reduce)`：所有 transition/animation 时长降到 `0.01ms !important`（或直接不应用动画类）；曲线直接完整绘制、条直接满宽、数字直接显示终值；scroll-behavior:auto。
+- 动画可被用户输入打断（不要用不可中断的长动画阻塞 hover/点击反馈）。
+
+---
+
+## 5. 图表语言（自绘轻量 SVG，不引图表库）
+
+组件：`components/ImpactChart.vue`（QPS/TPS/P99 三视图 + DDL 窗口 + 十字线 + 键盘 scrub）、`components/StageTrack.vue`。
+
+### 5.1 通用
+
+- `viewBox="0 0 1000 380"`（MDL 副轨另设 64 高），`width:100%; height:auto`；坐标映射用纯函数 `scale.ts`，不依赖运行时测量。
+- 边距：上 18、右 18、下 36、左 56。网格 4–5 条水平线，`stroke:var(--rule)`；轴线用 `--rule-strong`；刻度文字 11px `--font-mono`，fill `--ink-3`。
+- 所有 `<svg>` 有 `role="img"` + `aria-label`（一句话说明图表达的结论），详细数据由紧邻的 `<table>`/`<details>` 与键盘 scrubber 提供。
+
+### 5.2 主图（QPS 掉点与恢复）
+
+- 主序列：2px `--ink-1` 折线，**不做面积渐变填充**。
+- DDL 窗口：`x(ddlStartOffsetMs)→x(ddlEndOffsetMs)` 矩形，`fill:var(--accent-soft)`；左右边 1px 虚线 `--accent-line`；顶部 eyebrow 标注 `DDL 窗口 25.97 s（客户端等待）`。
+- 基线：`baselineQps=1541.88`，1.5px `--ink-3` 虚线（`stroke-dasharray:6 5`）；90% 恢复线（基线×`recoveryThreshold`）用 1px `--ink-4` 点线。**VS-4 起两条参考线的数值（基线 1,541.9 / 90% 恢复线 1,387.7）统一放在图表下方 HTML 图例**（`.chart-legend__num` mono 11.5 tnum），不在 SVG 内贴长文本——viewBox 会整体缩放，窄屏 SVG 文字不可读且易与折线相交。
+- 谷底点：`(ddlEnd 附近最低点)`，r=4，`fill:var(--accent)` + 2px `--paper-raised` 描边，注释 `谷底 906.53 · −41.2%`。
+- 恢复点：DDL 结束 + `recoverySeconds`，r=4，`fill:var(--ok)`，注释 `11.9 s 恢复至基线 90%`。
+- SVG 内短注释统一 `.chart-anno`（11.5px/500），必须带 `paint-order:stroke` + 5px `--paper-raised` 纸色光晕，保证与折线相交时可读；长说明移到 HTML。
+- 缺失点（`qps:null` / `complete:false`）：**断线不补零**，路径在该点断开（定义 `defined` 函数），图注说明「1 个采样点不完整，未补零」。
+- MDL 副轨：与主图共用 x 比例尺，柱用 `--ochre`；峰值点（`mdlPending=8`）加数值标注；`lockWaits` 峰值 0 也要如实显示「峰值锁等待 0」。
+- 三个 Tab（服务端 QPS（Com_* 差分）/ 客户端 QPS（sysbench）/ P99 延迟）是**口径切换**不是装饰：每次切换必须同步切换口径注记（服务端 QPS ≠ sysbench qps，不可互换，原文 caveats 要呈现）。
+- 交互：鼠标移动出十字线 + tooltip（offset 秒、QPS、TPS、MDL、running）；图下方提供 `<input type="range" aria-label="图表采样点浏览">`，方向键可逐点浏览，读数区 `aria-live="off"`（频繁变化不要播报），另设视觉隐藏的数据表供屏幕阅读器。
+
+### 5.3 阶段轨道
+
+- 顶部一条按总时长比例的堆叠条（诚实呈现 EXECUTE 82.7 s 占绝大比例）；下方每行一个阶段：名称、毫秒（mono + tnum）、相对最大值的 `scaleX` 横条。
+- 必须加脚注：`EXECUTE 82.7 s 含 75 s sysbench 负载窗口（预热+DDL+恢复观察）；语句 #1 客户端等待为 25,971 ms，二者口径不同。`——禁止把两个数字当成同一指标。
+
+---
+
+## 6. 状态与证据的诚实表达（本项目最高优先级 UI 规则）
+
+数据模型见后端 `web/ApiDtos.java` 与 `report/Report.java`；前端只读子集类型写在 `src/types.ts`。
+
+| 数据状态 | 视觉表达 | 文案/字段纪律 |
+| --- | --- | --- |
+| `SUCCEEDED` / `APPLIED` / `OK` / `recovered=true` / `countMatch=true` | `--ok` 实色描边胶囊 + 文字，可配实心小方块 | 不用 emoji 对勾；可用内联 SVG 12px 线性 check |
+| `FAILED` / `errno!=null` | `--fail` 胶囊 + 报文证物块 | errno/SQLSTATE/原始 message 原样等宽呈现，解析结论与原文分区 |
+| `SKIPPED` / 无 evidence | `--unknown` 虚线胶囊 | 显示原因码（如 `SKIPPED_NO_EVIDENCE`）与「无执行证据」；耗时 `NULL` 显示「—」，**不显示 0** |
+| `judgementStatus=UNAVAILABLE` 或 `rebuilt=UNKNOWN` | 虚线区块 + 空心菱形 + 原因码 + `evidenceRef` | 标题写「判定不可用」，禁止给确定结论；原因 message 原文展示 |
+| `actualAlgorithm=UNKNOWN` 但 `rebuilt=YES` 且 `TABLE_ID` 变化 | 拆成两行判决：①是否重建：可判定→YES（TABLE_ID before→after）；②算法细分：**判定不可用**（`STAGE_EVIDENCE_MISSING`） | 遵守 AGENTS H3：TABLE_ID 变化只能写「表被重建了」，**禁止据此写 COPY 或 INPLACE 结论**；只有 probe ladder 的 errno/message 能支撑算法判断 |
+| `null` 指标（qps/elapsed/bytes…） | 「未采集」灰色虚线文本或 `—` + caption 解释 | 禁止 `?? 0`；图表断线 |
+| 近似/直方图值（如 P95） | 数值后加上标式 caption「近似」 | 口径说明逐条渲染 `workloadImpact.caveats` |
+| 性能数字 | 必须同屏带齐六要素指纹：MySQL 版本、buffer_pool、flush_method、io_capacity、磁盘类型/取证、并发度；`missingFields` 非空时显式列出缺失项 | 缺任一要素不得使用「实测完成」的确定性措辞（AGENTS 规则 2） |
+| 可逆性/截断结论 | 与完整 `sql_mode` 同区块绑定展示（可折叠 `<details>` 内给全量值） | sql_mode 缺失时不得给「安全失败/可逆」确定结论（AGENTS 规则 4） |
+| 报告来源 | API 数据无标记；离线 fixture 数据必须显示「离线快照 · run-j-view.json」条带 | fixture 仅在 API 不可达时使用，禁止把 fixture 伪装成实时响应 |
+
+证据链组件（StatementVerdict）固定顺序：原始 SQL（深色证物块）→ 执行状态与客户端耗时 → 重建判决双行 → TABLE_ID 证据 → 探测阶梯（INSTANT/INPLACE/COPY 的 errno+解析 message，竖向轨道连线）→ binlog 位置与字节 → 可逆性与 sql_mode 绑定。每个结论可回溯到字段名/证据引用。
+
+---
+
+## 7. 页面结构模式（报告页信息架构）
+
+路由：`/runs/:runCode`（History 模式；Spring 已把 `/runs/{runCode}` forward 到 `/report.html`）。
+
+**信息层级（VS-4 确立，改版面时先判定层级再选样式）**：
+
+- **L1 唯一主导区**：报告头结论导语 + 指标行中的 QPS 跌幅（`--fs-lead` accent）。首屏只允许一个最大音量；恢复用时为次级，其余指标为支撑。
+- **L2 主证据**：02 六段时间轴、03 掉点曲线与 scrubber、04 语句判决卡。允许保留仪器感表面（图表卡、深色 SQL/证物块、探测阶梯轨道），但时间轴与曲线必须分成两个独立小节，不互相抢音量。
+- **L3 附录**：05 环境指纹/克隆校验/报告产物，以及原因码、证据引用、sql_mode、口径脚注。用 `.appendix`（`background:var(--paper-sunken)` + 顶部 1px rule + 更大纵向 padding）通栏退后；内部网格用 `.dgrid--quiet`（无框/无底色/无格线），提示条用 `.callout--quiet`（透明底 + 左 2px 语义色条）或 `.callout--note`（无盒 + 左 2px `--rule-strong` 引导线）。**禁止把 L3 网格做成与 L1 同重量的并排卡片。**
+
+1. **顶栏**（56px，实色 `--paper` + 底部 1px rule）：左侧产品字标 `DB Rehearsal` + 小型 `证据报告 / EVIDENCE REPORT` 眉标；右侧 runCode（mono）+ 来源标记。左侧含「返回新建」链接 `/`（旧原生首页本轮保留）。
+2. **报告头（不对称 8/4）**：左：eyebrow `REHEARSAL REPORT · RH-20261217-0020`、h1（对象 + 动作的人话标题，如「`orders` 表 `FORCE` 重建」）、结论导语（`workloadImpact.conclusion` 原文）；右：状态组（编排 SUCCEEDED / 结论级别 MEASURED / 判决 AVAILABLE 三枚小胶囊）+ 生成时间（`Intl.DateTimeFormat('zh-CN', …)`）。
+3. **英雄指标行（L1）**：无框开放排版的 4 列 Rule Row：QPS 跌幅 `41.2%`（`.metric--drop`，`--fs-lead` 赭橙，全页唯一最大）、恢复 `11.9 s`（`.metric--recovery`，`--fs-lead-sub` 墨色）、谷底 `906.53 QPS` 与 DDL 等待 `25.97 s`（`.metric--support`，`--fs-support`）；每个带 `.t-label` 小标签与 `.t-note` 口径副文；组间仅一根竖发丝线。
+4. **粘性小节导航**（sticky top:56px，实色纸底 + 底边线）：结论 / 阶段轨道 / 性能曲线 / 语句与证据 / 环境指纹；scroll-spy 激活态；锚点 `scroll-margin-top:120px`。
+5. **01 批次结论**：Stat Rule Row（总计/已生效/失败/跳过，数字来自 `report.batch`）+ 批次 warning/halfApplied 诚实条带 + `longTransactionPrecheck` 状态（CLEAN 也要展示阈值与 warning 原文）。
+6. **02 阶段耗时轨道**（§5.3）。
+7. **03 QPS 影响测量**：复现参数条（image/threads/duration/warmup/interval/seed/恢复判据，definition 网格）→ 主图 + Tab + scrubber + 峰值指标行（连接/运行/MDL/锁等待）→ 口径 caveats 列表 → 可折叠 sysbench 原始日志（`<details>` + 深色 `<pre>`，最大高 420px 内滚）。
+8. **04 语句判决与证据链**（§6），多条语句时按 seq 纵向排列。
+9. **05 环境、指纹与产物（L3 附录 `.appendix`）**：本节位于 `<main>` 与 `.shell` 之外，是通栏沉纸底区块（eyebrow 文案为「附录 / Environment & Integrity」）：环境 definition 表（`.dgrid--quiet`，含六要素性能指纹 + 磁盘取证原文，长字符串 mono 换行）；克隆与校验（`.callout--quiet` 通过条）；指纹 sha256（mono + 复制按钮）、复现命令；Markdown 复制/下载（内容直接用 `report.markdown`，不重新生成）。页脚与附录同底衔接，不再单独顶线。
+10. **页脚**：数据契约说明（`GET /api/runs/{runCode}` 只读视图）、「一次性容器 · 不触碰真实业务库」、构建版本/时间。
+
+加载/错误/不存在：loading 用纯文字 + 细线进度（不确定态用 `--paper-deep` 脉冲条，不用旋转 emoji）；404/网络错误给出 runCode、下一步（确认后端 `:18080` 或使用 `?fixture=1` 快照）与重试按钮；轮询中的 run（非终态）显示 `stageTrack` 当前阶段，本报告页主要服务终态但不能白屏。
+
+---
+
+## 8. 组件与内容模式
+
+- **SectionHeader**：`<p class="eyebrow">03 / QPS 影响</p><h2>…</h2>`，可选右侧 aside（口径/单位切换）。
+- **Definition 网格**：`dl.dgrid`，桌面 2–3 列；`dt` 用 eyebrow 样式，`dd` 14px，长 mono 串 `overflow-wrap:anywhere`。
+- **按钮**：`.btn`（8px 圆角、14px/500、padding 9px 18px、`touch-action:manipulation`）；`.btn--primary`（accent 实底白字，hover `--accent-hover`）；`.btn--ghost`（纸底 + `--rule-strong` 1px，hover `--paper-sunken`）。复制成功用按钮内文字切换 + `aria-live="polite"` 小播报，不用弹窗。
+- **胶囊**：`.pill`（11.5px、字距 .06em、1px 边、3px 圆角或 pill 形二选一——状态用 3px 方牌更仪器感；仅计数用 pill）。
+- **证物块**：`.evidence` 深底（`--code-bg`/`--code-ink`），8px 圆角，头部 12px mono 标签 + 右侧复制；正文 `<pre>` 12.5px；禁止用 mac 三色圆点装饰（模板味）。
+- **表格**：表头 11.5px uppercase/字距 .1em/`--ink-3`/600，行底 1px `--rule`，单元格 13.5px，数字右对齐 + tnum；行 hover `background:var(--paper-raised)`。
+- **空态**：虚线 1px `--rule-strong`、8px 圆角、内边距 24px、`--ink-3` 文案 + 原因码；不画表情、不放插画。
+- **图标**：只用 1.5px 线性内联 SVG（check、copy、download、arrow、external、warning-diamond），`aria-hidden="true"`；**禁止 emoji 充当图标**。
+- 文案：中文为主，技术标识保留英文；用「」引号；省略号用 `…`；数字与单位间窄空格（`25.97 ms`、`100 000 行`可用千分位逗号）；错误文案必须带下一步。
+
+---
+
+## 9. 可访问性基线（WCAG 2.2 AA）
+
+- 跳转链接 `.skip-link` 到 `#main`；**所有 `<main>` 分支（报告主体 / loading / error / 非终态）都必须渲染 `id="main" tabindex="-1"`**（VS-4 前只有主体分支有，导致 skip-link 目标缺失）；语义地标 `header/nav/main/footer`；每页恰好一个 h1，标题层级不跳。
+- 所有交互元素是原生 `<button>`/`<a>`/`<input type="range">`/`<details>`；图标按钮必须有 `aria-label`；导航用 `<a :href>`（支持中键/Ctrl 新标签），不用 div click。
+- 焦点：`:focus-visible { outline:2px solid var(--accent-line); outline-offset:2px; border-radius:var(--r-xs); }`；禁止无替代的 `outline:none`。sticky 导航不得遮挡锚点焦点（`scroll-margin-top`）。
+- 颜色对比：正文 ≥ 4.5:1，大数字/大标题 ≥ 3:1；状态不靠颜色 alone。
+- 图表：键盘可逐点浏览（range 或方向键）、有视觉隐藏数据表、SVG 有标题与描述；动画遵守 §4.3。
+- 表单（后续首页重建时）：label 关联、`name`/`autocomplete`/`spellcheck=false`（SQL 框）、错误 `aria-live`、不阻止粘贴。
+- `prefers-reduced-motion` 之外，尊重 `prefers-contrast: more`：把 `--rule` 提升为 `--rule-strong`、虚线改实线趋势（后续迭代）。
+- 屏幕阅读器播报：复制结果、加载错误、Tab 切换后的图表摘要用 `aria-live="polite"`；高频 scrubber 读数不播报。
+
+---
+
+## 10. 性能预算
+
+- 不引入图表库/UI 组件库；图表全部内联 SVG + 手写比例尺。
+- 首屏 JS（gzip）目标 ≤ 90 KB（vue + vue-router ≈ 45 KB，业务代码 ≈ 30 KB）；CSS ≤ 18 KB；字体仅打包 Newsreader 400/500、Plex Sans 400/500/600、Plex Mono 400/500 的 latin 子集（fontsource 自带 unicode-range 分包）。
+- 中文用系统字体，不加载 CJK webfont。
+- 长日志（sysbench raw ~10KB 级字符串）放 `<details>`，不进首屏布局；长列表/大表加 `content-visibility:auto`。
+- 数据请求一个 `GET /api/runs/{code}`；fixture（98KB）仅在 API 失败且显式/开发模式下按需 `fetch`，不打进主 chunk（放 `public/fixtures/`）。
+- 无图片资源（若后续需要截图证据，用 `<img width height loading="lazy">` 并控制单图 ≤ 300KB）。
+
+---
+
+## 11. 工程与构建契约
+
+```
+rehearsal/
+  frontend/                 # 本设计体系的唯一前端工程
+    report.html             # Vite MPA 入口（产出 report.html）
+    vite.config.ts          # outDir=../src/main/resources/static，emptyOutDir:false
+    src/                    # main.ts / App.vue / router / views / components / styles / lib
+    public/fixtures/        # RH-20261217-0020-view.json（e2e-evidence 真实响应副本）
+  src/main/resources/static/
+    index.html app.js styles.css   # VS-1 原生首页（粘贴 + 最近运行），本轮保留不动
+    report.html report-assets/     # 由 frontend 构建生成（Vite 不清空旧文件）
+  docs/design-system.md     # 本文件
+```
+
+- **API 契约不变**：`/api/runs/{runCode}` 等五个接口的路径/JSON 结构一字不改；前端只消费 `ApiDtos.RunViewResponse` 只读字段。
+- Spring `WebConfig` 唯一允许的后端改动：`/runs/{runCode}` 的 forward 目标由 `/index.html` 改为 `/report.html`（视图转发，非 API 契约）。
+- 开发：`cd rehearsal/frontend; npm install; npm run dev`（:5173，`/api` 代理到 :18080；dev 中间件把 `/runs/*` 重写到 `/report.html`）。后端未启动时访问 `http://localhost:5173/runs/RH-20261217-0020` 会自动回退 fixture 并显示快照条带；也可加 `?fixture=1` 强制。
+- 构建：`npm run build`（先 `vue-tsc -b` 类型检查再 vite build），产物直接写入 Spring static；随后 `mvn -o -DskipTests package` 打 jar。Maven 不集成 node 插件（避免后端构建强依赖 Node），构建顺序写进 README。
+- 验证：`npm run build` 必须零 TS 错误；用浏览器实测键盘、焦点、缩放 200%、reduced-motion；用 `e2e-evidence/run-j-view.json` 作为视觉回归基准数据。
+- VS-4 视觉层级批次的证据脚本：`e2e-evidence/vs4-ui-review/evidence.py before|after`（同一脚本产出三视口截图、区域截图、交互/焦点/reduced-motion 截图、10–20s webm 录像与 `checks.json`，目标 after 16/16）；`make_compare.py` 生成改前/改后对照图；结论与遗留见 `e2e-evidence/vs4-ui-review/REVIEW.md`。注意 Chromium 会把 `transition-duration:0.01ms` 序列化为 `1e-05s`，断言两种写法都要接受。
+
+---
+
+## 12. 交付前自检清单（每个页面/组件过一遍）
+
+**一眼露怯项（出现即不合格）**
+
+- [ ] 紫色/蓝色渐变 hero、渐变文字、彩色辉光阴影
+- [ ] 三列等宽特性卡、卡内 emoji、整页圆角白卡 + 柔阴影海
+- [ ] Inter/Roboto/Arial 当 display 字体（本项目 display 必须是 Newsreader 衬线或 Plex 体系）
+- [ ] 无意义漂浮/循环/视差动效；`transition: all`
+- [ ] 玻璃拟态（backdrop-blur 半透明叠层）当结构
+- [ ] 图表塞整个 ECharts/Chart.js，或用渐变面积 + 圆角柱的默认模板配色
+- [ ] 不可用/未知被显示成 0、绿色对勾或「未重建」确定语气
+- [ ] TABLE_ID 变化被写成 COPY/INPLACE 判决
+- [ ] 性能数字缺少六要素指纹或 caveats
+- [ ] 焦点不可见、图标按钮无 label、图表无键盘/表格替代
+- [ ] 动效不响应 `prefers-reduced-motion`
+- [ ] 中文标题被加负字距、数字不用 tnum 导致跳动
+- [ ] 长 hash/SQL 撑破布局（必须可断行/内滚）
+
+**成熟度项**
+
+- [ ] 所有颜色/间距/字号/时长取自 token
+- [ ] 状态至少双信道（文字 + 形状/图标）
+- [ ] 每个数字可追溯到响应字段或证据文件
+- [ ] 空/错/加载/长文本四种边界都有设计
+- [ ] 1280 / 768 / 390 三宽度无横向滚动（数据表格允许内部滚动）
+- [ ] 键盘走完：导航、Tab、scrubber、details、复制
+- [ ] 与 `e2e-evidence/run-j-report.md` 的叙述和数字一致（41.2%、11.9 s、906.53、MDL 8、25971 ms、1071→1078、7103822 B 等）
+
+---
+
+## 13. VS-4 修订记录（2026-12-17，信息层级与交互证据）
+
+本批不改变「暖纸证据仪器」基调，只解决「所有区块音量相同、注释档位混杂、动效无证据」三个反馈：
+
+1. **层级**：确立 §7 的 L1/L2/L3 分层；指标行从四格等权卡片改为单主导开放排版（新增 `--fs-lead` / `--fs-lead-sub` / `--fs-support` 与 `.metric--drop/--recovery/--support`）；05 节改为通栏 `.appendix`。
+2. **减框**：`.section` 去下边线，以留白分组；新增 `.dgrid--quiet`、`.callout--quiet`、`.callout--note`；整页结构分区线收敛到 2–3 处（见 §3.1）。
+3. **注释三档**：新增 `.t-label` / `.t-note` / `.t-foot` 与 `.num-unit`；eyebrow/字段标签字距收敛（中文混排不再用大写字距打散汉字）；中文标题负字距归零。
+4. **图表**：参考线数值移出 SVG 到 HTML 图例；SVG 注释加纸色光晕；修复切口径后 scrubber 索引越界。
+5. **无障碍实证修复**：四个 `<main>` 分支补齐 `id="main" tabindex="-1"`（skip-link 目标）；subnav 改实色底防滚动透字。
+6. **证据**：Playwright 16 项断言全过 + before/after 录像与对照图，目录 `e2e-evidence/vs4-ui-review/`。
+7. **明确未做**：三个 sysbench 深色原始日志块仍平铺（规范要求的 `<details>` 折叠留待 VS-5，见 REVIEW 遗留 1）；未改任何后端 API 契约。
+
+---
+
+## 来源（研究阶段参考，非逐字照搬）
+
+- Anthropic 官方技能《frontend-design》（本地 `~/.trae-cn/skills/frontend-design/SKILL.md`）：大胆定调、避免 Inter/Roboto/紫渐变/模板卡片、动效聚焦高价值时刻。
+- Claude 设计语言逆向整理《Claude — DESIGN.md》（VoltAgent/awesome-design-md，raw.githubusercontent.com）：cream `#faf9f5`、ink `#141413`、coral `#cc785c/#d97757`、Copernicus/Tiempos 衬线 + Styrene/Inter 无衬线 + JetBrains Mono、圆角/间距/字号阶梯、暖纸与深色证物面的节奏。
+- Anthropic《How to create Skills for Claude》（claude.com/blog）：品牌色 `#d97757/#6a9bcc/#788c5d` 与暖灰 `#e8e6dc/#b0aea5` 佐证。
+- Vercel《Web Interface Guidelines》（github.com/vercel-labs/web-interface-guidelines）：可访问性、焦点、动效、排版、性能与反模式清单，已吸收进 §8–§10、§12。
+- 项目内证据：`rehearsal/e2e-evidence/run-j-report.md`、`run-j-view.json`（RH-20261217-0020 真实 GET 响应）、`AGENTS.md` H1–H4 与报告纪律。

@@ -2,7 +2,7 @@
 
 数据库变更预演第一个垂直切片的可运行实现：粘贴 3 条确定性失败批次，程序起一次性 MySQL 8.0 容器、逻辑克隆 10 万行 `orders`、按序真跑语句并产出四套状态分离的报告 JSON，持久化到元数据库 6 张表。
 
-技术栈：Java 21 + Spring Boot 3.5.0 + Maven；前端为零构建原生 HTML/JS（Spring Boot 直接托管静态资源，无需 npm）。已在 Windows + Docker Desktop（WSL2）、JDK 21.0.10、Maven 3.9.14、`mysql:8.0.46` 上实测。
+技术栈：Java 21 + Spring Boot 3.5.0 + Maven；首页仍为零构建原生 HTML/JS，VS-4 起 `/runs/{runCode}` 主报告页为 Vue 3 + TypeScript + Vite 工程（构建产物已回灌 `static/` 并纳入 git，日常运行无需 npm；只有改动报告页时才需要 Node 20+ 重新构建，见 §5）。已在 Windows + Docker Desktop（WSL2）、JDK 21.0.10、Maven 3.9.14、`mysql:8.0.46` 上实测。
 
 ---
 
@@ -43,7 +43,7 @@ cd <repo-root>
 mvn -o spring-boot:run
 ```
 
-启动后浏览器打开 <http://localhost:18080/> 。首页即粘贴 + 解析预览 + 高级参数（seed / sql_mode / 声明基线 hash）+ 最近运行表；报告页路由为 `/runs/{runCode}`，支持直接访问与硬刷新（后端有 SPA forward）。
+启动后浏览器打开 <http://localhost:18080/> 。首页即粘贴 + 解析预览 + 高级参数（seed / sql_mode / 声明基线 hash）+ 最近运行表；报告页路由为 `/runs/{runCode}`，支持直接访问与硬刷新（`WebConfig` forward 到 VS-4 构建的 `report.html`，见 §5）。
 
 也可以打 jar 运行：
 
@@ -52,7 +52,7 @@ mvn -o -DskipTests package
 java -jar target\db-rehearsal-0.1.0.jar
 ```
 
-单元测试（80 个纯 JUnit5 用例，覆盖 AC-7 切分 fixture、H1 聚合、1845/1846 message 解析、探测 SQL、重建判决、binlog 增量、指纹稳定性、克隆路径/命名规则、CLONE→LOGICAL 路由降级编排、长事务预检与 MDL 结论）：
+单元测试（92 个纯 JUnit5 用例，覆盖 AC-7 切分 fixture、H1 聚合、1845/1846 message 解析、探测 SQL、重建判决、binlog 增量、指纹稳定性、克隆路径/命名规则、CLONE→LOGICAL 路由降级编排、长事务预检与 MDL 结论、QPS 影响分析（跌幅/恢复用时/谷底）与 sysbench 输出解析）：
 
 ```powershell
 mvn -o test
@@ -158,3 +158,40 @@ docker stop slice-src rehearsal-meta
 - 克隆默认走物理路径（`app.clone.method=CLONE`）：在 `slice-src` 内 `CLONE LOCAL DATA DIRECTORY='/clone-target/rh-clone-<suffix>'`，数据直接写入共享命名卷 `slice-clone-stage`；一次性实例把同一卷挂到 `/var/lib/mysql` 并以卷内副本子目录作为 `--datadir`。CLONE 失败且 `app.clone.logical-fallback=true` 时自动降级 VS-1 逻辑克隆，请求/实际路径与降级原因写入报告 JSON/Markdown。
 - VS-2.1 已移除旧的「docker cp 到 Windows 宿主 → 命名卷 → 递归 chown」中转。同机同请求配对实测（RH-20261217-0014 改造前 → RH-20261217-0015 改造后）：`datadirPrepareMs` 9588 → 343 ms（−96.4%），run 总耗时 17636 → 8698 ms（−50.7%），COUNT/CHECKSUM 一致；降级实测 RH-20261217-0016（`CLONE_STAGE_NOT_MOUNTED` → LOGICAL 成功）。完整指纹、口径与被否的远程 CLONE INSTANCE 方案见 [`e2e-evidence/clone-tax-comparison.md`](e2e-evidence/clone-tax-comparison.md)。
 - MDL/长事务实测场景与 VS-2 批次证据见 `e2e-evidence/run-a…run-i` 与 `e2e-evidence/app-log-excerpt.txt`。
+
+---
+
+## 5. VS-4 报告页前端（Vue 3 + TypeScript + Vite）
+
+VS-4 用 Vue 3 + TypeScript + Vite 重建了 `/runs/{runCode}` 主报告页，替换 VS-1 时期仅作证据展示的原生报告视图。图表全部为自绘内联 SVG（无图表库、无组件库），视觉与交互基线（色板/字体阶梯/间距/圆角阴影/动效曲线/诚实状态表达）见 [`docs/design-system.md`](docs/design-system.md)；可复用的项目级设计技能沉淀在工作区 `.trae/skills/rehearsal-frontend-design/SKILL.md`（位于 rehearsal git 仓库之外，供本工作区后续会话直接调用）。
+
+范围边界：VS-1 原生首页 `src/main/resources/static/index.html` + `app.js` + `styles.css` 原样保留，仍承担 `/` 的粘贴提交、解析预览与最近运行列表；后端 `/api/**` 契约不变。唯一的 Java 改动是 `WebConfig` 把 `/runs/{runCode}` 的 forward 目标从 `/index.html` 改为 `/report.html`。
+
+### 5.1 本地开发
+
+```powershell
+cd <repo-root>\frontend
+npm.cmd install        # 仅首次或 package.json 依赖变更时
+npm.cmd run dev        # http://localhost:5173
+```
+
+- dev server 把 `/api` 代理到 `http://localhost:18080`；完整联调需另开终端在 `rehearsal/` 跑 `mvn -o spring-boot:run`。
+- dev 下访问 <http://localhost:5173/> 会重写到报告应用并默认打开 `RH-20261217-0020?fixture=1`。`?fixture=1` 强制使用 `public/fixtures/RH-20261217-0020-view.json`——取自 [`e2e-evidence/run-j-view.json`](e2e-evidence/run-j-view.json) 的真实 `GET /api/runs/RH-20261217-0020` 快照（含 VS-3 QPS/MDL 秒级证据），完全离线，不请求后端。
+- 不带 `fixture` 时走真实接口 `GET /api/runs/{runCode}`；仅 dev 模式下网络错误或 5xx 才回退 fixture（404 不回退，避免把「run 不存在」伪装成数据）；生产构建不包含任何 fixture 自动回退逻辑。
+
+### 5.2 构建与产物回灌
+
+```powershell
+npm.cmd run build      # 先 vue-tsc -b 类型检查，再 vite build
+```
+
+- 产物直接写入 `../src/main/resources/static/`：入口 `report.html`、`report-assets/`（带内容 hash 的 JS/CSS/woff2 字体）、`fixtures/`（从 `frontend/public/fixtures/` 拷贝）。
+- `vite.config.ts` 设置 `emptyOutDir: false`，构建不会删除同目录 VS-1 的 `index.html` / `app.js` / `styles.css`。多次构建后 `report-assets/` 里会留下旧 hash 的 `report-*.js/css` 与字体文件，确认 `report.html` 只引用新 hash 后可手工清理旧文件；提交前应保持目录只含当前引用的资源。
+- Maven 未集成 node 插件：`static/` 下的构建产物已纳入 git，clone 后直接 `mvn -o spring-boot:run` 或 `mvn -o package` 即可访问新报告页；只有修改了 `frontend/src/` 才需要本机 Node 20+ 与 npm 重新执行上面的 build。
+- 生产路由：`/runs/{runCode}` 由 `WebConfig` forward 到 `/report.html`（History 路由，支持硬刷新与直接访问）；`/` 仍是 VS-1 原生首页，不受影响。
+
+### 5.3 前端验证基线（RH-20261217-0020 真实快照）
+
+主报告页表达的核心叙事：阶段耗时轨道（按 `stageTrack` 真实段数动态渲染，RH-0020 为 6 段而非固定 5 段）、服务端/客户端 QPS 掉点与恢复曲线（可键盘操作的秒级 scrubber）、MDL 排队峰值（真实序列仅 `41030 ms` 一个非零点，峰值 8）、语句级结论与完整证据链、以及 `actualAlgorithm=UNKNOWN` / `judgementStatus=UNAVAILABLE` 时「判定不可用」的显式视觉表达（不猜测 COPY/INPLACE；`TABLE_ID` 变化仅表述为「表被重建」）。
+
+已用 Playwright + Chromium 对构建前源码（Vite dev + fixture）完成核查：控制台无 error/4xx/5xx；三个图表 Tab 与 scrubber 键盘方向键可用；SectionNav 滚动高亮与点击锚点正确；复制按钮、`<details>` 折叠（含完整 `sql_mode`）正常；文本对比度达 WCAG AA；`prefers-reduced-motion: reduce` 下入场与曲线描绘动画全部直接就位；390 px 视口无页面级横向滚动（宽表格与 subnav 在各自滚动容器内横滑）。

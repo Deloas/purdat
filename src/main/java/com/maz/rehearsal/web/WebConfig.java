@@ -5,14 +5,15 @@ import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * 两个前端路由（规格 §6）：/ 由 static/index.html welcome page 承担；
- * /runs/{runCode} 是真实可刷新/可直接访问的路径，转发到同一个单页应用，由前端 History 路由渲染报告。
+ * 前端路由：/ 由 static/index.html（VS-1 原生首页：粘贴 + 最近运行）承担；
+ * /runs/{runCode} 是真实可刷新/可直接访问的报告路径，VS-4 起转发到 Vite 构建的
+ * static/report.html（Vue 3 报告应用，History 路由）。仅视图转发变化，/api 契约不变。
  */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
-        registry.addViewController("/runs/{runCode}").setViewName("forward:/index.html");
+        registry.addViewController("/runs/{runCode}").setViewName("forward:/report.html");
     }
 }

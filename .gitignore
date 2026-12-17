@@ -1,6 +1,11 @@
 # 构建产物
 target/
 
+# 前端工程依赖与增量构建信息（产物回灌 src/main/resources/static，仍纳入版本管理）
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+
 # 运行日志
 *.log
 logs/

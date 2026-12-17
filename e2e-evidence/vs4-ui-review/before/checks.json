@@ -1,0 +1,107 @@
+[
+  {
+    "id": "overflow-1440",
+    "name": "视口 1440 无横向滚动",
+    "pass": true,
+    "evidence": "scrollWidth=1440 innerWidth=1440",
+    "detail": ""
+  },
+  {
+    "id": "overflow-768",
+    "name": "视口 768 无横向滚动",
+    "pass": true,
+    "evidence": "scrollWidth=768 innerWidth=768",
+    "detail": ""
+  },
+  {
+    "id": "overflow-390",
+    "name": "视口 390 无横向滚动",
+    "pass": true,
+    "evidence": "scrollWidth=390 innerWidth=390",
+    "detail": ""
+  },
+  {
+    "id": "key-numbers",
+    "name": "关键数字与 run-j 基准一致",
+    "pass": false,
+    "evidence": "缺失 ['7103822']",
+    "detail": ""
+  },
+  {
+    "id": "skip-link",
+    "name": "Skip link 锚点目标存在",
+    "pass": false,
+    "evidence": "{\"href\": \"main\", \"exists\": false}",
+    "detail": ""
+  },
+  {
+    "id": "tab-first",
+    "name": "首个 Tab 落点为 skip link 且焦点环可见",
+    "pass": true,
+    "evidence": "{\"tag\": \"A\", \"cls\": \"skip-link\", \"text\": \"跳到报告正文\", \"outlineWidth\": \"2px\", \"outlineStyle\": \"solid\", \"outlineColor\": \"rgb(184, 73, 42)\"}",
+    "detail": ""
+  },
+  {
+    "id": "focus-ring",
+    "name": "键盘焦点环可见（2px outline）",
+    "pass": true,
+    "evidence": "{\"tag\": \"A\", \"cls\": \"subnav__link\", \"text\": \"04 语句与证据\", \"outlineWidth\": \"2px\", \"outlineStyle\": \"solid\"}",
+    "detail": ""
+  },
+  {
+    "id": "scrubber",
+    "name": "Range scrubber 方向键改值且读数联动",
+    "pass": true,
+    "evidence": "40->44; 45.0 秒，QPS 1,351.8",
+    "detail": ""
+  },
+  {
+    "id": "tooltip",
+    "name": "曲线 hover 出现十字线与 tooltip",
+    "pass": true,
+    "evidence": "tooltip visible",
+    "detail": ""
+  },
+  {
+    "id": "chart-tabs",
+    "name": "三口径 Tab 切换且 aria-selected/口径注记同步",
+    "pass": true,
+    "evidence": "client=true, p99=true, note=客户端口径：sysbench 1.0.17 每秒上报的语句数（orders_re…",
+    "detail": ""
+  },
+  {
+    "id": "details",
+    "name": "折叠区（数据表 / sql_mode）可展开且内容完整",
+    "pass": true,
+    "evidence": "table-open=True, sqlmode-open=True, head='ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,N'",
+    "detail": ""
+  },
+  {
+    "id": "scrollspy",
+    "name": "点击 nav 平滑滚动并切换激活项",
+    "pass": true,
+    "evidence": "active=05\n环境指纹, scrollY=9328",
+    "detail": ""
+  },
+  {
+    "id": "button-states",
+    "name": "hover/active 有反馈，复制有成功态；disabled 已清点",
+    "pass": true,
+    "evidence": "copy-feedback=True; disabled_buttons=0",
+    "detail": ""
+  },
+  {
+    "id": "console",
+    "name": "无 console error / 未捕获异常",
+    "pass": true,
+    "evidence": "console=[] pageerror=[]",
+    "detail": ""
+  },
+  {
+    "id": "reduced-motion",
+    "name": "prefers-reduced-motion 下曲线/入场/条动画全部到终态",
+    "pass": false,
+    "evidence": "{\"mq\": true, \"dashoffset\": \"0px\", \"revealOpacity\": \"1\", \"barTransition\": \"1e-05s\", \"scrollBehavior\": \"auto\"}",
+    "detail": ""
+  }
+]

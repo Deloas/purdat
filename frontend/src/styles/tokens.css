@@ -1,0 +1,108 @@
+/* Design System v1 —— 暖纸证据仪器：全部 token 的唯一来源。
+   规范见 rehearsal/docs/design-system.md，组件只允许引用 var(--*)。 */
+:root {
+  /* 纸面与墨 */
+  --paper: #f6f3ea;
+  --paper-raised: #fbf9f3;
+  --paper-sunken: #efe8d7;
+  --paper-deep: #e7dfca;
+
+  --ink: #1d1a14;
+  --ink-1: #2b271e;
+  --ink-2: #454034;
+  --ink-3: #6e6858;
+  /* #756e5c 在 #f6f3ea 上 4.57:1，小字也过 AA；禁止再调浅 */
+  --ink-4: #756e5c;
+  /* 仅用于大号装饰序号（≥24px/3:1），不要用于正文 */
+  --ink-index: #877e6a;
+
+  --rule: #e1d9c4;
+  --rule-strong: #c7bda2;
+
+  /* 强调与语义 */
+  --accent: #b8492a;
+  --accent-hover: #9a3a20;
+  --accent-line: #d97757;
+  --accent-soft: #f2dacd;
+
+  --ok: #476238;
+  --ok-soft: #e3e8d4;
+  --ok-line: #788c5d;
+
+  --fail: #9e3527;
+  --fail-soft: #f2d7cf;
+  --fail-line: #c64545;
+
+  --unknown: #6b6555;
+  --unknown-soft: #e9e3d3;
+
+  --ochre: #94691c;
+  --ochre-soft: #f0e1bd;
+
+  --info: #3d6388;
+  --info-soft: #dce5ee;
+
+  /* 深色证物面 */
+  --code-bg: #201d17;
+  --code-ink: #ece4d3;
+  --code-muted: #a79e89;
+  --code-rule: #38332a;
+  --code-accent: #e09a78;
+
+  /* 字体 */
+  --font-serif: 'Newsreader', 'Source Han Serif SC', 'Noto Serif SC', 'Songti SC', 'SimSun', Georgia, serif;
+  --font-sans: 'IBM Plex Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC',
+    system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Cascadia Code', Consolas, 'JetBrains Mono', monospace;
+
+  /* 字号 */
+  --fs-metric: clamp(40px, 5vw, 62px);
+  /* VS-4 信息层级：L1 主导数字（跌幅）/ L1 次主数字（恢复）/ L2 支撑数字 */
+  --fs-lead: clamp(54px, 6.4vw, 80px);
+  --fs-lead-sub: clamp(38px, 4.4vw, 54px);
+  --fs-support: clamp(23px, 2.3vw, 29px);
+  --fs-h1: clamp(25px, 2.8vw, 33px);
+  --fs-h2: 20px;
+  --fs-h3: 15.5px;
+  --fs-body-l: 16px;
+  --fs-body: 14px;
+  --fs-caption: 12.5px;
+  --fs-eyebrow: 11px;
+  --fs-code: 12.5px;
+
+  /* 间距（4px 阶） */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-14: 56px;
+  --sp-18: 72px;
+  --sp-24: 96px;
+
+  /* 圆角 */
+  --r-xs: 3px;
+  --r-sm: 5px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-pill: 999px;
+
+  /* 阴影（只给浮层） */
+  --shadow-pop: 0 1px 2px rgba(29, 26, 20, 0.06), 0 10px 28px -14px rgba(29, 26, 20, 0.28);
+
+  /* 动效 */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --d-fast: 140ms;
+  --d-base: 260ms;
+  --d-slow: 520ms;
+  --d-draw: 900ms;
+
+  --header-h: 56px;
+  --subnav-h: 46px;
+  --shell-w: 1180px;
+}
