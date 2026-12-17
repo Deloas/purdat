@@ -1,0 +1,22 @@
+{
+  "title": "VS-3 QPS_IMPACT sysbench custom orders_read_write.lua(8 threads,100k orders,seed42) vs ALTER TABLE exp3.orders FORCE",
+  "sql": "ALTER TABLE exp3.orders FORCE;",
+  "scenario": {
+    "type": "QPS_IMPACT",
+    "targetSchema": "exp3",
+    "targetTable": "orders",
+    "workload": {
+      "source": "SYSBENCH",
+      "threads": 8,
+      "durationS": 75,
+      "warmupS": 15,
+      "tableSize": 100000,
+      "seed": 42,
+      "reportIntervalS": 1,
+      "script": "orders_read_write",
+      "ddlLockWaitTimeoutS": 30,
+      "recoveryThreshold": 0.9,
+      "recoveryConsecutive": 3
+    }
+  }
+}

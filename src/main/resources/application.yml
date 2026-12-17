@@ -53,6 +53,29 @@ app:
     # VS-2 执行前 innodb_trx 长事务预检：age >= 该值即命中；非 MDL 演练命中且 block-ddl=true 时不直接跑
     long-trx-threshold-s: 3
     long-trx-block-ddl: true
+  # VS-3：QPS_IMPACT 场景（sysbench 混合读写 → DDL → 掉点/恢复测量）。
+  # sysbench 容器接入项目自建 bridge 直连 rh-run-<suffix>:3306，不经宿主端口映射。
+  workload:
+    source: SYSBENCH
+    image: severalnines/sysbench:latest   # 实测内置 sysbench 1.0.17 + /usr/share/sysbench/*.lua
+    network-prefix: rhbench-
+    container-prefix: rh-sb-
+    db-user: sb
+    db-password: rhbench
+    script: oltp_read_write
+    tables: 1
+    table-size: 100000
+    threads: 8
+    duration-s: 75          # 15s 预热 + DDL 窗口（锁等待上限 30s）+ 至少 ~25s 恢复观察
+    warmup-s: 15
+    report-interval-s: 1
+    seed: 42
+    percentile: 99
+    ddl-lock-wait-timeout-s: 30   # DDL 在负载下抢不到 MDL 时的诚实超时上限
+    recovery-threshold: 0.9       # QPS 回到基线 90%
+    recovery-consecutive: 3       # 连续 3 个 1s 采样点
+    prepare-timeout-s: 300
+    run-timeout-s: 180
   bench-lock-name: db_rehearsal_bench
 
 logging:

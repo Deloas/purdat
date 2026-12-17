@@ -10,6 +10,8 @@ public record AppProperties(
         // clone 是 Object 的受保护方法名，不能做 record 组件，用 @Name 保住 yml 键 app.clone
         @Name("clone") Clone cloneConfig,
         Execution execution,
+        // VS-3：QPS_IMPACT 场景的可插拔负载源默认参数（sysbench 为首个实现）
+        Workload workload,
         String benchLockName
 ) {
     public record Target(String name, String host, int port, String user,
@@ -29,4 +31,30 @@ public record AppProperties(
     public record Execution(int lockWaitTimeoutS, int hardTimeoutS,
                             long longTrxThresholdS,    // innodb_trx 长事务阈值（秒）
                             boolean longTrxBlockDdl) {} // 预检命中非演练长事务时是否阻断 DDL
+
+    /**
+     * VS-3 负载测量默认参数（app.workload）。请求场景里的 WorkloadRequest 可逐字段覆盖。
+     * 所有计时字段都必须落进报告，保证一次测量可照单复现。
+     */
+    public record Workload(
+            String source,                 // SYSBENCH（本轮唯一实现；为慢查询回放源留 SPI）
+            String image,                  // sysbench 容器镜像
+            String networkPrefix,          // 自建 user-defined bridge 名前缀（rhbench-<suffix>）
+            String containerPrefix,        // 一次性 sysbench 容器名前缀（rh-sb-<suffix>）
+            String dbUser,                 // 在克隆实例上临时创建的账号
+            String dbPassword,
+            String script,                 // sysbench 内置脚本名（oltp_read_write）
+            int tables,                    // prepare 的 sbtest 表数量
+            int tableSize,                 // 每张表行数
+            int threads,                   // 并发度（=性能指纹必需字段 concurrency）
+            int durationS,                 // sysbench --time 总时长（覆盖预热+DDL+恢复窗口）
+            int warmupS,                   // Java 侧预热（sysbench 1.0.17 无 --warmup）
+            int reportIntervalS,           // --report-interval
+            long seed,                     // --rand-seed
+            int percentile,                // --percentile（interval 行与末段百分位共用）
+            int ddlLockWaitTimeoutS,       // 测量场景 DDL 会话 lock_wait_timeout 上限
+            double recoveryThreshold,      // 恢复判据：QPS ≥ 基线 × 该比例
+            int recoveryConsecutive,       // 连续 N 个采样点达标才算恢复
+            int prepareTimeoutS,           // sysbench prepare 容器硬超时
+            int runTimeoutS) {}            // sysbench run 容器硬超时（应 ≥ durationS+余量）
 }

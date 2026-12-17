@@ -1,0 +1,22 @@
+{
+  "title": "VS-3 QPS_IMPACT sysbench oltp_read_write(8 threads,100k rows,seed42) vs ALTER TABLE exp3.sbtest1 FORCE",
+  "sql": "ALTER TABLE exp3.sbtest1 FORCE;",
+  "scenario": {
+    "type": "QPS_IMPACT",
+    "targetSchema": "exp3",
+    "targetTable": "sbtest1",
+    "workload": {
+      "source": "SYSBENCH",
+      "threads": 8,
+      "durationS": 75,
+      "warmupS": 15,
+      "tableSize": 100000,
+      "seed": 42,
+      "reportIntervalS": 1,
+      "script": "oltp_read_write",
+      "ddlLockWaitTimeoutS": 30,
+      "recoveryThreshold": 0.9,
+      "recoveryConsecutive": 3
+    }
+  }
+}

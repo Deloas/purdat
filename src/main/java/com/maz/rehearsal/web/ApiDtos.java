@@ -16,15 +16,27 @@ public final class ApiDtos {
                                 ScenarioRequest scenario) {}
 
     /**
-     * MDL 锁等待演练参数（VS-2）。
-     * @param type              固定 MDL_LOCK_WAIT
-     * @param lockWaitTimeoutS   DDL 会话 lock_wait_timeout（null 用执行配置，演练建议 3）
-     * @param holderWarmupMs     持锁后预热毫秒，使 innodb_trx 年龄越过长事务阈值
+     * 演练场景参数。
+     * @param type              MDL_LOCK_WAIT（VS-2）或 QPS_IMPACT（VS-3）
+     * @param lockWaitTimeoutS   DDL 会话 lock_wait_timeout（MDL 场景；null 用执行配置）
+     * @param holderWarmupMs     MDL 持锁后预热毫秒，使 innodb_trx 年龄越过长事务阈值
      * @param targetSchema       目标表 schema（null 取 DDL 解析出的对象）
      * @param targetTable        目标表名（null 取第一条带对象的 DDL）
+     * @param workload           QPS_IMPACT 场景的负载参数（null 字段回退 app.workload 默认值）
      */
     public record ScenarioRequest(String type, Integer lockWaitTimeoutS, Integer holderWarmupMs,
-                                  String targetSchema, String targetTable) {}
+                                  String targetSchema, String targetTable,
+                                  WorkloadRequest workload) {}
+
+    /**
+     * VS-3 QPS 影响测量的请求级覆盖项；全部可空，空则用 app.workload。
+     * 表规模/seed/并发/时长都是可复现字段，请求可显式指定并原样落报告。
+     */
+    public record WorkloadRequest(String source, Integer threads, Integer durationS,
+                                  Integer warmupS, Integer tableSize, Long seed,
+                                  Integer reportIntervalS, String script,
+                                  Integer ddlLockWaitTimeoutS, Double recoveryThreshold,
+                                  Integer recoveryConsecutive) {}
 
     public record SubmitResponse(String runCode) {}
 

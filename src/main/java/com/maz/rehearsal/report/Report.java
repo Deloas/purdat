@@ -31,7 +31,9 @@ public record Report(
         String markdown,
         List<StageTrackPoint> stageTrack,
         LongTrxPrecheck longTransactionPrecheck,
-        MdlScenario mdlScenario
+        MdlScenario mdlScenario,
+        // VS-3：QPS_IMPACT 场景的负载影响测量（非该场景为 null）
+        WorkloadImpact workloadImpact
 ) {
 
     public record ChangeSetSection(
@@ -142,4 +144,75 @@ public record Report(
             String truncationProbeSql, List<String> warnings) {}
 
     public record StaticPrecheck(String expectedAlgorithm, String ruleVersion, Boolean matchObserved) {}
+
+    /**
+     * VS-3 QPS 影响测量完整证据块。复现字段（threads/duration/warmup/tableSize/seed/interval/
+     * image/script/精确命令）、六项指纹、DDL 窗口、时序点、峰值、恢复判据与规定句式结论全部落 JSON。
+     */
+    public record WorkloadImpact(
+            String source,
+            String sourceImage,
+            String sysbenchVersion,
+            String script,
+            Integer threads,
+            Integer durationS,
+            Integer warmupS,
+            Integer reportIntervalS,
+            Integer tables,
+            Integer tableSize,
+            Long seed,
+            String runCommand,
+            String prepareCommand,
+            WorkloadFingerprint fingerprint,
+            String targetSchema,
+            String targetTable,
+            Integer targetSeq,
+            Long sysbenchStartOffsetMs,
+            Long ddlStartOffsetMs,
+            Long ddlEndOffsetMs,
+            Long ddlWaitedClientMs,
+            Boolean lockAcquired,
+            Integer ddlLockWaitTimeoutCapS,
+            Integer ddlErrno,
+            String ddlSqlstate,
+            String ddlMessageRaw,
+            BigDecimal baselineQps,
+            BigDecimal troughQps,
+            BigDecimal dropPct,
+            BigDecimal recoverySeconds,
+            Boolean recovered,
+            String recoveryCriterion,
+            BigDecimal p99BeforeMs,
+            BigDecimal p99DuringMaxMs,
+            BigDecimal p99AfterMs,
+            BigDecimal p95WholeRunMs,
+            BigDecimal p99WholeRunMs,
+            Integer peakConnections,
+            Integer peakThreadsRunning,
+            Integer peakMdlPending,
+            Integer peakLockWaits,
+            List<WorkloadPoint> series,
+            List<SysbenchInterval> sysbenchIntervals,
+            String sysbenchRawLog,
+            String prepareLog,
+            String conclusion,
+            String conclusionLevel,
+            List<String> caveats) {}
+
+    /** VS-3 性能指纹：六项必需字段（mysqlVersion/bufferPool/flushMethod/ioCapacity/disk/concurrency）。 */
+    public record WorkloadFingerprint(
+            String mysqlVersion, Long bufferPoolBytes, String flushMethod, Integer ioCapacity,
+            String disk, String diskProbeCommand, Integer concurrency,
+            boolean complete, List<String> missingFields) {}
+
+    /** 服务端 1s 采样点（与 DDL 窗口同一采样时钟）。 */
+    public record WorkloadPoint(
+            long offsetMs, BigDecimal qps, BigDecimal tps,
+            Integer threadsConnected, Integer threadsRunning,
+            Integer mdlPending, Integer lockWaits, boolean complete) {}
+
+    /** sysbench 客户端 interval 点（P99 来自 --percentile=99 的行内延迟）。 */
+    public record SysbenchInterval(
+            int second, Integer threads, BigDecimal tps, BigDecimal qps,
+            BigDecimal latencyP99Ms, BigDecimal errorsPerSec) {}
 }
