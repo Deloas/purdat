@@ -1,0 +1,555 @@
+package com.maz.rehearsal.orchestrator;
+
+import com.maz.rehearsal.adapter.ExtractedScript;
+import com.maz.rehearsal.adapter.PasteChangeAdapter;
+import com.maz.rehearsal.clone.CloneHandle;
+import com.maz.rehearsal.clone.CloneProvisioner;
+import com.maz.rehearsal.clone.CloneRequest;
+import com.maz.rehearsal.clone.LogicalCloner;
+import com.maz.rehearsal.common.config.AppProperties;
+import com.maz.rehearsal.common.model.DbObject;
+import com.maz.rehearsal.common.model.DdlType;
+import com.maz.rehearsal.common.model.ParseStatus;
+import com.maz.rehearsal.common.model.SourceRef;
+import com.maz.rehearsal.common.model.StatementDraft;
+import com.maz.rehearsal.common.model.TargetRef;
+import com.maz.rehearsal.common.util.Hashes;
+import com.maz.rehearsal.common.util.Json;
+import com.maz.rehearsal.exec.ProbeLadder;
+import com.maz.rehearsal.exec.ProbeLadderResult;
+import com.maz.rehearsal.exec.ProbeResult;
+import com.maz.rehearsal.exec.RebuildJudge;
+import com.maz.rehearsal.exec.StatementExecutor;
+import com.maz.rehearsal.exec.StatementJudgement;
+import com.maz.rehearsal.exec.StatementOutcome;
+import com.maz.rehearsal.metrics.BinlogPosition;
+import com.maz.rehearsal.metrics.EvidenceCollector;
+import com.maz.rehearsal.metrics.H1TableIdAggregator;
+import com.maz.rehearsal.report.Report;
+import com.maz.rehearsal.report.ReportAssembler;
+import com.maz.rehearsal.report.ReversibilityClassifier;
+import com.maz.rehearsal.store.MetaStore;
+import com.maz.rehearsal.store.RunRow;
+import com.maz.rehearsal.store.StatementRow;
+import com.maz.rehearsal.web.ApiDtos;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import javax.sql.DataSource;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.Statement;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+
+/**
+ * VS-1 唯一编排：粘贴 ChangeSet → 元数据落库(QUEUED) → 单飞 GET_LOCK →
+ * S1 preflight/基线 → S3 一次性容器逻辑克隆 → S4 证据开关 → S5 首败即停顺序执行 →
+ * S6 装配报告 + 落 report_json → finally 销毁容器/释放锁。
+ * 批次内语句失败是预期业务结果，run 仍为 SUCCEEDED；只有编排级故障 run=FAILED。
+ */
+@Service
+public class RehearsalOrchestrator {
+
+    private static final Logger log = LoggerFactory.getLogger(RehearsalOrchestrator.class);
+    private static final DateTimeFormatter CODE_DAY = DateTimeFormatter.BASIC_ISO_DATE;
+
+    private final AppProperties props;
+    private final MetaStore store;
+    private final DataSource metaDataSource;
+    private final PasteChangeAdapter pasteAdapter;
+    private final TargetProbe targetProbe;
+    private final LogicalCloner cloner;
+    private final CloneProvisioner provisioner;
+    private final StatementExecutor executor;
+    private final ProbeLadder probeLadder;
+    private final EvidenceCollector evidence;
+    private final RebuildJudge judge;
+    private final ReportAssembler assembler;
+    private final ReversibilityClassifier reversibilityClassifier;
+    private final RunRegistry registry;
+    private final ExecutorService worker;
+
+    public RehearsalOrchestrator(AppProperties props, MetaStore store,
+                                 DataSource metaDataSource, PasteChangeAdapter pasteAdapter,
+                                 TargetProbe targetProbe, LogicalCloner cloner,
+                                 CloneProvisioner provisioner, StatementExecutor executor,
+                                 ProbeLadder probeLadder, EvidenceCollector evidence,
+                                 RebuildJudge judge, ReportAssembler assembler,
+                                 ReversibilityClassifier reversibilityClassifier,
+                                 RunRegistry registry,
+                                 @Qualifier("rehearsalWorker") ExecutorService worker) {
+        this.props = props;
+        this.store = store;
+        this.metaDataSource = metaDataSource;
+        this.pasteAdapter = pasteAdapter;
+        this.targetProbe = targetProbe;
+        this.cloner = cloner;
+        this.provisioner = provisioner;
+        this.executor = executor;
+        this.probeLadder = probeLadder;
+        this.evidence = evidence;
+        this.judge = judge;
+        this.assembler = assembler;
+        this.reversibilityClassifier = reversibilityClassifier;
+        this.registry = registry;
+        this.worker = worker;
+    }
+
+    // ---------------- 提交（同步解析 + 落库 + 入队） ----------------
+
+    public String submit(ApiDtos.SubmitRequest req) {
+        if (req == null || req.sql() == null || req.sql().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "sql 不能为空");
+        }
+        ExtractedScript extracted = pasteAdapter.extract(SourceRef.paste(req.sql()));
+        if (extracted.statements().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "未识别到可执行 DDL（只有 SET/注释/事务控制语句），VS-1 不产生预演");
+        }
+
+        TargetRef target = targetProbe.targetRef();
+        long seed = req.seed() == null ? 42L : req.seed();
+
+        // sql_mode 是受控指纹字段且 change_order.sql_mode NOT NULL：
+        // 请求未显式给定时，同步从目标全局值抓取；目标不可达直接 503，不制造必失败的 run。
+        String sqlMode = req.sqlMode();
+        if (sqlMode == null || sqlMode.isBlank()) {
+            TargetProbe.TargetInfo info = targetProbe.probe();
+            if (!info.reachable() || info.sqlMode() == null || info.sqlMode().isBlank()) {
+                throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                        "无法从目标 " + target.host() + ":" + target.port()
+                                + " 抓取 sql_mode，请在高级选项显式填写。原因: " + info.error());
+            }
+            sqlMode = info.sqlMode();
+        }
+        final String effectiveSqlMode = sqlMode;
+
+        String day = LocalDate.now().format(CODE_DAY);
+        String prefix = "RH-" + day;
+        String runCode = prefix + "-" + String.format("%04d", store.countRunsWithCodePrefix(prefix) + 1);
+        String title = (req.title() == null || req.title().isBlank())
+                ? "粘贴变更 " + runCode : req.title();
+
+        long orderId = store.insertChangeOrder(prefix, title, "PASTE", "paste", req.sql(),
+                target.name(), target.host(), target.port(),
+                req.declaredSchemaHash(), effectiveSqlMode, seed);
+
+        for (StatementDraft d : extracted.statements()) {
+            String hash = Hashes.stmtHash(d.rawSql());
+            String reversibleClass = reversibilityClassifier
+                    .classify(d.kind(), effectiveSqlMode, false).clazz();
+            store.insertStatement(orderId, d, hash, reversibleClass);
+        }
+
+        long runId = store.insertRun(runCode, orderId, "FULL", "QUEUED",
+                seed, effectiveSqlMode, props.execution().hardTimeoutS());
+        registry.create(runCode, runId);
+        log.info("[submit] {} orderId={} statements={} seed={}", runCode, orderId,
+                extracted.statements().size(), seed);
+
+        worker.submit(() -> executeRun(runCode, runId, orderId, effectiveSqlMode, seed, req.declaredSchemaHash()));
+        return runCode;
+    }
+
+    // ---------------- 异步执行状态机 ----------------
+
+    private void executeRun(String runCode, long runId, long orderId,
+                            String sqlMode, long seed, String declaredHash) {
+        RunRegistry.Progress progress = registry.get(runCode);
+        long wallStart = System.currentTimeMillis();
+        Connection lockConn = null;
+        CloneHandle handle = null;
+        Connection cloneConn = null;
+
+        try {
+            // ---- 单飞：JVM 内单线程 executor 已串行；GET_LOCK 防多实例/遗留进程 ----
+            lockConn = metaDataSource.getConnection();
+            if (!acquireBenchLock(lockConn, progress, runCode)) {
+                throw new OrchestratorFailure("LOCK_BUSY", "等待本机基准单飞锁超时（"
+                        + props.benchLockName() + "）");
+            }
+
+            // ---- S1 PREFLIGHT：源环境 + 基线 hash + baseline_snapshot ----
+            progress.status("PREFLIGHT");
+            progress.currentStage("连接源实例并抓取基线");
+            store.updateStatus(runId, "PREFLIGHT", null, null);
+
+            TargetRef target = targetProbe.targetRef();
+            SourceEnv env = fetchSourceEnv(target);
+            List<StatementRow> planned = store.listStatements(orderId);
+            List<DbObject> objects = objectsFromRows(planned, target.defaultSchema());
+
+            BaselineHasher.Baseline baseline;
+            try (Connection src = cloner.openSource(target, target.defaultSchema())) {
+                baseline = BaselineHasher.compute(src, objects, target.defaultSchema());
+            }
+
+            boolean drift = declaredHash != null && !declaredHash.isBlank()
+                    && !declaredHash.equalsIgnoreCase(baseline.hash());
+            String driftNote;
+            if (declaredHash == null || declaredHash.isBlank()) {
+                driftNote = "未提供声明基线 hash，跳过漂移比对";
+            } else {
+                driftNote = drift ? "声明 schema hash 与源实例实际基线不一致" : "基线 hash 与声明一致";
+            }
+
+            Map<String, Object> metadata = new LinkedHashMap<>();
+            metadata.put("showCreate", baseline.showCreate());
+            store.insertBaselineSnapshot(runId, baseline.hash(), declaredHash, drift,
+                    sqlMode, env.version(), Json.toCompactJson(metadata));
+            store.updateBaselineHash(orderId, baseline.hash());
+
+            Map<String, Object> envFingerprint = new LinkedHashMap<>();
+            envFingerprint.put("mysqlVersion", env.version());
+            envFingerprint.put("versionComment", env.versionComment());
+            envFingerprint.put("bufferPoolBytes", env.bufferPoolBytes());
+            envFingerprint.put("flushMethod", env.flushMethod());
+            envFingerprint.put("ioCapacity", env.ioCapacity());
+            envFingerprint.put("changeBuffering", env.changeBuffering());
+            store.markStarted(runId, env.version(), Json.toCompactJson(envFingerprint),
+                    env.bufferPoolBytes());
+
+            // ---- S3 CLONING：一次性容器 + 逻辑克隆 + 校验（计时在 provisioner 内） ----
+            progress.status("CLONING");
+            progress.stageStart("START_CONTAINER", "起临时实例");
+            store.updateStatus(runId, "CLONING", null, null);
+
+            AppProperties.Clone cc = props.cloneConfig();
+            CloneRequest cloneRequest = new CloneRequest(runCode, target, objects,
+                    target.defaultSchema(), cc.image(), cc.rootPassword(), cc.hostPort(),
+                    cc.bufferPoolBytes(), cc.containerNamePrefix(), cc.startupTimeoutS(),
+                    cc.batchSize(), cc.fetchSize());
+            handle = provisioner.provision(cloneRequest);
+            var stats = handle.stats();
+            store.updateCloneStats(runId, "LOGICAL", stats.rowsCloned(),
+                    stats.dataBytes(), stats.indexBytes());
+
+            progress.addPoint(new Report.StageTrackPoint("START_CONTAINER",
+                    "起临时实例", "OK", handle.startContainerMs()));
+            progress.addPoint(new Report.StageTrackPoint("LOGICAL_CLONE",
+                    "逻辑克隆 " + stats.rowsCloned() + " 行", "OK", handle.logicalCloneMs()));
+            progress.addPoint(new Report.StageTrackPoint("VERIFY",
+                    "校验（COUNT/CHECKSUM）", "OK", handle.verifyMs()));
+
+            // ---- S4：克隆会话受控 sql_mode + p_s 采集开关 ----
+            cloneConn = cloner.openClone(handle);
+            executor.applySessionSqlMode(cloneConn, sqlMode);
+            evidence.enableInstruments(cloneConn);
+            long threadId = evidence.currentThreadId(cloneConn);
+
+            // ---- S5 RUNNING：按 seq 顺序执行，首败即停，剩余记 SKIPPED ----
+            progress.status("RUNNING");
+            progress.stageStart("EXECUTE", "顺序执行 " + planned.size() + " 条");
+            store.updateStatus(runId, "RUNNING", null, null);
+
+            List<StatementExecution> execs = new ArrayList<>();
+            boolean failedAlready = false;
+            for (StatementRow row : planned) {
+                long statementRunId = store.insertStatementRun(runId, row.id(), row.seq(), "RUNNING");
+                String resolvedSchema = row.objectSchema() == null || row.objectSchema().isBlank()
+                        ? target.defaultSchema() : row.objectSchema();
+
+                if (failedAlready) {
+                    StatementJudgement sj = judge.judge("SKIPPED", null, null, null, null);
+                    // 跳过=从未 execute()，客户端耗时落 NULL（不是 0），与报告 JSON 的 null 语义一致
+                    store.finishStatementRun(statementRunId, "SKIPPED", null, null, null, null,
+                            sj.rebuilt(), sj.actualAlgorithm(), null, null,
+                            null, null, null, row.reversibleClass());
+                    execs.add(new StatementExecution(row, "SKIPPED", null, null,
+                            null, null, null, null, null, null, sj,
+                            "FIRST_FAILURE_STOP", statementRunId));
+                    log.info("[run {}] #{} SKIPPED（首败即停）", runCode, row.seq());
+                    continue;
+                }
+
+                StatementDraft probeDraft = new StatementDraft(row.seq(), row.rawSql(),
+                        row.ddlType(), new DbObject(row.objectSchema(), row.objectName()),
+                        null, ParseStatus.OK, List.of(), 0, 0, true, false, false);
+
+                // 探测阶梯先在影子表上跑（H3），与主语句证据分离
+                ProbeLadderResult probes = probeLadder.run(cloneConn, probeDraft,
+                        target.defaultSchema());
+
+                H1TableIdAggregator.Aggregated idBefore =
+                        evidence.tableIds(cloneConn, resolvedSchema, row.objectName());
+                long sinceEventId = evidence.maxStageEventId(cloneConn, threadId);
+                BinlogPosition binlogBefore = evidence.binlogPosition(cloneConn);
+
+                StatementOutcome outcome = executor.execute(cloneConn, row.rawSql(),
+                        props.execution().lockWaitTimeoutS());
+
+                H1TableIdAggregator.Aggregated idAfter =
+                        evidence.tableIds(cloneConn, resolvedSchema, row.objectName());
+                List<String> stages = evidence.stagesSince(cloneConn, threadId, sinceEventId);
+                BinlogPosition binlogAfter = evidence.binlogPosition(cloneConn);
+                Long binlogDdlBytes = BinlogPosition.deltaBytes(binlogBefore, binlogAfter);
+
+                StatementJudgement judgement = judge.judge(outcome.status(), idBefore, idAfter,
+                        stages, probes == null ? null : probes.instantSupported());
+
+                String evidenceJson = buildEvidenceJson(probes, idBefore, idAfter, stages,
+                        binlogBefore, binlogAfter, binlogDdlBytes);
+
+                store.finishStatementRun(statementRunId, outcome.status(), outcome.errno(),
+                        outcome.sqlState(), outcome.messageRaw(), outcome.elapsedClientMs(),
+                        judgement.rebuilt(), judgement.actualAlgorithm(),
+                        idBefore == null ? null : idBefore.serialized(),
+                        idAfter == null ? null : idAfter.serialized(),
+                        evidenceJson, binlogDdlBytes, null, row.reversibleClass());
+
+                execs.add(new StatementExecution(row, outcome.status(), outcome, probes,
+                        idBefore, idAfter, stages, binlogBefore, binlogAfter, binlogDdlBytes,
+                        judgement, null, statementRunId));
+
+                if (!outcome.applied()) {
+                    failedAlready = true;
+                    log.info("[run {}] #{} FAILED errno={}，后续语句全部跳过",
+                            runCode, row.seq(), outcome.errno());
+                }
+            }
+            progress.stageEnd("EXECUTE", "顺序执行 " + planned.size() + " 条", "OK");
+
+            // ---- S6 AGGREGATING：装配 §4 报告 + 落库 ----
+            progress.status("AGGREGATING");
+            progress.stageStart("AGGREGATE", "生成报告");
+            store.updateStatus(runId, "AGGREGATING", null, null);
+
+            RunRow persisted = store.findRunByCode(runCode);
+            String createdAtIso = persisted != null && persisted.createdAt() != null
+                    ? persisted.createdAt().toString() : java.time.Instant.now().toString();
+
+            List<Report.StageTrackPoint> track = new ArrayList<>(progress.stages());
+            ReportAssembler.AssemblyContext ctx = new ReportAssembler.AssemblyContext(
+                    runCode, "SUCCEEDED", createdAtIso, "PASTE", "paste", target.name(),
+                    declaredHash, baseline.hash(), sqlMode, seed,
+                    env.version(), env.versionComment(), env.bufferPoolBytes(),
+                    env.flushMethod(), env.ioCapacity(), env.changeBuffering(),
+                    "docker-desktop/WSL2 overlayfs, 未独立标定",
+                    handle, drift, driftNote, execs, track, plannedDrafts(planned),
+                    props.execution().lockWaitTimeoutS());
+
+            long agg0 = System.nanoTime();
+            Report report = assembler.assemble(ctx);
+            long aggMs = Math.max(0L, (System.nanoTime() - agg0) / 1_000_000L);
+            Report.StageTrackPoint aggPoint =
+                    new Report.StageTrackPoint("AGGREGATE", "生成报告", "OK", aggMs);
+            track.add(aggPoint);
+            progress.addPoint(aggPoint);
+
+            long totalMs = System.currentTimeMillis() - wallStart;
+            // report 持有 track 同一 List 引用，补入 AGGREGATE 点后再序列化
+            store.completeRun(runId, "SUCCEEDED", totalMs, report.fingerprint().sha256(),
+                    Json.toJson(report), report.markdown(), null, null);
+            progress.report(report);
+            progress.status("SUCCEEDED");
+            log.info("[run {}] SUCCEEDED in {} ms (clone total={} ms)", runCode, totalMs,
+                    handle.startContainerMs() + handle.logicalCloneMs() + handle.verifyMs());
+
+        } catch (Exception e) {
+            String code = (e instanceof CloneProvisioner.CloneException ce) ? ce.code()
+                    : (e instanceof OrchestratorFailure of ? of.code() : "ORCHESTRATION_FAILED");
+            String message = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+            log.error("[run {}] 编排失败 code={}", runCode, code, e);
+            long totalMs = System.currentTimeMillis() - wallStart;
+            try {
+                store.completeRun(runId, "FAILED", totalMs, null, null, null, code, message);
+            } catch (Exception persistError) {
+                log.error("[run {}] 失败状态落库再失败", runCode, persistError);
+            }
+            progress.status("FAILED");
+            progress.errorCode(code);
+            progress.errorMessage(message);
+        } finally {
+            if (cloneConn != null) {
+                try { cloneConn.close(); } catch (Exception ignored) { }
+            }
+            if (handle != null) {
+                try {
+                    provisioner.destroy(handle);
+                    log.info("[run {}] 临时容器 {} 已清理", runCode, handle.containerName());
+                } catch (Exception cleanupError) {
+                    // AC-5：销毁失败只告警，不改变已有结论
+                    log.warn("[run {}] 容器清理失败: {}", runCode, cleanupError.getMessage());
+                    progress.errorMessage("清理告警: " + cleanupError.getMessage());
+                }
+            }
+            if (lockConn != null) {
+                try (Statement st = lockConn.createStatement()) {
+                    st.execute("SELECT RELEASE_LOCK('" + props.benchLockName() + "')");
+                } catch (Exception ignored) { }
+                try { lockConn.close(); } catch (Exception ignored) { }
+            }
+        }
+    }
+
+    // ---------------- 运行查询（Controller 用） ----------------
+
+    public RunRegistry.Progress liveProgress(String runCode) {
+        return registry.get(runCode);
+    }
+
+    public RunRow persistedRun(String runCode) {
+        return store.findRunByCode(runCode);
+    }
+
+    public List<RunRow> recentRuns(int limit) {
+        return store.recentRuns(limit);
+    }
+
+    // ---------------- helpers ----------------
+
+    private boolean acquireBenchLock(Connection conn, RunRegistry.Progress progress, String runCode)
+            throws Exception {
+        String lockName = props.benchLockName();
+        long deadline = System.currentTimeMillis() + 120_000L;
+        boolean first = true;
+        while (System.currentTimeMillis() < deadline) {
+            try (Statement st = conn.createStatement();
+                 ResultSet rs = st.executeQuery("SELECT GET_LOCK('" + lockName + "', 0)")) {
+                rs.next();
+                if (rs.getInt(1) == 1) {
+                    progress.queuedReason(null);
+                    return true;
+                }
+            }
+            if (first) {
+                progress.status("QUEUED");
+                progress.queuedReason("排队中：本机同一时间只运行一个预演（基准测量串行纪律）");
+                log.info("[run {}] 等待单飞锁 {}", runCode, lockName);
+                first = false;
+            }
+            Thread.sleep(500L);
+        }
+        return false;
+    }
+
+    private SourceEnv fetchSourceEnv(TargetRef target) throws Exception {
+        try (Connection c = cloner.openSource(target, target.defaultSchema());
+             Statement st = c.createStatement();
+             ResultSet rs = st.executeQuery(
+                     "SELECT VERSION(), @@version_comment, @@GLOBAL.sql_mode, "
+                             + "@@innodb_flush_method, @@innodb_io_capacity, "
+                             + "@@innodb_change_buffering, @@innodb_buffer_pool_size")) {
+            rs.next();
+            // @@innodb_io_capacity 在 connector-j 9.x 下以 BigInteger 返回，直接 cast Integer 会炸
+            Integer ioCapacity = rs.getInt(5);
+            return new SourceEnv(rs.getString(1), rs.getString(2), rs.getString(3),
+                    rs.getString(4), rs.wasNull() ? null : ioCapacity, rs.getString(6),
+                    rs.getLong(7));
+        }
+    }
+
+    private record SourceEnv(String version, String versionComment, String globalSqlMode,
+                             String flushMethod, Integer ioCapacity, String changeBuffering,
+                             long bufferPoolBytes) {
+    }
+
+    private static List<DbObject> objectsFromRows(List<StatementRow> rows, String defaultSchema) {
+        Map<String, DbObject> unique = new LinkedHashMap<>();
+        for (StatementRow r : rows) {
+            if (r.objectName() == null || r.objectName().isBlank()) {
+                continue;
+            }
+            // 基线与克隆只覆盖变更前已存在的对象：CREATE TABLE/ROUTINE 的目标在源库尚不存在，
+            // 不能对它 SHOW CREATE，也无需克隆（#3 在首败批次里本来就会被 SKIPPED）。
+            if (DdlType.CREATE_TABLE.equals(r.ddlType())
+                    || DdlType.CREATE_ROUTINE.equals(r.ddlType())) {
+                continue;
+            }
+            String schema = (r.objectSchema() == null || r.objectSchema().isBlank())
+                    ? defaultSchema : r.objectSchema();
+            unique.putIfAbsent(schema + "." + r.objectName(), new DbObject(schema, r.objectName()));
+        }
+        return new ArrayList<>(unique.values());
+    }
+
+    /** 报告装配只需要解析期字段；从持久化行重建最小 draft（evidence 已全部落 statement_run）。 */
+    private static List<StatementDraft> plannedDrafts(List<StatementRow> rows) {
+        List<StatementDraft> drafts = new ArrayList<>();
+        for (StatementRow r : rows) {
+            drafts.add(new StatementDraft(r.seq(), r.rawSql(), r.ddlType(),
+                    new DbObject(r.objectSchema(), r.objectName()), null,
+                    ParseStatus.valueOf(r.parseStatus() == null ? "OK" : r.parseStatus()),
+                    List.of(), r.sourceLine() == null ? 0 : r.sourceLine(), 0,
+                    true, false, false));
+        }
+        return drafts;
+    }
+
+    private static String buildEvidenceJson(ProbeLadderResult probes,
+                                             H1TableIdAggregator.Aggregated idBefore,
+                                             H1TableIdAggregator.Aggregated idAfter,
+                                             List<String> stages,
+                                             BinlogPosition bb, BinlogPosition ab,
+                                             Long ddlBytes) {
+        Map<String, Object> root = new LinkedHashMap<>();
+        if (probes != null && probes.applicable()) {
+            List<Map<String, Object>> attempts = new ArrayList<>();
+            for (ProbeResult p : probes.attempts()) {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("level", p.level());
+                m.put("algorithm", p.algorithm());
+                m.put("lock", p.lock());
+                m.put("supported", p.supported());
+                m.put("status", p.status());
+                m.put("errno", p.errno());
+                m.put("sqlstate", p.sqlState());
+                m.put("message", p.messageRaw());
+                m.put("constructionError", p.constructionError());
+                m.put("elapsedClientMs", p.elapsedClientMs());
+                attempts.add(m);
+            }
+            root.put("probeLadder", attempts);
+            root.put("instantSupported", probes.instantSupported());
+        }
+        if (idBefore != null) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("serialized", idBefore.serialized());
+            m.put("partitioned", idBefore.partitioned());
+            m.put("complete", idBefore.complete());
+            m.put("expectedCount", idBefore.expectedCount());
+            root.put("tableIdBefore", m);
+        }
+        if (idAfter != null) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("serialized", idAfter.serialized());
+            m.put("partitioned", idAfter.partitioned());
+            m.put("complete", idAfter.complete());
+            m.put("expectedCount", idAfter.expectedCount());
+            root.put("tableIdAfter", m);
+        }
+        root.put("stages", stages == null ? List.of() : stages);
+        if (bb != null || ab != null) {
+            Map<String, Object> binlog = new LinkedHashMap<>();
+            binlog.put("positionBefore", bb == null ? null : bb.file() + ":" + bb.position());
+            binlog.put("positionAfter", ab == null ? null : ab.file() + ":" + ab.position());
+            binlog.put("ddlSelfBytes", ddlBytes);
+            root.put("binlog", binlog);
+        }
+        return Json.toCompactJson(root);
+    }
+
+    /** 编排级失败（区别于批次内语句 FAILED）。 */
+    private static final class OrchestratorFailure extends RuntimeException {
+        private final String code;
+
+        OrchestratorFailure(String code, String message) {
+            super(message);
+            this.code = code;
+        }
+
+        String code() {
+            return code;
+        }
+    }
+}

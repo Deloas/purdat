@@ -1,0 +1,49 @@
+server:
+  port: 18080
+
+spring:
+  application:
+    name: db-rehearsal
+  # 元数据库：rehearsal-meta 容器（规格 §7.8，不用 H2：JSON 列与 GET_LOCK 都依赖 MySQL）
+  datasource:
+    url: jdbc:mysql://${REHEARSAL_META_HOST:localhost}:${REHEARSAL_META_PORT:13307}/rehearsal?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
+    username: root
+    password: ${REHEARSAL_META_PASSWORD:meta}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 4
+      connection-timeout: 5000
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    encoding: UTF-8
+
+app:
+  # 唯一注册目标 local-docker-80（规格 §7 开放问题 2：VS-1 只接这一个配置化数据源）
+  target:
+    name: local-docker-80
+    host: localhost
+    port: 13306
+    user: root
+    password: ${SLICE_SRC_PASSWORD:exp}
+    default-schema: exp3
+  clone:
+    image: mysql:8.0
+    root-password: rh
+    host-port: 0              # 0 = 由本机空闲端口分配
+    buffer-pool-bytes: 536870912
+    container-name-prefix: rh-run-
+    startup-timeout-s: 90
+    # 逻辑克隆批量写（规格 §0 决策：SHOW CREATE + JDBC 批量写）
+    batch-size: 1000
+    fetch-size: 1000
+  execution:
+    lock-wait-timeout-s: 5    # 预演会话刻意短，快速失败
+    hard-timeout-s: 900
+  bench-lock-name: db_rehearsal_bench
+
+logging:
+  level:
+    com.maz.rehearsal: INFO
+    org.flywaydb: WARN

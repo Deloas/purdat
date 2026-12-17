@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DB Rehearsal · 数据库变更预演 VS-1</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">DB&nbsp;Rehearsal <span class="slice-tag">VS-1</span></a>
+  <div id="target-bar" class="target-bar">目标探测中…</div>
+</header>
+
+<!-- ============ 路由 / ：新建 + 最近运行 ============ -->
+<main id="view-home" class="page">
+  <section class="panel">
+    <h1>粘贴变更 SQL</h1>
+    <p class="hint">首败即停 · DDL 隐式提交不可整体回滚 · 每条语句在一次性 MySQL 8.0 克隆实例上真实执行</p>
+    <textarea id="sql-input" spellcheck="false" rows="9"
+placeholder="ALTER TABLE orders ADD COLUMN channel VARCHAR(32) NOT NULL DEFAULT 'web';"></textarea>
+
+    <div id="parse-preview" class="parse-preview">等待输入…</div>
+
+    <details class="advanced">
+      <summary>高级：seed / sql_mode / 声明基线 hash</summary>
+      <div class="advanced-grid">
+        <label>seed
+          <input id="seed-input" type="number" value="42">
+        </label>
+        <label>sql_mode（受控值，脚本内 SET 一律忽略）
+          <input id="sqlmode-input" type="text" placeholder="默认取目标 @@GLOBAL.sql_mode">
+        </label>
+        <label>declared_schema_hash（可空）
+          <input id="hash-input" type="text" placeholder="64 位 sha256，可空">
+        </label>
+      </div>
+    </details>
+
+    <div class="actions">
+      <button id="submit-btn" class="primary">全量克隆并真跑</button>
+      <span id="submit-error" class="error-text"></span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>最近运行</h2>
+    <table class="runs-table">
+      <thead><tr>
+        <th>runCode</th><th>状态</th><th>结论级别</th><th>判决可用性</th>
+        <th>批次</th><th>耗时</th><th>时间</th>
+      </tr></thead>
+      <tbody id="recent-body"><tr><td colspan="7" class="muted">加载中…</td></tr></tbody>
+    </table>
+  </section>
+</main>
+
+<!-- ============ 路由 /runs/{code} ：报告页 ============ -->
+<main id="view-run" class="page hidden">
+  <div class="run-head">
+    <a href="/" class="back-link">← 新建预演</a>
+    <h1 id="run-title">运行报告</h1>
+    <span id="run-status-pill" class="status-pill"></span>
+  </div>
+
+  <div id="run-queued" class="queued-box hidden"></div>
+  <div id="run-fatal" class="fatal-box hidden"></div>
+
+  <section id="env-line" class="env-line mono"></section>
+
+  <section id="banner" class="banner hidden"></section>
+  <section id="batch-line" class="batch-line mono hidden"></section>
+
+  <section class="panel">
+    <h2>阶段轨道</h2>
+    <div id="stage-track" class="stage-track"></div>
+  </section>
+
+  <section>
+    <h2>语句判决</h2>
+    <div id="statement-list" class="stmt-list"></div>
+  </section>
+
+  <section class="panel timeline-empty">
+    <h2>时间轴</h2>
+    <div class="empty-state">并发 MDL / QPS / 锁等待采集在下一切片（VS-2）；VS-1 不展示任何模拟曲线。</div>
+  </section>
+
+  <section class="panel footer-products">
+    <h2>产物与复现</h2>
+    <div id="fingerprint-line" class="mono"></div>
+    <div class="actions">
+      <button id="copy-md-btn">复制 Markdown</button>
+      <button id="download-md-btn">下载 .md</button>
+      <span id="copy-ok" class="ok-text"></span>
+    </div>
+  </section>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>
