@@ -1742,6 +1742,114 @@
   border-radius: 0;
 }
 
+/* VS-5：03 节三个原始日志块的折叠外壳（REVIEW 遗留 #1，design-system §10.7）。
+   默认收起以压缩深色面积；展开后内部 .evidence__body 仍保持 420px 最大高内滚。 */
+.log-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.log-collapse {
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  background: var(--paper-raised);
+  overflow: hidden;
+}
+
+.log-collapse > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  touch-action: manipulation;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-1);
+  transition: background-color var(--d-fast) var(--ease-out);
+}
+
+.log-collapse > summary::-webkit-details-marker {
+  display: none;
+}
+
+.log-collapse > summary:hover {
+  background: var(--paper-sunken);
+}
+
+.log-collapse > summary:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: -2px;
+}
+
+.log-collapse__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.log-collapse__name .icon {
+  flex: none;
+  color: var(--ink-3);
+}
+
+.log-collapse__meta {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-4);
+}
+
+.log-collapse > summary::after {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-right: 2px;
+  border-right: 1.5px solid var(--ink-3);
+  border-bottom: 1.5px solid var(--ink-3);
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform var(--d-fast) var(--ease-out);
+}
+
+.log-collapse[open] > summary::after {
+  transform: rotate(-135deg) translateY(-2px);
+}
+
+.log-collapse[open] > summary {
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper-sunken);
+}
+
+.log-collapse .evidence {
+  border: 0;
+  border-radius: 0;
+}
+
+.log-collapse .evidence__body {
+  max-height: 420px;
+}
+
+@media (max-width: 640px) {
+  .log-collapse > summary {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+
+  .log-collapse__meta {
+    margin-left: 23px;
+  }
+
+  .log-collapse > summary::after {
+    margin-left: auto;
+  }
+}
+
 /* ---------------- 页脚（与 L3 附录同一沉底通栏，不再另压一条重线） ---------------- */
 .site-footer {
   border-top: 0;

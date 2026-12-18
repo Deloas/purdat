@@ -271,3 +271,70 @@ export interface RunViewResponse {
 }
 
 export type DataSource = 'api' | 'fixture'
+
+// ---------------- VS-5 入口页：提交 / 解析预览 / 目标 / 最近运行 ----------------
+
+export interface PreviewIssue {
+  code: string
+  message: string
+  line?: number | null
+}
+
+export interface PreviewItem {
+  seq: number
+  ddlType?: string | null
+  rawSql: string
+  objectSchema?: string | null
+  objectName?: string | null
+  parseStatus?: string | null
+  startLine?: number | null
+  endLine?: number | null
+  routineBody?: boolean | null
+  issues?: PreviewIssue[] | null
+}
+
+export interface PreviewResponse {
+  statementCount: number
+  statements: PreviewItem[]
+  ignoredStatements?: string[] | null
+  issues?: PreviewIssue[] | null
+  tables?: string[] | null
+  sameTableNote?: string | null
+}
+
+export interface TargetStatus {
+  name: string
+  reachable: boolean
+  mysqlVersion?: string | null
+  sqlMode?: string | null
+  defaultSchema?: string | null
+  baselineHash?: string | null
+  error?: string | null
+}
+
+export interface RunSummary {
+  runCode: string
+  status: string
+  conclusionLevel?: string | null
+  verdictStatus?: string | null
+  durationMs?: number | null
+  createdAt?: string | null
+  total?: number | null
+  applied?: number | null
+  failedSeq?: number | null
+  skipped?: number | null
+}
+
+/** POST /api/runs 请求体（对齐 ApiDtos.SubmitRequest 的只读子集；scenario 本轮入口不暴露）。 */
+export interface SubmitPayload {
+  sql: string
+  title?: string | null
+  seed?: number | null
+  sqlMode?: string | null
+  declaredSchemaHash?: string | null
+  cloneMethod?: string | null
+}
+
+export interface SubmitResponse {
+  runCode: string
+}

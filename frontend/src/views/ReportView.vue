@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import type { RunViewResponse, DataSource } from '../types'
 import { fetchRun } from '../api'
@@ -20,6 +20,7 @@ import StatementCard from '../components/StatementCard.vue'
 import StatusPill from '../components/StatusPill.vue'
 import EvidenceBlock from '../components/EvidenceBlock.vue'
 import CopyButton from '../components/CopyButton.vue'
+import RunProgress from '../components/RunProgress.vue'
 import Icon from '../components/Icon.vue'
 
 const props = defineProps<{ runCode: string }>()
@@ -29,6 +30,12 @@ const data = ref<RunViewResponse | null>(null)
 const source = ref<DataSource>('api')
 const loading = ref(true)
 const error = ref<string | null>(null)
+/** 后台轮询失败时保留旧数据并在运行面板内提示；首屏失败才进整页错误态。 */
+const pollError = ref<string | null>(null)
+
+const TERMINAL_STATUSES = new Set(['SUCCEEDED', 'FAILED', 'TIMEOUT'])
+let pollTimer: number | undefined
+let pollInFlight = false
 
 const navItems: NavItem[] = [
   { id: 'sec-conclusion', index: '01', label: '批次结论' },
@@ -47,6 +54,25 @@ const clone = computed(() => report.value?.clone ?? null)
 const changeSet = computed(() => report.value?.changeSet ?? null)
 const statements = computed(() => report.value?.statements ?? [])
 const stageItems = computed(() => report.value?.stageTrack ?? data.value?.stageTrack ?? [])
+
+/**
+ * 「两个时间口径」提示仅在 QPS_IMPACT 负载报告中出现，数字全部绑定真实报告字段；
+ * 无负载的普通 DDL 运行不渲染（VS-5 联调发现：此前模板硬编码了快照 RH-20261217-0020
+ * 的 EXECUTE 82.74s / 75s sysbench / elapsedClientMs 25971ms，会在每个真实 run 上误显）。
+ */
+const timeScope = computed(() => {
+  const wi = w.value
+  if (!wi) return null
+  const exec = stageItems.value.find((s) => s.code === 'EXECUTE')
+  const waited = statements.value[0]?.execution?.elapsedClientMs ?? wi.ddlWaitedClientMs ?? null
+  if (exec?.durationMs == null && waited == null) return null
+  return {
+    execS: exec?.durationMs != null ? exec.durationMs / 1000 : null,
+    loadS: wi.durationS ?? null,
+    warmupS: wi.warmupS ?? null,
+    waitedMs: waited,
+  }
+})
 
 const heroTitle = computed(() => {
   const first = statements.value[0]
@@ -76,19 +102,94 @@ const conclusionLevelText = computed(() => {
   }
 })
 
-async function load() {
-  loading.value = true
-  error.value = null
+function isTerminal(status: string | null | undefined): boolean {
+  return !!status && TERMINAL_STATUSES.has(status)
+}
+
+/** 终态但没有报告体（如编排 FAILED）：展示致命错误卡，而不是永久转圈。 */
+const terminalWithoutReport = computed(() => !!data.value && !data.value.report && isTerminal(data.value.status))
+
+/** 报告主体分支也可能承载 FAILED（批次失败但报告已生成），状态胶囊必须按真实状态着色。 */
+function pillFor(status: string | null | undefined): { tone: 'solid-ok' | 'solid-fail' | 'accent' | 'unknown'; icon: string } {
+  switch (status) {
+    case 'SUCCEEDED':
+      return { tone: 'solid-ok', icon: 'check' }
+    case 'FAILED':
+    case 'TIMEOUT':
+      return { tone: 'solid-fail', icon: 'warning' }
+    case 'QUEUED':
+      return { tone: 'unknown', icon: 'info' }
+    default:
+      return { tone: 'accent', icon: 'pulse' }
+  }
+}
+
+const heroPill = computed(() => pillFor(data.value?.status ?? report.value?.status))
+
+function logMeta(text: string | null | undefined): string {
+  if (!text) return '空'
+  const lines = text.split('\n').length
+  return `${lines} 行 · ${text.length} 字符`
+}
+
+async function load(opts: { silent?: boolean } = {}): Promise<RunViewResponse | null> {
+  const silent = opts.silent ?? false
+  if (!silent) {
+    loading.value = true
+    error.value = null
+  }
   try {
     const force = route.query.fixture === '1'
     const res = await fetchRun(props.runCode, force)
     data.value = res.data
     source.value = res.source
+    pollError.value = null
+    return res.data
   } catch (e) {
-    error.value = e instanceof Error ? e.message : String(e)
+    const message = e instanceof Error ? e.message : String(e)
+    // 已有数据时的后台轮询失败不抢屏，只在运行面板内留痕并继续重试。
+    if (silent && data.value) pollError.value = message
+    else error.value = message
+    return data.value
   } finally {
-    loading.value = false
+    if (!silent) loading.value = false
   }
+}
+
+function stopPolling() {
+  if (pollTimer !== undefined) {
+    window.clearInterval(pollTimer)
+    pollTimer = undefined
+  }
+}
+
+async function pollTick() {
+  if (pollInFlight) return
+  pollInFlight = true
+  try {
+    await load({ silent: true })
+  } finally {
+    pollInFlight = false
+  }
+  // fixture 快照与终态 run 都不再轮询。
+  if (source.value === 'fixture' || isTerminal(data.value?.status)) stopPolling()
+}
+
+async function start() {
+  stopPolling()
+  data.value = null
+  error.value = null
+  pollError.value = null
+  loading.value = true
+  // 用 load 的返回值启动轮询，避免 data.value = null 后的控制流窄化跨 await 保留。
+  const current = await load()
+  if (source.value === 'api' && current && !isTerminal(current.status)) {
+    pollTimer = window.setInterval(() => void pollTick(), 1000)
+  }
+}
+
+function manualRefresh() {
+  void pollTick()
 }
 
 function downloadMarkdown() {
@@ -104,7 +205,9 @@ function downloadMarkdown() {
   URL.revokeObjectURL(url)
 }
 
-watch(() => props.runCode, load, { immediate: true })
+watch(() => props.runCode, () => void start(), { immediate: true })
+
+onBeforeUnmount(stopPolling)
 </script>
 
 <template>
@@ -129,26 +232,42 @@ watch(() => props.runCode, load, { immediate: true })
         契约未变，仍为 <code class="mono">GET /api/runs/{runCode}</code>。
       </p>
       <div class="btn-row">
-        <button type="button" class="btn btn--primary" @click="load">
+        <button type="button" class="btn btn--primary" @click="start">
           <Icon name="pulse" :size="14" />重试
         </button>
-        <a class="btn" href="/runs/RH-20261217-0020?fixture=1">查看真实快照 RH-20261217-0020</a>
+        <RouterLink class="btn" to="/runs/RH-20261217-0020?fixture=1">查看真实快照 RH-20261217-0020</RouterLink>
       </div>
     </div>
   </main>
 
-  <!-- 非终态：排队/运行中 -->
+  <!-- 非终态：排队/预检/克隆/执行/汇总 —— 真实轮询 + 诚实秒表（无伪造百分比） -->
+  <RunProgress
+    v-else-if="data && !report && !terminalWithoutReport"
+    :data="data"
+    :poll-error="pollError"
+    @refresh="manualRefresh"
+  />
+
+  <!-- 终态但无报告体：编排级失败（如容器/克隆异常），展示错误码与下一步 -->
   <main id="main" tabindex="-1" v-else-if="!report" class="main state-page">
     <div class="state-card">
-      <p class="state-card__code">{{ data.status }}</p>
-      <h1>{{ data.currentStage ?? '预演尚未生成报告' }}</h1>
-      <p v-if="data.queuedReason" class="muted">{{ data.queuedReason }}</p>
-      <p>runCode <code class="mono" translate="no">{{ data.runCode }}</code>，终态后本页自动可刷新查看完整证据。</p>
-      <div v-if="data.stageTrack?.length" style="margin-top: 18px">
-        <StageTrack :items="data.stageTrack" />
-      </div>
-      <div class="btn-row" style="margin-top: 22px">
-        <button type="button" class="btn btn--primary" @click="load">刷新状态</button>
+      <p class="state-card__code">{{ data?.status ?? 'FAILED' }}</p>
+      <h1>预演未生成报告</h1>
+      <p v-if="data?.currentStage" class="muted">最后阶段：{{ data.currentStage }}</p>
+      <p v-if="data?.errorCode" class="break-anywhere">
+        <code class="mono">[{{ data.errorCode }}]</code> {{ data.errorMessage ?? '' }}
+      </p>
+      <p v-else>{{ data?.errorMessage ?? '后端返回终态但报告体为空。' }}</p>
+      <p class="small muted">
+        可返回新建页修正 SQL / 确认 slice-src:13306 与 Docker 后重新提交；临时容器由后端在 finally 中清理。
+      </p>
+      <div class="btn-row">
+        <RouterLink class="btn btn--primary" to="/">
+          <Icon name="plus" :size="14" />返回新建预演
+        </RouterLink>
+        <button type="button" class="btn" @click="start">
+          <Icon name="refresh" :size="14" />重新加载
+        </button>
       </div>
     </div>
   </main>
@@ -172,7 +291,7 @@ watch(() => props.runCode, load, { immediate: true })
         <div>
           <p class="hero-kicker">
             <span class="hero-kicker__run" translate="no">REHEARSAL REPORT · {{ report.runCode ?? runCode }}</span>
-            <StatusPill tone="solid-ok" icon="check">{{ data.status }}</StatusPill>
+            <StatusPill :tone="heroPill.tone" :icon="heroPill.icon">{{ data.status }}</StatusPill>
           </p>
           <h1 class="hero-title">{{ heroTitle }}</h1>
           <p class="hero-conclusion">
@@ -202,7 +321,9 @@ watch(() => props.runCode, load, { immediate: true })
           <div class="status-stack">
             <div class="status-row">
               <span class="status-row__label">编排状态</span>
-              <StatusPill tone="ok" icon="check">{{ report.status ?? data.status }}</StatusPill>
+              <StatusPill :tone="pillFor(report.status ?? data.status).tone" :icon="pillFor(report.status ?? data.status).icon">
+                {{ report.status ?? data.status }}
+              </StatusPill>
             </div>
             <div class="status-row">
               <span class="status-row__label">结论级别</span>
@@ -336,15 +457,22 @@ watch(() => props.runCode, load, { immediate: true })
           </div>
 
           <StageTrack :items="stageItems">
-            <div class="callout callout--note" style="margin-top: 26px">
+            <div v-if="timeScope" class="callout callout--note" style="margin-top: 26px">
               <Icon name="info" />
               <div>
                 <p class="callout__title">两个时间口径不要混读</p>
                 <p>
-                  <code class="mono">EXECUTE 82.74 s</code> 覆盖整个执行窗口（含 75 s sysbench
-                  负载：15 s 预热 + DDL 窗口 + 恢复观察）；语句 #1 的
-                  <code class="mono">elapsedClientMs = 25 971 ms</code> 是客户端等待 DDL 返回的时间（其中主要为 MDL
-                  排队）。二者是包含关系，不是同一条语句的两个耗时。
+                  <template v-if="timeScope.execS !== null">
+                    <code class="mono">EXECUTE {{ fmt2(timeScope.execS) }} s</code>
+                    覆盖整个执行窗口<template v-if="timeScope.loadS !== null">（含
+                    {{ timeScope.loadS }} s sysbench 负载<template v-if="timeScope.warmupS !== null">：
+                    {{ timeScope.warmupS }} s 预热 + DDL 窗口 + 恢复观察</template>）</template>；
+                  </template>
+                  <template v-if="timeScope.waitedMs !== null">
+                    语句 #1 的
+                    <code class="mono">elapsedClientMs = {{ fmtInt(timeScope.waitedMs) }} ms</code>
+                    是客户端等待 DDL 返回的时间（其中主要为 MDL 排队）。二者是包含关系，不是同一条语句的两个耗时。
+                  </template>
                 </p>
               </div>
             </div>
@@ -419,27 +547,41 @@ watch(() => props.runCode, load, { immediate: true })
               <li v-for="(c, i) in w.caveats" :key="i">{{ c }}</li>
             </ul>
 
-            <div class="block-grid" style="margin-top: 24px">
-              <EvidenceBlock
-                v-if="w.runCommand"
-                title="sysbench 运行命令 · runCommand"
-                :text="w.runCommand"
-                icon="flask"
-                tight
-              />
-              <EvidenceBlock
-                v-if="w.sysbenchRawLog"
-                title="sysbench 原始输出 · sysbenchRawLog"
-                :text="w.sysbenchRawLog"
-                icon="doc"
-              />
-              <EvidenceBlock
-                v-if="w.prepareLog"
-                title="prepare 阶段说明 · prepareLog"
-                :text="w.prepareLog"
-                icon="doc"
-                tight
-              />
+            <!-- VS-5 / REVIEW 遗留 #1：三个深色原始日志块默认收进 <details>，
+                 展开后深色 <pre> 仍受 420px 最大高内滚约束（design-system §10.7）。 -->
+            <div class="log-stack" style="margin-top: 24px">
+              <details v-if="w.runCommand" class="log-collapse">
+                <summary>
+                  <span class="log-collapse__name">
+                    <Icon name="flask" :size="14" />
+                    sysbench 运行命令 · runCommand
+                  </span>
+                  <span class="log-collapse__meta num">{{ logMeta(w.runCommand) }}</span>
+                </summary>
+                <EvidenceBlock title="sysbench 运行命令 · runCommand" :text="w.runCommand" icon="flask" />
+              </details>
+
+              <details v-if="w.sysbenchRawLog" class="log-collapse">
+                <summary>
+                  <span class="log-collapse__name">
+                    <Icon name="doc" :size="14" />
+                    sysbench 原始输出 · sysbenchRawLog
+                  </span>
+                  <span class="log-collapse__meta num">{{ logMeta(w.sysbenchRawLog) }}</span>
+                </summary>
+                <EvidenceBlock title="sysbench 原始输出 · sysbenchRawLog" :text="w.sysbenchRawLog" icon="doc" />
+              </details>
+
+              <details v-if="w.prepareLog" class="log-collapse">
+                <summary>
+                  <span class="log-collapse__name">
+                    <Icon name="doc" :size="14" />
+                    prepare 阶段说明 · prepareLog
+                  </span>
+                  <span class="log-collapse__meta num">{{ logMeta(w.prepareLog) }}</span>
+                </summary>
+                <EvidenceBlock title="prepare 阶段说明 · prepareLog" :text="w.prepareLog" icon="doc" />
+              </details>
             </div>
           </template>
 
