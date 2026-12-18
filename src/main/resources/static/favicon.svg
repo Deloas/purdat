@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" role="img" aria-label="朴数 Purdat">
+  <!--
+    朴数 Purdat favicon · 16px 极端小尺寸简化变体（手工 16 网格，非主标直接缩放）。
+    只保留横梁、两道量爪与一根微缩柱体；纸底 #f6f3ea 保证深浅标签栏均可辨。
+    映射契约（design-system.md「品牌与 Logo」同节）：
+      16px（favicon.svg / favicon-16.png / favicon.ico 首条目）= 本简化版 G；
+      32/48（favicon-32.png / favicon-48.png / ICO 大条目）= purdat-favicon-full.svg 全细节版 C；
+      页头与所有 ≥24px 品牌位 = brand/purdat-mark-*.svg 主标。
+  -->
+  <rect width="16" height="16" rx="3" fill="#f6f3ea"/>
+  <g fill="none" stroke="#1d1a14" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2.5 4H13.5" stroke-width="1.5"/>
+    <path d="M4.6 4V12.2" stroke-width="1.5"/>
+    <path d="M11.4 4V12.2" stroke-width="1.5"/>
+    <ellipse cx="8" cy="7.2" rx="1.9" ry="0.7" stroke-width="1.2"/>
+    <path d="M6.1 7.2V11.2M9.9 7.2V11.2" stroke-width="1.2"/>
+    <path d="M6.1 11.2a1.9 0.7 0 0 0 3.8 0" stroke-width="1.2"/>
+  </g>
+</svg>

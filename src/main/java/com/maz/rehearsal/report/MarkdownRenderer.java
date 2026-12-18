@@ -11,7 +11,7 @@ public class MarkdownRenderer {
 
     public String render(Report r) {
         StringBuilder sb = new StringBuilder();
-        sb.append("# 数据库变更预演报告 ").append(r.runCode()).append("\n\n");
+        sb.append("# 朴数 Purdat · 数据库变更预演报告 ").append(r.runCode()).append("\n\n");
         sb.append("- 编排状态：**").append(r.status()).append("**");
         sb.append("　结论级别：**").append(r.conclusionLevel()).append("**");
         sb.append("　判决可用性：**").append(r.verdictStatus()).append("**\n");

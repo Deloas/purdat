@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="#1d1a14" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="朴数 Purdat 卡尺量柱标识（墨色）">
+  <!-- 朴数 Purdat 主标识 · 墨色固定版（纸底使用）；几何与 purdat-mark-current.svg 必须一致 -->
+  <path d="M4 8.4H28"/>
+  <path d="M4 8.4V24"/>
+  <path d="M4 24H7.7"/>
+  <path d="M23.6 8.4V24"/>
+  <path d="M23.6 24H19.9"/>
+  <path d="M13.8 10.4V12.4"/>
+  <ellipse cx="13.8" cy="15.6" rx="4.3" ry="1.6"/>
+  <path d="M9.5 15.6V22.4"/>
+  <path d="M18.1 15.6V22.4"/>
+  <path d="M9.5 19.2a4.3 1.6 0 0 0 8.6 0"/>
+  <path d="M9.5 22.4a4.3 1.6 0 0 0 8.6 0"/>
+</svg>

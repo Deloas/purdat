@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import Icon from './Icon.vue'
+import BrandMark from './BrandMark.vue'
 
 defineProps<{ runCode?: string; source?: 'api' | 'fixture' }>()
 
@@ -13,16 +14,13 @@ const isEntry = computed(() => route.name === 'entry' || route.path === '/')
 <template>
   <header class="app-header">
     <div class="shell app-header__inner">
-      <RouterLink class="brand" to="/" aria-label="DB Rehearsal 返回新建预演页">
-        <svg class="brand__mark" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-          <ellipse cx="12" cy="5.5" rx="7.5" ry="2.8" stroke="currentColor" stroke-width="1.5" />
-          <path
-            d="M4.5 5.5v6c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8v-6M4.5 11.5v6c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8v-6"
-            stroke="currentColor"
-            stroke-width="1.5"
-          />
-        </svg>
-        <span class="brand__name">DB Rehearsal</span>
+      <RouterLink class="brand" to="/" aria-label="朴数 Purdat，返回新建预演页">
+        <BrandMark :size="32" class="brand__mark" />
+        <span class="brand__name">
+          <span class="brand__zh">朴数</span>
+          <span class="brand__sep" aria-hidden="true"></span>
+          <span class="brand__en" translate="no">Purdat</span>
+        </span>
         <span class="brand__tag">变更预演 · 证据报告</span>
       </RouterLink>
       <div class="app-header__meta">

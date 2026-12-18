@@ -1,4 +1,4 @@
-# DB Rehearsal 前端设计基线（Design System v1）
+# 朴数 Purdat · DB Rehearsal 前端设计基线（Design System v1）
 
 > 适用范围：`rehearsal/frontend/`（Vue 3 + TS + Vite）及其产出到 `src/main/resources/static/` 的全部页面。
 > 本文件是**执行标准**，不是风格散文：新页面/新组件必须使用这里的 token 与模式；偏离需在 PR 说明理由。
@@ -385,6 +385,73 @@ rehearsal/
 6. **页头一致性核查**：入口页 `/`（`EntryView`）与报告页 `/runs/:code`（`ReportView`）本就由 `App.vue` 全局挂载同一个 `components/AppHeader.vue`，同一 bundle、同一组件实例，无需合并；Playwright 断言两页 `.app-header` 数量/高度/底色/brand href 一致。入口 hero 的 `01 粘贴与解析切分 / 02 克隆并真跑 / 03 证据报告与可逆性判定` 是静态步骤说明，保持非导航。
 7. **证据**：`e2e-evidence/vs10-toc-nav/`：`nav_check.py`（before/after 双模式）产出改前/改后同名截图与四张上下拼接对照图（1440/768/390 导航 + 入口页）；after 29/29 通过——五节点击落位 `top≈107.5px`（区间 55–185）、五节 scrollspy 全对、三视口顶/底均无横向滚动、键盘 Tab 可达目录链接且 `:focus-visible` 2px 焦点环可见、Enter 落位、`prefers-reduced-motion: reduce` 下 `scroll-behavior:auto` 且瞬时落位、两页页头一致、console/pageerror 为零。`built_smoke.py` + `serve_built.py` 对 `npm run build` 回灌产物（:8099 模拟 `WebConfig` 的 `/runs/* → report.html` forward）6/6 通过。
 8. **明确未做**：不改后端/API 契约、不改报告内容区结构、不铺新页面、不动 Logo；纯前端改动，未跑 MySQL 容器与性能基准（遵守 AGENTS 规则 1/2/5）。
+
+---
+
+## 15. 品牌与 Logo（VS-11，2026-12-18）
+
+### 15.1 命名与语义
+
+- 中文品牌名「**朴数**」，英文「**Purdat**」，中英双名并列；寓意质朴极简、回归数据本质。
+- 品牌名只作用于界面文案、浏览器标题、导出报告页眉与 README 首部；**仓库目录名 `rehearsal`、Maven 包名 `com.maz.rehearsal`、API 路径 `/api/**` 一律不改**。
+- 标识语义：**卡尺量柱体**——两道平行量爪夹住一根立起的数据库柱体，梁与柱顶之间的负空间悬浮一道刻度。即「改库前先量一遍」：先采集证据，再动变更。
+
+### 15.2 权威资产与单一几何来源
+
+全部品牌资产位于 `frontend/public/`，构建时原样复制到 `src/main/resources/static/`：
+
+| 文件 | 用途 |
+|---|---|
+| `brand/purdat-mark-current.svg` | **主标 master**，32×32 网格，`stroke=currentColor`，单线 1.9，圆头；几何唯一权威 |
+| `brand/purdat-mark-ink.svg` / `purdat-mark-reverse.svg` | 固定墨色 `#1d1a14` / 深底反白 `#ece4d3` 的独立文件版 |
+| `components/BrandMark.vue` | 主标的 Vue 内联副本（页头/页脚使用），path 必须与 master 逐 path 一致；改几何先改 master 与本节，再同步组件 |
+| `favicon.svg` | **16px 简化变体 G**（16 网格手工对齐：横梁 + 双爪 + 微缩柱），不是主标的等比缩小 |
+| `brand/purdat-favicon-full.svg` | favicon 全细节精缩变体 C（主标 0.5 精缩，stroke 1.05），用于 32/48px |
+| `favicon-16.png` / `favicon-32.png` / `favicon-48.png` | 由 G / C 导出的真实栅格 |
+| `favicon.ico` | 自写 ICO 打包脚本合成的 16/32/48 多尺寸条目（无外部图像库） |
+| `apple-touch-icon.png` | 180×180，纸底 + 居中 112px 主标（iOS 不支持透明 favicon） |
+| `brand/purdat-lockup-horizontal.svg` / `.png` | 横排锁版：mark + 朴数 + 发丝分隔 + Purdat（@3x PNG 678×192，透明底） |
+| `brand/purdat-lockup-horizontal-reverse.svg` / `.png` | 反白横排锁版，用于深色证物块、README `prefers-color-scheme: dark` |
+| `brand/purdat-wordmark.svg` | 纯字标（朴数 + 发丝 + Purdat，无 mark） |
+
+**尺寸 → 资产映射契约（强一致性，禁止跨档挪用）**：
+
+1. **16px**（浏览器标签默认档、极小角标）：只用简化变体 G（`/favicon.svg`、`favicon-16.png`、`favicon.ico` 的 16 条目）。禁止把 32 网格主标直接缩到 16——柱体中腰弧与悬浮刻度会糊成噪点（淘汰过程见证据图 07：四笔极简 E 版退化成「π/桌子」被否，G 保住柱体语义）。
+2. **32/48px**（高分屏标签、书签、收藏夹）：用精缩全细节 C（`favicon-32.png`/`favicon-48.png` 与 ICO 对应条目）。
+3. **≥20px 的页面品牌位**（页头、页脚、报告页眉的屏幕呈现）：用 `BrandMark.vue` 主标，不再使用 favicon 变体；页头桌面盒尺寸 32px（≤640px 收敛为 28px），页脚 20px。曾试验过去中腰弧的 UI 简化档 H（26–32px），@4x 特写中柱体+顶椭圆+悬浮刻度被误读为「挂锁/方框」，语义不如主标的层叠数据库柱，已否决，实验留档 `e2e-evidence/vs11-brand/shots/08–14`。
+4. **横排场合**（README、导出物封面、关于页）：用锁版文件，不要用主标 + 自行排版重新发明间距；页头是唯一允许用 HTML/CSS 重排锁版的位置（为了跟随主题色与响应式），结构固定为 `BrandMark + .brand__zh + .brand__sep + .brand__en`。
+
+### 15.3 最小尺寸与留白
+
+- 主标（全细节）：屏幕盒尺寸 **≥20px**（推荐 ≥24px；当前页头 32px / 移动 28px），印刷 **≥7mm**；低于此一律换简化变体 G。
+- 简化变体 G：下限 **16px**（favicon 场景已逐像素验证）；它是为极小尺寸设计的，不放大用于 ≥24px 品牌主位。
+- 横排锁版：屏幕显示高度 **≥24px**（权威 PNG 为 @3x：678×192，对应 226×64 逻辑盒），印刷高度 **≥10mm**；更窄的位置改用独立 mark。
+- 净空：
+  - 独立 mark 四周留白 **≥ 0.25 × mark 盒尺寸**，且不小于 1 个主笔画宽度（32 网格上约 2 单位）；净空区内不得出现文字、发丝线或其他图形。
+  - 横排锁版外边距 **≥ 0.5 个中文字面高度 H**；mark 与「朴数」的间距约 0.25–0.35H（锁版文件取 mark 盒内边距 1/44，视觉约 0.3H）；中英文字组之间是 1px 发丝分隔线，线高约 0.6H。
+  - 页头 `.brand` 的 gap=11px（≤640px 为 8px）、字组内部 gap=9px（≤640px 为 7px）即上述规则的实现值，不要随手改。
+
+### 15.4 颜色、字体与禁用项
+
+- 颜色全部引用既有 token（静态 SVG 资产内允许写死同值 hex，因为要脱离应用独立使用）：墨 `--ink #1d1a14`；纸 `--paper #f6f3ea`；次级文字 `--ink-3 #6e6858`；发丝 `--rule-strong #c7bda2`；深底 `--code-bg #201d17`；反白文字 `--code-ink #ece4d3`；深底发丝 `--code-rule #38332a`。
+- 字体：中文「朴数」= IBM Plex Sans 600 + 系统 CJK 栈，字距 0.12–0.14em（中文**不加负字距**）；英文「Purdat」= Newsreader 500 衬线；不另引字体、不打包 CJK webfont（沿用 §2.1）。
+- **禁止**：渐变填充、投影/浮雕/立体、旋转与非等比拉伸、改填赭橙 `--accent` 或其他强调色、给 mark 加圆角底板以外的装饰、用 emoji/通用数据库圆柱图标替换本 mark、在同一页面混用主标与 favicon 变体充当同一品牌位。
+- 品牌 mark 不属于 `Icon.vue` 的 1.5px 功能图标体系：功能图标保持 1.5px，品牌 mark 保持 1.9/32 网格，两者不得互相替换。
+
+### 15.5 落地接入点（VS-11）
+
+- `components/AppHeader.vue`（入口页与报告页由 `App.vue` 全局挂载的同一组件）：`BrandMark` + 朴数 + 发丝 + Purdat + 原有「变更预演 · 证据报告」tag；`aria-label` 为「朴数 Purdat，返回新建预演页」，mark `aria-hidden`。
+- `views/ReportView.vue`：hero kicker 改 `PURDAT REPORT · {runCode}`（`translate="no"` 保留 runCode）；页脚品牌行使用 19px mark + 朴数/Purdat。
+- `index.html` / `report.html`：`<title>` 与 description 品牌化；`<head>` 内 link 组为 `favicon.ico`（16/32/48 合一）→ `favicon.svg` → 三档 PNG → `apple-touch-icon.png`。
+- `MarkdownRenderer.java`：导出 MD 首行 H1 为 `# 朴数 Purdat · 数据库变更预演报告 {runCode}`（Markdown 不内嵌图片，保证贴 PR/issue 时不产生失效图链）。
+- `README.md`：首部居中横排锁版，`<picture>` 在深色系统下切换 reverse PNG；其下 H1 为「朴数 Purdat · DB Rehearsal VS-6」。
+
+### 15.6 资产再生成与验收证据
+
+- 栅格/ICO/证据图可重复生成：`python e2e-evidence/vs11-brand/export_assets.py`（Playwright 驱动本地 SVG，字体从 `frontend/node_modules/@fontsource/newsreader` 读取并以 base64 注入独立截图页；ICO 由脚本 `pack_ico()` 按 `<BBBBHHII>` 目录项打包）。
+- 设计过程证据在 `e2e-evidence/vs11-brand/shots/`：`01-mark-contact-sheet.png`（主标多尺寸/深浅底接触印相）、`02-variants.png`–`04-favicon-candidates.png` 与 `07-favicon-final3.png`（方向与 favicon 候选淘汰）、`05-lockup-sheet.png`（横排/反白/纯字标）、`06-favicon-png-proof.png`（真实 16/24/32/48 PNG 像素、模拟深浅浏览器标签页、透明底锁版、apple-touch）。
+- 页面实测（页头同框、三视口无横滚、console 零错误、favicon 资源 200、title 断言）输出到 `e2e-evidence/vs11-brand/after/`，由 `verify_brand.py` 生成 `checks.json` / `console.json` / `screenshots/`。浏览器安全限制下 Playwright 无法截取浏览器 chrome 的真实标签栏，标签页实效以「`06` 模拟标签页像素图 + 页面 `<link rel="icon">` 断言 + 各 favicon URL 实测 200」三者组合举证。
+- 验收纪律：`npm run build` 零 TS 错误并回灌 `static/`；因改了 `MarkdownRenderer.java`，必须 `mvn -o test` 全绿；不跑 MySQL 性能基准、不起业务容器（遵守 AGENTS 规则 1/2/5）。
 
 ---
 
