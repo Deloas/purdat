@@ -1,0 +1,1378 @@
+﻿{
+    "runCode":  "RH-20261218-0020",
+    "status":  "SUCCEEDED",
+    "currentStage":  "ç¬¬ 3/3 è½® Â· çææ¥å",
+    "queuedReason":  null,
+    "stageTrack":  [
+                       {
+                           "code":  "START_CONTAINER",
+                           "label":  "èµ·ä¸´æ¶å®ä¾ï¼CLONEï¼",
+                           "status":  "OK",
+                           "durationMs":  3306
+                       },
+                       {
+                           "code":  "PHYSICAL_CLONE",
+                           "label":  "CLONE LOCAL ç©çå\u0085éï¼128315671 Bï¼å«åºå®ç¨ï¼",
+                           "status":  "OK",
+                           "durationMs":  715
+                       },
+                       {
+                           "code":  "DATADIR_PREPARE",
+                           "label":  "æ¸\u0085 auto.cnf/pid/sockï¼å\u0085±äº«å·ç´åï¼æ å®¿ä¸»ä¸­è½¬ï¼",
+                           "status":  "OK",
+                           "durationMs":  497
+                       },
+                       {
+                           "code":  "VERIFY",
+                           "label":  "ANALYZE + æ ¡éªï¼COUNT/CHECKSUMï¼",
+                           "status":  "OK",
+                           "durationMs":  166
+                       },
+                       {
+                           "code":  "EXECUTE",
+                           "label":  "é¡ºåºæ§è¡ 1 æ¡",
+                           "status":  "OK",
+                           "durationMs":  50786
+                       },
+                       {
+                           "code":  "AGGREGATE",
+                           "label":  "çææ¥å",
+                           "status":  "OK",
+                           "durationMs":  1
+                       }
+                   ],
+    "report":  {
+                   "schemaVersion":  "0.1",
+                   "runCode":  "RH-20261218-0020",
+                   "status":  "SUCCEEDED",
+                   "conclusionLevel":  "MEASURED",
+                   "verdictStatus":  "AVAILABLE",
+                   "createdAt":  "2026-12-18T08:25:13.655",
+                   "changeSet":  {
+                                     "sourceType":  "PASTE",
+                                     "sourceRef":  "paste",
+                                     "targetRef":  "local-docker-80",
+                                     "statementCount":  1,
+                                     "declaredSchemaHash":  null,
+                                     "baselineSchemaHash":  "2cee380c0945abb5360199963ec930c0fa21fe1e8e998326a2c283851cd0eb79",
+                                     "sqlMode":  "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+                                     "seed":  42
+                                 },
+                   "environment":  {
+                                       "mysqlVersion":  "8.0.46",
+                                       "versionComment":  "MySQL Community Server - GPL",
+                                       "bufferPoolBytes":  536870912,
+                                       "flushMethod":  "fsync",
+                                       "ioCapacity":  200,
+                                       "changeBuffering":  "all",
+                                       "disk":  "docker-desktop/WSL2 overlayfs, æªç¬ç«æ å®",
+                                       "cloneMethod":  "CLONE",
+                                       "fingerprintComplete":  true,
+                                       "missingFields":  [
+
+                                                         ]
+                                   },
+                   "clone":  {
+                                 "mode":  "FULL",
+                                 "rowsCloned":  100000,
+                                 "dataBytes":  8929280,
+                                 "indexBytes":  5816320,
+                                 "tableToPoolRatio":  0.0274658203125,
+                                 "durationMs":  4043,
+                                 "verify":  {
+                                                "countMatch":  true,
+                                                "checksumMatch":  true
+                                            },
+                                 "startContainerMs":  2985,
+                                 "logicalCloneMs":  0,
+                                 "verifyMs":  183,
+                                 "requestedMethod":  "CLONE",
+                                 "actualMethod":  "CLONE",
+                                 "fallbackReason":  null,
+                                 "physicalCloneMs":  584,
+                                 "physicalCloneBytes":  128315671,
+                                 "datadirPrepareMs":  291
+                             },
+                   "drift":  {
+                                 "detected":  false,
+                                 "note":  "æªæä¾å£°æåºçº¿ hashï¼è·³è¿æ¼ç§»æ¯å¯¹"
+                             },
+                   "load":  {
+                                "source":  "NONE",
+                                "concurrency":  null,
+                                "mix":  null
+                            },
+                   "batch":  {
+                                 "stopOnFailure":  true,
+                                 "total":  1,
+                                 "applied":  1,
+                                 "failedSeq":  null,
+                                 "skipped":  0,
+                                 "halfApplied":  false,
+                                 "warning":  null
+                             },
+                   "statements":  [
+                                      {
+                                          "seq":  1,
+                                          "rawSql":  "ALTER TABLE exp3.orders FORCE",
+                                          "object":  {
+                                                         "schema":  "exp3",
+                                                         "name":  "orders"
+                                                     },
+                                          "ddlType":  "ALTER_OTHER",
+                                          "parse":  {
+                                                        "status":  "OK",
+                                                        "parser":  "REGEX+JSQLPARSER",
+                                                        "issues":  [
+
+                                                                   ]
+                                                    },
+                                          "execution":  {
+                                                            "status":  "APPLIED",
+                                                            "elapsedClientMs":  26318,
+                                                            "errno":  null,
+                                                            "sqlstate":  null,
+                                                            "errorMessageRaw":  null,
+                                                            "lockWaitTimeoutS":  30
+                                                        },
+                                          "reconstruction":  {
+                                                                 "rebuilt":  "YES",
+                                                                 "actualAlgorithm":  "INPLACE_REBUILD",
+                                                                 "judgementStatus":  "AVAILABLE",
+                                                                 "unavailableReasons":  [
+
+                                                                                        ],
+                                                                 "tableId":  {
+                                                                                 "before":  "1071",
+                                                                                 "after":  "1078",
+                                                                                 "aggregatedPartitions":  false
+                                                                             },
+                                                                 "stageEvents":  [
+                                                                                     "stage/sql/altering table",
+                                                                                     "stage/innodb/alter table (read PK and internal sort)",
+                                                                                     "stage/innodb/alter table (read PK and internal sort)",
+                                                                                     "stage/innodb/alter table (read PK and internal sort)",
+                                                                                     "stage/innodb/alter table (read PK and internal sort)",
+                                                                                     "stage/innodb/alter table (merge sort)",
+                                                                                     "stage/innodb/alter table (merge sort)",
+                                                                                     "stage/innodb/alter table (insert)",
+                                                                                     "stage/innodb/alter table (insert)",
+                                                                                     "stage/innodb/alter table (end)",
+                                                                                     "stage/innodb/alter table (read PK and internal sort)",
+                                                                                     "stage/innodb/alter table (merge sort)",
+                                                                                     "stage/innodb/alter table (insert)",
+                                                                                     "stage/innodb/alter table (end)",
+                                                                                     "stage/innodb/alter table (end)",
+                                                                                     "stage/innodb/alter table (end)",
+                                                                                     "stage/innodb/alter table (end)",
+                                                                                     "stage/innodb/alter table (log apply table)",
+                                                                                     "stage/sql/altering table",
+                                                                                     "stage/sql/committing alter table to storage engine",
+                                                                                     "stage/innodb/alter table (end)",
+                                                                                     "stage/innodb/alter table (log apply table)"
+                                                                                 ],
+                                                                 "probe":  {
+                                                                               "instant":  {
+                                                                                               "supported":  false,
+                                                                                               "errno":  1845,
+                                                                                               "message":  "ALGORITHM=INSTANT is not supported for this operation. Try ALGORITHM=COPY/INPLACE."
+                                                                                           },
+                                                                               "inplaceLockNone":  {
+                                                                                                       "supported":  true,
+                                                                                                       "errno":  null,
+                                                                                                       "message":  null
+                                                                                                   },
+                                                                               "copy":  {
+                                                                                            "supported":  true,
+                                                                                            "errno":  null,
+                                                                                            "message":  null
+                                                                                        }
+                                                                           }
+                                                             },
+                                          "lock":  {
+                                                       "blockedMs":  null,
+                                                       "mdlPeakQueue":  null,
+                                                       "mdlCurveRef":  null
+                                                   },
+                                          "performance":  {
+                                                              "qpsAvg":  null,
+                                                              "qpsMin":  null,
+                                                              "p50Ms":  null,
+                                                              "p99Ms":  null
+                                                          },
+                                          "binlog":  {
+                                                         "ddlSelfBytes":  4141414,
+                                                         "concurrentDmlBytes":  null,
+                                                         "positionBefore":  "binlog.000001:4364",
+                                                         "positionAfter":  "binlog.000001:4145778"
+                                                     },
+                                          "reversibility":  {
+                                                                "clazz":  "REVERSIBLE_REBUILD",
+                                                                "reversible":  true,
+                                                                "truncatedRowsEstimate":  null,
+                                                                "truncationProbeSql":  null,
+                                                                "warnings":  [
+
+                                                                             ]
+                                                            },
+                                          "staticPrecheck":  {
+                                                                 "expectedAlgorithm":  null,
+                                                                 "ruleVersion":  "mvp-0.1",
+                                                                 "matchObserved":  null
+                                                             }
+                                      }
+                                  ],
+                   "timeline":  [
+
+                                ],
+                   "fingerprint":  {
+                                       "sha256":  "4b1f8406629e29bfbb4248fcfda1b935461f0e5c42fe390d10e4a2b88cfe5007",
+                                       "reproduceCommand":  "rehearse --run RH-20261218-0020 --seed 42"
+                                   },
+                   "markdown":  "# æ°æ®åºåæ´é¢æ¼æ¥å RH-20261218-0020\n\n- ç¼æç¶æï¼**SUCCEEDED**ãç»è®ºçº§å«ï¼**MEASURED**ãå¤å³å¯ç¨æ§ï¼**AVAILABLE**\n- çææ¶é´ï¼2026-12-18T08:25:13.655\n\n## æ¹æ¬¡ç»è®º\n\n\u003e å\u0085¨é¨ 1 æ¡è¯­å¥å¨å\u0085éå®ä¾æ§è¡æåã\n\næ»è®¡ 1 Â· å·²çæ 1 Â· å¤±è´¥ #- Â· è·³è¿ 0\n\n## éå¤æµéï¼ç¬ç«å\u0085é Ã3ï¼\n\n\u003e æ¯è½®ä¸ºç¬ç«ä¸æ¬¡æ§å\u0085éå®ä¾ï¼åä¸ ChangeSet/seed/åæ°ä¸²è¡æ§è¡ï¼ä¸­ä½æ°ãåºé´ä¸æ ·æ¬æ åå·®åç±åè½®çå®è§æµè®¡ç®ï¼æ ·æ¬æ åå·®åæ¯ n-1ï¼ï¼å±äºæ±æ»ç»è®¡èéä»»ä½ä¸æ¬¡å®æµï¼n\u003c3 æ¶ä¸è¾åºç¦»æ£åº¦ç»è®ºã\n\n- è¯·æ±è½®æ°ï¼**3**ï¼å®æè½®æ°ï¼3ï¼æææ ·æ¬ n=**3**\n- è·¨è½®æçº¹å¯æ¯æ§ï¼**COMPARABLE**\n\n### åè½®åå§è§æµï¼åæ¬¡å®æµï¼éæ±æ»å¼ï¼\n\n| è½® | runCode | ç¶æ | è·å¹\u0085% | åºçº¿ QPS | è°·åº QPS | æ¢å¤ s | DDL ç­å¾\u0085 ms | MDL å³°å¼ |\n|---|---|---|---|---|---|---|---|---|\n| 1 | RH-20261218-0020-R1 | SUCCEEDED | 52.1 | 1598.2 | 765.77 | 1.6 | 26318 | 0 |\n| 2 | RH-20261218-0020-R2 | SUCCEEDED | 51.6 | 1565.66 | 757.19 | 1.2 | 26694 | 0 |\n| 3 | RH-20261218-0020-R3 | SUCCEEDED | 47.3 | 1589.3 | 838.29 | 2.5 | 27368 | 0 |\n\n### æ±æ»ç»è®¡ï¼ç±åè½®çå®è§æµè®¡ç®ï¼éä»»ä½ä¸æ¬¡å®æµï¼\n\n| ææ  | n | ä¸­ä½æ° | åºé´ minâmax | æå·® | æ ·æ¬æ åå·® | ç¦»æ£åº¦å¤å® |\n|---|---|---|---|---|---|---|\n| QPS è·å¹\u0085 (%) | 3 | 51.6 | 47.3 â 52.1 | 4.8 | 2.6388 | å·²è¯ä¼°ï¼nâ¥3ï¼ |\n| è°·åº QPS | 3 | 765.77 | 757.19 â 838.29 | 81.1 | 44.5533 | å·²è¯ä¼°ï¼nâ¥3ï¼ |\n| MDL å³°å¼æé | 3 | 0 | 0 â 0 | 0 | 0 | å·²è¯ä¼°ï¼nâ¥3ï¼ |\n| DDL å®¢æ·ç«¯ç­å¾\u0085 (ms) | 3 | 26694 | 26318 â 27368 | 1050 | 532.0013 | å·²è¯ä¼°ï¼nâ¥3ï¼ |\n| è¯­å¥å®¢æ·ç«¯èæ¶ (ms) | 3 | 26694 | 26318 â 27368 | 1050 | 532.0013 | å·²è¯ä¼°ï¼nâ¥3ï¼ |\n| åè½®æ»èæ¶ (ms) | 3 | 58341 | 58260 â 58879 | 619 | 336.4437 | å·²è¯ä¼°ï¼nâ¥3ï¼ |\n| éç­å¾\u0085å³°å¼ | 3 | 0 | 0 â 0 | 0 | 0 | å·²è¯ä¼°ï¼nâ¥3ï¼ |\n| æ¢å¤ç¨æ¶ (s) | 3 | 1.6 | 1.2 â 2.5 | 1.3 | 0.6658 | å·²è¯ä¼°ï¼nâ¥3ï¼ |\n| åºçº¿ QPS | 3 | 1589.3 | 1565.66 â 1598.2 | 32.54 | 16.8172 | å·²è¯ä¼°ï¼nâ¥3ï¼ |\n\n\n## ç¯å¢ä¸æçº¹\n\n| é¡¹ | å¼ |\n|---|---|\n| MySQL | 8.0.46 MySQL Community Server - GPL |\n| cloneMethod | CLONE |\n| bufferPool | 536870912 B |\n| flushMethod / ioCapacity / changeBuffering | fsync / 200 / all |\n| disk | docker-desktop/WSL2 overlayfs, æªç¬ç«æ å® |\n| sql_mode | `ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION` |\n| seed | 42 |\n| baseline hash | `2cee380c0945abb5360199963ec930c0fa21fe1e8e998326a2c283851cd0eb79` |\n\n## å\u0085é\n\n- å\u0085éæ¨¡å¼ï¼è¯·æ± **CLONE** â å®é\u0085 **CLONE**\n- è¡æ°ï¼100000ï¼è½å° data/indexï¼8929280 / 5816320 Bï¼tableToPoolRatio=0.0275\n- èæ¶ï¼æ» 4043 msï¼èµ·å®ä¾ 2985 / CLONE LOCAL 584 ms / å\u0085éä½ç§¯ 128315671 Bï¼CLONE LOCAL ç©çæ·è´å­èï¼å«ç³»ç»è¡¨ç©ºé´ç­åºå®å¼éï¼ä¸å« binlog/redoï¼åºå®å¼ééçæ¬ä¸é\u0085ç½®ååï¼ä¸å¨æ­¤åæ­»åºé´ï¼ / å¯æ¬æ¸\u0085ç(auto.cnf/pid/sock) 291 ms / æ ¡éª 183ï¼\n- æ ¡éªï¼countMatch=trueï¼checksumMatch=true\n\n## æ§è¡åé¿äºå¡é¢æ£ï¼innodb_trxï¼\n\n- ç¶æï¼**CLEAN**ï¼éå¼ 3 sï¼å½ä¸­=falseï¼DDL é»æ­=falseï¼æ¼ç»å¤¹å\u0085·=false\n- è­¦åï¼innodb_trx æ æç»­ \u003e= 3s çäºå¡\n\n## QPS å½±åæµéï¼VS-3ï¼\n\n- ç»è®ºçº§å«ï¼**MEASURED**ï¼è´è½½æºï¼SYSBENCH / orders_read_writeï¼sysbench 1.0.17\n\n\u003e DDL å·²æ§è¡ï¼å®¢æ·ç«¯èæ¶ 26318 msï¼ãQPS ä» 1598.2 æå° 765.77ï¼-52.1%ï¼ï¼æ¢å¤ç¨äº 1.6 ç§ã\n\n### å¤ç°åæ°\n\n| é¡¹ | å¼ |\n|---|---|\n| image | `severalnines/sysbench:latest` |\n| threadsï¼å¹¶ååº¦ï¼ | 8 |\n| duration / warmup / reportInterval | 45 s / 10 s / 1 s |\n| tables / tableSize / seed | 1 / 100000 / 42 |\n| ç®æ  | `exp3`.`orders`ï¼è¯­å¥ #1ï¼ |\n| æ¢å¤å¤æ® | DDL ç»æå QPS è¿ç»­ 3 ä¸ª 1s éæ ·ç¹ â¥ åºçº¿ 90% |\n\nè¿è¡å½ä»¤ï¼\n\n```bash\nrun --rm --network rhbench-rh-20261218-0020-r1 --name rh-sb-rh-20261218-0020-r1 -v C:/Users/demo/AppData/Local/Temp/rh-orders_read_write.lua:/workload/orders_read_write.lua:ro severalnines/sysbench:latest sysbench /workload/orders_read_write.lua --db-driver=mysql --mysql-host=rh-run-rh-20261218-0020-r1 --mysql-port=3306 --mysql-user=sb --mysql-password=rhbench --mysql-db=exp3 --table-size=100000 --threads=8 --time=45 --report-interval=1 --rand-seed=42 --percentile=99 --histogram=on run\n```\n\né æ°å½ä»¤ï¼\n\n```bash\n(custom script: no prepare step; orders pre-existing in clone)\n```\n\n### æ§è½æçº¹ï¼å\u0085­é¡¹å¿\u0085éï¼\n\n| å­æ®µ | å¼ |\n|---|---|\n| MySQL çæ¬ | 8.0.46 |\n| innodb_buffer_pool_size | 536870912 B |\n| innodb_flush_method | fsync |\n| innodb_io_capacity | 200 |\n| ç£çç±»å/åè¯ | å®¹å¨å\u0085[/dev/sde ext4 /var/lib/mysql | ---ROTA--- | /sys/block/sda/queue/rotational=1 | /sys/block/sdb/queue/rotational=1 | /sys/block/sdc/queue/rotational=1 | /sys/block/sdd/queue/rotational=1 | /sys/block/sde/queue/rotational=1 | ---LSBLK---]ï¼å®¿ä¸»Get-PhysicalDisk[{\"FriendlyName\":\"SAMSUNG MZVL21T0HCLR-00BH1\",\"MediaType\":\"SSD\",\"BusType\":\"NVMe\",\"Size\":1024209543168}]ï¼ä»è´¨å¤å®=SAMSUNG MZVL21T0HCLR-00BH1:SSD/NVMe |\n| å¹¶ååº¦ concurrency | 8 |\n| å®æ´æ§ | **é½å\u0085¨**ï¼missing=[] |\n\nç£çåè¯å½ä»¤ï¼`docker exec rh-run-rh-20261218-0020-r1 sh -c \u0027df -T /var/lib/mysql | tail -n 1; echo ---ROTA---; for f in /sys/block/sd*/queue/rotational /sys/block/vd*/queue/rotational /sys/block/nvme*/queue/rotational; do [ -f $f ] \u0026\u0026 echo $f=$(cat $f); done; echo ---LSBLK---; lsblk -dn -o NAME,ROTA,TYPE 2\u003e/dev/null || true\u0027 ; powershell.exe -NoProfile -Command \"Get-PhysicalDisk | Select-Object FriendlyName,MediaType,BusType,Size | ConvertTo-Json -Compress\"`\n\n### DDL çªå£ä¸å\u0085³é®ææ \n\n| é¡¹ | å¼ |\n|---|---|\n| DDL çªå£ offset | 10120 â 36444 msï¼å®¢æ·ç«¯ç­å¾\u0085 26318 ms |\n| æ¯å¦è·éå¹¶æ§è¡ | **æ¯**ï¼lock_wait_timeout ä¸é 30 s |\n| errno / SQLSTATE | â / â |\n| baselineQpsï¼DDL åä¸­ä½æ°ï¼æå¡ç«¯ Com_* å·®åï¼ | 1598.2 |\n| troughQpsï¼çªå£è°·åºï¼æå¡ç«¯ Com_* å·®åï¼ | 765.77 |\n| dropPct | 52.1% |\n| recovered / recoverySeconds | true / 1.6 s |\n| P99 å»¶è¿ å/çªå£å³°å¼/åï¼sysbench ç§çº§ï¼ | 37.23 / 101.13 / 41.85 ms |\n| å\u0085¨ç¨ P95 / P99ï¼sysbench æ«æ®µï¼P95 å¯è½ä¸ºç´æ¹å¾è¿ä¼¼ï¼ | 41.851 / 52.89 ms |\n| å³°å¼ è¿æ¥/è¿è¡çº¿ç¨/MDL PENDING/éç­å¾\u0085 | 11 / 11 / 0 / 0 |\n\n### æå¡ç«¯ç§çº§æ¶åºï¼SHOW GLOBAL STATUS å·®åï¼DDL çªå£è¡å ç²ï¼\n\n| offsetMs | QPS | TPS | conn | running | MDL pending | lock waits |\n|---|---|---|---|---|---|---|\n| 1014 | â | â | 11 | 10 | 0 | 0 |\n| 2015 | 1692.3076923076926 | 1418.5814185814188 | 11 | 9 | 0 | 0 |\n| 3014 | 1680.6806806806808 | 1397.3973973973973 | 11 | 10 | 0 | 0 |\n| 4012 | 1660.320641282565 | 1385.7715430861724 | 11 | 10 | 0 | 0 |\n| 5023 | 1475.7665677546984 | 1223.5410484668646 | 11 | 9 | 0 | 0 |\n| 6014 | 1593.3400605449042 | 1321.8970736629667 | 11 | 10 | 0 | 0 |\n| 7012 | 1598.196392785571 | 1320.6412825651303 | 11 | 10 | 0 | 0 |\n| 8022 | 1659.4059405940593 | 1367.3267326732673 | 11 | 10 | 0 | 0 |\n| 9016 | 1552.3138832997988 | 1281.6901408450703 | 11 | 10 | 0 | 0 |\n| 10011 | 1573.8693467336684 | 1281.4070351758794 | 11 | 10 | 0 | 0 |\n| **11021** | **1052.4752475247524** | **859.4059405940594** | **11** | **10** | **0** | **0** |\n| **12017** | **1168.6746987951808** | **960.843373493976** | **11** | **11** | **0** | **0** |\n| **13025** | **1124.0079365079364** | **925.5952380952381** | **11** | **11** | **0** | **0** |\n| **14020** | **1154.7738693467336** | **929.6482412060302** | **11** | **11** | **0** | **0** |\n| **15012** | **1202.6209677419356** | **1002.016129032258** | **11** | **11** | **0** | **0** |\n| **16020** | **1192.4603174603174** | **978.1746031746031** | **11** | **11** | **0** | **0** |\n| **17017** | **1241.7251755265797** | **1016.0481444332999** | **11** | **11** | **0** | **0** |\n| **18013** | **1170.6827309236949** | **954.8192771084338** | **11** | **11** | **0** | **0** |\n| **19014** | **1225.774225774226** | **1006.9930069930072** | **11** | **10** | **0** | **0** |\n| **20022** | **1236.111111111111** | **1016.8650793650794** | **11** | **11** | **0** | **0** |\n| **21020** | **1302.6052104208418** | **1086.1723446893789** | **11** | **11** | **0** | **0** |\n| **22017** | **1236.7101303911736** | **1009.0270812437312** | **11** | **11** | **0** | **0** |\n| **23014** | **1179.5386158475426** | **974.9247743229689** | **11** | **11** | **0** | **0** |\n| **24025** | **1129.574678536103** | **928.7833827893176** | **11** | **11** | **0** | **0** |\n| **25014** | **1170.8796764408494** | **969.6663296258847** | **11** | **11** | **0** | **0** |\n| **26020** | **1044.7316103379721** | **854.8707753479125** | **11** | **11** | **0** | **0** |\n| **27015** | **1158.7939698492462** | **946.7336683417085** | **11** | **11** | **0** | **0** |\n| **28025** | **1180.19801980198** | **971.2871287128713** | **11** | **11** | **0** | **0** |\n| **29023** | **1014.0280561122245** | **837.6753507014029** | **11** | **11** | **0** | **0** |\n| **30012** | **1164.8129423660264** | **954.4994944388271** | **11** | **10** | **0** | **0** |\n| **31017** | **1086.5671641791046** | **887.5621890547264** | **11** | **11** | **0** | **0** |\n| **32016** | **1118.1181181181182** | **914.9149149149149** | **11** | **11** | **0** | **0** |\n| **33026** | **1084.1584158415842** | **885.1485148514852** | **11** | **11** | **0** | **0** |\n| **34022** | **1057.2289156626507** | **865.4618473895582** | **11** | **9** | **0** | **0** |\n| **35016** | **1021.1267605633802** | **817.907444668008** | **11** | **11** | **0** | **0** |\n| **36015** | **1085.085085085085** | **878.8788788788789** | **11** | **11** | **0** | **0** |\n| 37011 | 1145.5823293172691 | 937.7510040160643 | 11 | 10 | 0 | 0 |\n| 38020 | 1667.98810703667 | 1387.5123885034689 | 11 | 10 | 0 | 0 |\n| 39016 | 1702.8112449799196 | 1431.7269076305222 | 11 | 9 | 0 | 0 |\n| 40024 | 1516.8650793650793 | 1262.8968253968253 | 11 | 10 | 0 | 0 |\n| 41023 | 1543.5435435435436 | 1282.2822822822823 | 11 | 10 | 0 | 0 |\n| 42023 | 1530 | 1291 | 11 | 10 | 0 | 0 |\n| 43020 | 1483.4503510531595 | 1243.7311935807422 | 11 | 9 | 0 | 0 |\n| 44013 | 1415.9113796576032 | 1167.1701913393756 | 11 | 10 | 0 | 0 |\n| 45021 | 1271.8253968253969 | 1062.5 | 11 | 10 | 0 | 0 |\n| 46020 | 765.7657657657658 | 633.6336336336336 | 3 | 2 | 0 | 0 |\n\n### sysbench å®¢æ·ç«¯ intervalï¼P99ï¼\n\n| s | tps | qps | P99 ms | err/s |\n|---|---|---|---|---|\n| 1 | 1284.6 | 4120.5 | 44.17 | 0 |\n| 2 | 1433.99 | 4582.96 | 33.72 | 0 |\n| 3 | 1460.12 | 4668.37 | 34.95 | 0 |\n| 4 | 1294.7 | 4140.83 | 37.56 | 0 |\n| 5 | 1268.94 | 4063 | 38.94 | 0 |\n| 6 | 1233.38 | 3960.02 | 38.25 | 0 |\n| 7 | 1399.09 | 4480.49 | 33.72 | 0 |\n| 8 | 1287.96 | 4143.88 | 36.89 | 0 |\n| 9 | 1352.93 | 4350.78 | 31.94 | 0 |\n| 10 | 956.97 | 3093.91 | 54.83 | 0 |\n| 11 | 886.97 | 2833.91 | 63.32 | 0 |\n| 12 | 1043.16 | 3317.52 | 61.08 | 0 |\n| 13 | 874.01 | 2818.02 | 54.83 | 0 |\n| 14 | 961.86 | 3068.55 | 63.32 | 0 |\n| 15 | 957.95 | 3072.84 | 51.94 | 0 |\n| 16 | 1017.15 | 3245.48 | 50.11 | 0 |\n| 17 | 1099.01 | 3509.03 | 51.02 | 0 |\n| 18 | 852.87 | 2739.57 | 56.84 | 0 |\n| 19 | 1097.22 | 3496.69 | 47.47 | 0 |\n| 20 | 1061.93 | 3387.78 | 47.47 | 0 |\n| 21 | 1012.02 | 3231.08 | 48.34 | 0 |\n| 22 | 936.01 | 2991.04 | 57.87 | 0 |\n| 23 | 996.96 | 3183.88 | 51.02 | 0 |\n| 24 | 934.68 | 2982.78 | 54.83 | 0 |\n| 25 | 884.24 | 2828.96 | 61.08 | 0 |\n| 26 | 972.02 | 3099.07 | 51.94 | 0 |\n| 27 | 976.04 | 3126.11 | 59.99 | 0 |\n| 28 | 725 | 2320 | 101.13 | 0 |\n| 29 | 980.94 | 3137.82 | 51.94 | 0 |\n| 30 | 971.69 | 3103.02 | 51.94 | 0 |\n| 31 | 928.3 | 2967.97 | 59.99 | 0 |\n| 32 | 912.06 | 2915.18 | 57.87 | 0 |\n| 33 | 874.96 | 2798.86 | 58.92 | 0 |\n| 34 | 836.74 | 2683.18 | 59.99 | 0 |\n| 35 | 785.26 | 2543.84 | 53.85 | 0 |\n| 36 | 806.03 | 2583.09 | 66.84 | 0 |\n| 37 | 1383.95 | 4422.85 | 34.95 | 0 |\n| 38 | 1354.97 | 4340.91 | 36.24 | 0 |\n| 39 | 1390.7 | 4428.05 | 37.56 | 0 |\n| 40 | 1266.33 | 4063.05 | 42.61 | 0 |\n| 41 | 1238.44 | 3947.22 | 41.1 | 0 |\n| 42 | 1347.56 | 4296.79 | 41.85 | 0 |\n| 43 | 1229.93 | 3937.78 | 56.84 | 0 |\n| 44 | 1098.4 | 3517.08 | 51.02 | 0 |\n| 45 | 979.48 | 3140.53 | 54.83 | 0 |\n\n### å£å¾ä¸æ³¨æäºé¡¹\n\n- æå¡ç«¯ QPS=Î(Com_select+Com_insert+Com_update+Com_delete+Com_replace)ãTPS=Î(Com_commit+Com_rollback)ï¼æ¥èª SHOW GLOBAL STATUSï¼MySQL 8.0 ç performance_schema.global_status ä¸å« Com_* è®¡æ°å¨ï¼ï¼éæ ·å¨èªèº«çº¦ 2 æ¬¡ Com_select/ç§ï¼MDL/éç­å¾\u0085æ¥è¯¢ï¼ï¼å¯¹ QPS æ â¤2 çå¾®æ±¡æï¼è¯¥å£å¾ä¸ sysbench å®¢æ·ç«¯ qpsï¼å« BEGIN/COMMIT ç­ other è¯­å¥ï¼ä¸åï¼ä¸¤åä¸å¯ç´æ¥äºæ¢\n- å®¢æ·ç«¯ P99 interval ä¸ DDL çªå£æç§çº§æ¶éå¯¹é½ï¼å®¹å¨/çº¿ç¨å¯å¨å¼å\u0085¥ â¤2s åç§»\n- 1 ä¸ªæå¡ç«¯éæ ·ç¹ä¸å®æ´ï¼å¯¹åºææ ä¸º nullï¼æªè¡¥é¶ï¼\n- P95 ç± sysbench histogram æ¡¶ç´¯è®¡è¿ä¼¼ï¼æ¡¶ä¸çç²åº¦ï¼ï¼P99=99 ä¸ºæ«æ®µæ¾å¼ç»è®¡è¡ï¼éè¿ä¼¼\n\n\u003cdetails\u003e\u003csummary\u003esysbench åå§è¾åº\u003c/summary\u003e\n\n```text\nsysbench 1.0.17 (using bundled LuaJIT 2.1.0-beta2)\n\nRunning the test with following options:\nNumber of threads: 8\nReport intermediate results every 1 second(s)\nInitializing random number generator from seed (42).\n\n\nInitializing worker threads...\n\nThreads started!\n\n[ 1s ] thds: 8 tps: 1284.60 qps: 4120.50 (r/w/o: 1292.59/250.73/2577.18) lat (ms,99%): 44.17 err/s: 0.00 reconn/s: 0.00\n[ 2s ] thds: 8 tps: 1433.99 qps: 4582.96 (r/w/o: 1429.99/285.00/2867.98) lat (ms,99%): 33.72 err/s: 0.00 reconn/s: 0.00\n[ 3s ] thds: 8 tps: 1460.12 qps: 4668.37 (r/w/o: 1464.12/284.02/2920.23) lat (ms,99%): 34.95 err/s: 0.00 reconn/s: 0.00\n[ 4s ] thds: 8 tps: 1294.70 qps: 4140.83 (r/w/o: 1294.70/256.74/2589.39) lat (ms,99%): 37.56 err/s: 0.00 reconn/s: 0.00\n[ 5s ] thds: 8 tps: 1268.94 qps: 4063.00 (r/w/o: 1268.94/256.19/2537.87) lat (ms,99%): 38.94 err/s: 0.00 reconn/s: 0.00\n[ 6s ] thds: 8 tps: 1233.38 qps: 3960.02 (r/w/o: 1228.39/266.87/2464.77) lat (ms,99%): 38.25 err/s: 0.00 reconn/s: 0.00\n[ 7s ] thds: 8 tps: 1399.09 qps: 4480.49 (r/w/o: 1404.09/276.21/2800.18) lat (ms,99%): 33.72 err/s: 0.00 reconn/s: 0.00\n[ 8s ] thds: 8 tps: 1287.96 qps: 4143.88 (r/w/o: 1286.96/281.99/2574.93) lat (ms,99%): 36.89 err/s: 0.00 reconn/s: 0.00\n[ 9s ] thds: 8 tps: 1352.93 qps: 4350.78 (r/w/o: 1353.93/289.99/2706.86) lat (ms,99%): 31.94 err/s: 0.00 reconn/s: 0.00\n[ 10s ] thds: 8 tps: 956.97 qps: 3093.91 (r/w/o: 956.97/222.99/1913.95) lat (ms,99%): 54.83 err/s: 0.00 reconn/s: 0.00\n[ 11s ] thds: 8 tps: 886.97 qps: 2833.91 (r/w/o: 886.97/172.99/1773.94) lat (ms,99%): 63.32 err/s: 0.00 reconn/s: 0.00\n[ 12s ] thds: 8 tps: 1043.16 qps: 3317.52 (r/w/o: 1043.16/188.03/2086.33) lat (ms,99%): 61.08 err/s: 0.00 reconn/s: 0.00\n[ 13s ] thds: 8 tps: 874.01 qps: 2818.02 (r/w/o: 874.01/196.00/1748.01) lat (ms,99%): 54.83 err/s: 0.00 reconn/s: 0.00\n[ 14s ] thds: 8 tps: 961.86 qps: 3068.55 (r/w/o: 960.86/184.97/1922.72) lat (ms,99%): 63.32 err/s: 0.00 reconn/s: 0.00\n[ 15s ] thds: 8 tps: 957.95 qps: 3072.84 (r/w/o: 958.95/196.99/1916.90) lat (ms,99%): 51.94 err/s: 0.00 reconn/s: 0.00\n[ 16s ] thds: 8 tps: 1017.15 qps: 3245.48 (r/w/o: 1015.15/196.03/2034.30) lat (ms,99%): 50.11 err/s: 0.00 reconn/s: 0.00\n[ 17s ] thds: 8 tps: 1099.01 qps: 3509.03 (r/w/o: 1101.01/210.00/2198.02) lat (ms,99%): 51.02 err/s: 0.00 reconn/s: 0.00\n[ 18s ] thds: 8 tps: 852.87 qps: 2739.57 (r/w/o: 852.87/180.97/1705.73) lat (ms,99%): 56.84 err/s: 0.00 reconn/s: 0.00\n[ 19s ] thds: 8 tps: 1097.22 qps: 3496.69 (r/w/o: 1097.22/205.04/2194.43) lat (ms,99%): 47.47 err/s: 0.00 reconn/s: 0.00\n[ 20s ] thds: 8 tps: 1061.93 qps: 3387.78 (r/w/o: 1061.93/201.99/2123.86) lat (ms,99%): 47.47 err/s: 0.00 reconn/s: 0.00\n[ 21s ] thds: 8 tps: 1012.02 qps: 3231.08 (r/w/o: 1012.02/195.00/2024.05) lat (ms,99%): 48.34 err/s: 0.00 reconn/s: 0.00\n[ 22s ] thds: 8 tps: 936.01 qps: 2991.04 (r/w/o: 932.01/189.00/1870.03) lat (ms,99%): 57.87 err/s: 0.00 reconn/s: 0.00\n[ 23s ] thds: 8 tps: 996.96 qps: 3183.88 (r/w/o: 999.96/187.99/1995.92) lat (ms,99%): 51.02 err/s: 0.00 reconn/s: 0.00\n[ 24s ] thds: 8 tps: 934.68 qps: 2982.78 (r/w/o: 935.68/177.75/1869.36) lat (ms,99%): 54.83 err/s: 0.00 reconn/s: 0.00\n[ 25s ] thds: 8 tps: 884.24 qps: 2828.96 (r/w/o: 884.24/176.25/1768.48) lat (ms,99%): 61.08 err/s: 0.00 reconn/s: 0.00\n[ 26s ] thds: 8 tps: 972.02 qps: 3099.07 (r/w/o: 972.02/183.00/1944.04) lat (ms,99%): 51.94 err/s: 0.00 reconn/s: 0.00\n[ 27s ] thds: 8 tps: 976.04 qps: 3126.11 (r/w/o: 976.04/198.01/1952.07) lat (ms,99%): 59.99 err/s: 0.00 reconn/s: 0.00\n[ 28s ] thds: 8 tps: 725.00 qps: 2320.00 (r/w/o: 725.00/145.00/1450.00) lat (ms,99%): 101.13 err/s: 0.00 reconn/s: 0.00\n[ 29s ] thds: 8 tps: 980.94 qps: 3137.82 (r/w/o: 980.94/194.99/1961.89) lat (ms,99%): 51.94 err/s: 0.00 reconn/s: 0.00\n[ 30s ] thds: 8 tps: 971.69 qps: 3103.02 (r/w/o: 971.69/187.94/1943.39) lat (ms,99%): 51.94 err/s: 0.00 reconn/s: 0.00\n[ 31s ] thds: 8 tps: 928.30 qps: 2967.97 (r/w/o: 928.30/183.06/1856.61) lat (ms,99%): 59.99 err/s: 0.00 reconn/s: 0.00\n[ 32s ] thds: 8 tps: 912.06 qps: 2915.18 (r/w/o: 912.06/179.01/1824.11) lat (ms,99%): 57.87 err/s: 0.00 reconn/s: 0.00\n[ 33s ] thds: 8 tps: 874.96 qps: 2798.86 (r/w/o: 874.96/173.99/1749.91) lat (ms,99%): 58.92 err/s: 0.00 reconn/s: 0.00\n[ 34s ] thds: 8 tps: 836.74 qps: 2683.18 (r/w/o: 835.75/173.95/1673.49) lat (ms,99%): 59.99 err/s: 0.00 reconn/s: 0.00\n[ 35s ] thds: 8 tps: 785.26 qps: 2543.84 (r/w/o: 786.26/187.06/1570.52) lat (ms,99%): 53.85 err/s: 0.00 reconn/s: 0.00\n[ 36s ] thds: 8 tps: 806.03 qps: 2583.09 (r/w/o: 806.03/165.01/1612.05) lat (ms,99%): 66.84 err/s: 0.00 reconn/s: 0.00\n[ 37s ] thds: 8 tps: 1383.95 qps: 4422.85 (r/w/o: 1383.95/270.99/2767.91) lat (ms,99%): 34.95 err/s: 0.00 reconn/s: 0.00\n[ 38s ] thds: 8 tps: 1354.97 qps: 4340.91 (r/w/o: 1354.97/275.99/2709.94) lat (ms,99%): 36.24 err/s: 0.00 reconn/s: 0.00\n[ 39s ] thds: 8 tps: 1390.70 qps: 4428.05 (r/w/o: 1390.70/255.94/2781.40) lat (ms,99%): 37.56 err/s: 0.00 reconn/s: 0.00\n[ 40s ] thds: 8 tps: 1266.33 qps: 4063.05 (r/w/o: 1266.33/264.07/2532.65) lat (ms,99%): 42.61 err/s: 0.00 reconn/s: 0.00\n[ 41s ] thds: 8 tps: 1238.44 qps: 3947.22 (r/w/o: 1234.44/238.89/2473.89) lat (ms,99%): 41.10 err/s: 0.00 reconn/s: 0.00\n[ 42s ] thds: 8 tps: 1347.56 qps: 4296.79 (r/w/o: 1351.56/247.10/2698.12) lat (ms,99%): 41.85 err/s: 0.00 reconn/s: 0.00\n[ 43s ] thds: 8 tps: 1229.93 qps: 3937.78 (r/w/o: 1229.93/247.99/2459.86) lat (ms,99%): 56.84 err/s: 0.00 reconn/s: 0.00\n[ 44s ] thds: 8 tps: 1098.40 qps: 3517.08 (r/w/o: 1098.40/221.88/2196.80) lat (ms,99%): 51.02 err/s: 0.00 reconn/s: 0.00\n[ 45s ] thds: 8 tps: 979.48 qps: 3140.53 (r/w/o: 979.48/202.10/1958.95) lat (ms,99%): 54.83 err/s: 0.00 reconn/s: 0.00\nLatency histogram (values are in milliseconds)\n       value  ------------- distribution ------------- count\n       0.068 |                                         1\n       0.069 |                                         3\n       0.070 |                                         3\n       0.071 |                                         4\n       0.073 |                                         2\n       0.074 |                                         1\n       0.075 |                                         3\n       0.077 |                                         3\n       0.078 |                                         2\n       0.082 |                                         1\n       0.085 |                                         2\n       0.087 |                                         1\n       0.090 |                                         1\n       0.092 |                                         2\n       0.093 |                                         2\n       0.095 |                                         2\n       0.097 |                                         1\n       0.099 |                                         2\n       0.104 |                                         3\n       0.112 |                                         1\n       0.116 |                                         2\n       0.125 |                                         1\n       0.132 |                                         1\n       0.149 |                                         1\n       0.158 |                                         2\n       0.160 |                                         2\n       0.163 |                                         4\n       0.166 |                                         6\n       0.169 |*                                        24\n       0.172 |*****                                    76\n       0.176 |************                             202\n       0.179 |*********************                    359\n       0.182 |*********************                    350\n       0.185 |********************                     338\n       0.189 |***************                          253\n       0.192 |**************                           243\n       0.196 |*************                            220\n       0.199 |*************                            218\n       0.203 |***********                              191\n       0.206 |*************                            216\n       0.210 |*************                            220\n       0.214 |**************                           232\n       0.218 |************                             195\n       0.222 |************                             199\n       0.226 |************                             205\n       0.230 |************                             198\n       0.234 |************                             196\n       0.238 |**************                           233\n       0.243 |**************                           240\n       0.247 |**************                           240\n       0.252 |***************                          245\n       0.256 |****************                         266\n       0.261 |****************                         276\n       0.266 |*****************                        286\n       0.270 |*****************                        283\n       0.275 |******************                       307\n       0.280 |********************                     337\n       0.285 |**********************                   369\n       0.291 |*********************                    362\n       0.296 |*********************                    360\n       0.301 |*********************                    357\n       0.307 |************************                 410\n       0.312 |**********************                   369\n       0.318 |*************************                422\n       0.324 |***************************              462\n       0.330 |**************************               436\n       0.336 |***************************              457\n       0.342 |**************************               433\n       0.348 |*****************************            491\n       0.354 |*****************************            487\n       0.361 |******************************           501\n       0.367 |*****************************            494\n       0.374 |******************************           505\n       0.381 |*********************************        548\n       0.388 |***********************************      588\n       0.395 |*********************************        559\n       0.402 |*********************************        562\n       0.409 |*********************************        555\n       0.417 |**************************************   632\n       0.424 |************************************     612\n       0.432 |********************************         542\n       0.440 |***********************************      590\n       0.448 |**********************************       568\n       0.456 |*************************************    626\n       0.464 |************************************     602\n       0.473 |************************************     613\n       0.481 |**************************************   639\n       0.490 |***********************************      591\n       0.499 |**************************************** 674\n       0.508 |*************************************    616\n       0.517 |*************************************    617\n       0.527 |*************************************    617\n       0.536 |**********************************       581\n       0.546 |*************************************    626\n       0.556 |**************************************   635\n       0.566 |************************************     603\n       0.576 |**********************************       566\n       0.587 |**********************************       567\n       0.597 |*********************************        556\n       0.608 |*********************************        548\n       0.619 |****************************             464\n       0.630 |******************************           508\n       0.642 |***************************              463\n       0.654 |**************************               441\n       0.665 |**************************               433\n       0.677 |**************************               431\n       0.690 |*************************                414\n       0.702 |*********************                    358\n       0.715 |********************                     335\n       0.728 |*******************                      315\n       0.741 |*****************                        292\n       0.755 |*****************                        288\n       0.768 |*****************                        284\n       0.782 |****************                         273\n       0.797 |**************                           239\n       0.811 |************                             201\n       0.826 |************                             209\n       0.841 |************                             204\n       0.856 |***********                              190\n       0.872 |************                             206\n       0.888 |**********                               166\n       0.904 |**********                               173\n       0.920 |*********                                145\n       0.937 |**********                               161\n       0.954 |*********                                145\n       0.971 |*******                                  110\n       0.989 |*******                                  122\n       1.007 |******                                   96\n       1.025 |*****                                    92\n       1.044 |*******                                  123\n       1.063 |*******                                  118\n       1.082 |*****                                    82\n       1.102 |******                                   95\n       1.122 |*****                                    77\n       1.142 |*****                                    81\n       1.163 |****                                     69\n       1.184 |*****                                    86\n       1.205 |***                                      55\n       1.227 |***                                      56\n       1.250 |**                                       40\n       1.272 |***                                      47\n       1.295 |**                                       41\n       1.319 |**                                       35\n       1.343 |**                                       42\n       1.367 |**                                       36\n       1.392 |**                                       35\n       1.417 |*                                        16\n       1.443 |*                                        22\n       1.469 |*                                        15\n       1.496 |*                                        14\n       1.523 |*                                        14\n       1.551 |*                                        20\n       1.579 |*                                        10\n       1.608 |                                         6\n       1.637 |                                         7\n       1.667 |                                         7\n       1.697 |                                         5\n       1.728 |                                         6\n       1.759 |                                         5\n       1.791 |                                         2\n       1.824 |                                         3\n       1.857 |                                         7\n       1.891 |                                         1\n       1.925 |                                         2\n       1.960 |                                         2\n       1.996 |                                         1\n       2.032 |                                         2\n       2.069 |                                         2\n       2.106 |                                         2\n       2.145 |                                         1\n       2.184 |                                         2\n       2.223 |                                         2\n       2.305 |                                         1\n       2.433 |                                         1\n       2.522 |                                         2\n       2.568 |                                         1\n       2.615 |                                         1\n       2.662 |                                         1\n       2.810 |                                         1\n       2.913 |                                         1\n       2.966 |                                         2\n       3.885 |                                         1\n       4.910 |                                         1\n      14.465 |                                         1\n      14.995 |                                         1\n      15.268 |                                         3\n      15.828 |                                         5\n      16.408 |                                         6\n      16.706 |*                                        10\n      17.010 |                                         6\n      17.319 |                                         8\n      17.633 |*                                        11\n      17.954 |*                                        20\n      18.280 |**                                       29\n      18.612 |**                                       30\n      18.950 |**                                       28\n      19.295 |**                                       41\n      19.645 |***                                      51\n      20.002 |***                                      49\n      20.366 |****                                     62\n      20.736 |*****                                    77\n      21.112 |*****                                    91\n      21.496 |******                                   108\n      21.886 |*******                                  114\n      22.284 |******                                   103\n      22.689 |*******                                  119\n      23.101 |*******                                  115\n      23.521 |********                                 129\n      23.948 |*******                                  112\n      24.384 |*******                                  113\n      24.827 |********                                 131\n      25.278 |*******                                  126\n      25.737 |********                                 130\n      26.205 |*********                                151\n      26.681 |**********                               168\n      27.165 |************                             209\n      27.659 |*************                            227\n      28.162 |*****************                        281\n      28.673 |*******************                      315\n      29.194 |******************                       297\n      29.725 |****************                         278\n      30.265 |*****************                        288\n      30.815 |*****************                        284\n      31.375 |**************                           244\n      31.945 |**************                           237\n      32.525 |*************                            224\n      33.116 |*****************                        286\n      33.718 |***************                          251\n      34.330 |************                             202\n      34.954 |***********                              192\n      35.589 |**********                               174\n      36.236 |*********                                144\n      36.894 |********                                 141\n      37.565 |********                                 128\n      38.247 |*******                                  110\n      38.942 |*******                                  116\n      39.650 |********                                 140\n      40.370 |********                                 127\n      41.104 |********                                 128\n      41.851 |*********                                151\n      42.611 |**********                               164\n      43.385 |************                             202\n      44.173 |***********                              193\n      44.976 |***********                              193\n      45.793 |*************                            224\n      46.625 |************                             205\n      47.472 |***********                              179\n      48.335 |*********                                159\n      49.213 |********                                 127\n      50.107 |*******                                  112\n      51.018 |****                                     72\n      51.945 |***                                      56\n      52.889 |***                                      52\n      53.850 |***                                      44\n      54.828 |***                                      46\n      55.824 |**                                       40\n      56.839 |***                                      49\n      57.871 |***                                      49\n      58.923 |***                                      48\n      59.993 |**                                       30\n      61.083 |**                                       29\n      62.193 |*                                        21\n      63.323 |*                                        21\n      64.474 |                                         6\n      65.645 |*                                        10\n      66.838 |                                         6\n      68.053 |                                         4\n      69.289 |                                         3\n      70.548 |*                                        9\n      71.830 |                                         7\n      73.135 |                                         4\n      74.464 |                                         2\n      80.025 |                                         1\n      81.479 |                                         1\n      82.959 |                                         3\n      84.467 |                                         3\n      86.002 |                                         2\n      87.564 |                                         2\n      90.775 |                                         1\n      95.814 |                                         1\n      97.555 |                                         3\n     101.132 |                                         4\n     102.969 |                                         4\n     123.285 |                                         4\n     137.350 |                                         1\n     147.608 |                                         1\n     155.801 |                                         2\n     158.632 |                                         3\n     161.514 |                                         5\n     167.437 |                                         1\n     170.479 |                                         5\n     186.540 |                                         1\n     196.894 |                                         1\n \nSQL statistics:\n    queries performed:\n        read:                            48657\n        write:                           9726\n        other:                           97314\n        total:                           155697\n    transactions:                        48657  (1080.92 per sec.)\n    queries:                             155697 (3458.82 per sec.)\n    ignored errors:                      0      (0.00 per sec.)\n    reconnects:                          0      (0.00 per sec.)\n\nGeneral statistics:\n    total time:                          45.0134s\n    total number of events:              48657\n\nLatency (ms):\n         min:                                    0.07\n         avg:                                    7.40\n         max:                                  196.05\n         99th percentile:                       52.89\n         sum:                               359985.30\n\nThreads fairness:\n    events (avg/stddev):           6082.1250/110.51\n    execution time (avg/stddev):   44.9982/0.00\n```\n\n\u003c/details\u003e\n\n## è¯­å¥å¤å³\n\n### #1 APPLIED\n\n```sql\nALTER TABLE exp3.orders FORCE\n```\n\n- æ§è¡ï¼APPLIEDï¼å®¢æ·ç«¯èæ¶ 26318 ms\n- éå»ºå¤å®ï¼**rebuilt=YES**ï¼actualAlgorithm=INPLACE_REBUILDï¼judgementStatus=AVAILABLE\n- TABLE_IDï¼before=1071 / after=1078 / aggregatedPartitions=false\n- stageï¼stage/sql/altering table â stage/innodb/alter table (read PK and internal sort) â stage/innodb/alter table (read PK and internal sort) â stage/innodb/alter table (read PK and internal sort) â stage/innodb/alter table (read PK and internal sort) â stage/innodb/alter table (merge sort) â stage/innodb/alter table (merge sort) â stage/innodb/alter table (insert) â stage/innodb/alter table (insert) â stage/innodb/alter table (end) â stage/innodb/alter table (read PK and internal sort) â stage/innodb/alter table (merge sort) â stage/innodb/alter table (insert) â stage/innodb/alter table (end) â stage/innodb/alter table (end) â stage/innodb/alter table (end) â stage/innodb/alter table (end) â stage/innodb/alter table (log apply table) â stage/sql/altering table â stage/sql/committing alter table to storage engine â stage/innodb/alter table (end) â stage/innodb/alter table (log apply table)\n- binlog DDL èªèº«ï¼4141414 Bï¼binlog.000001:4364 â binlog.000001:4145778ï¼\n- å¯éæ§ï¼REVERSIBLE_REBUILDï¼reversible=true\n\n## å¤ç°ä¸æçº¹\n\n- fingerprint sha256ï¼`4b1f8406629e29bfbb4248fcfda1b935461f0e5c42fe390d10e4a2b88cfe5007`\n- å¤ç°å½ä»¤ï¼`rehearse --run RH-20261218-0020 --seed 42`\n",
+                   "stageTrack":  [
+                                      {
+                                          "code":  "START_CONTAINER",
+                                          "label":  "èµ·ä¸´æ¶å®ä¾ï¼CLONEï¼",
+                                          "status":  "OK",
+                                          "durationMs":  2985
+                                      },
+                                      {
+                                          "code":  "PHYSICAL_CLONE",
+                                          "label":  "CLONE LOCAL ç©çå\u0085éï¼128315671 Bï¼å«åºå®ç¨ï¼",
+                                          "status":  "OK",
+                                          "durationMs":  584
+                                      },
+                                      {
+                                          "code":  "DATADIR_PREPARE",
+                                          "label":  "æ¸\u0085 auto.cnf/pid/sockï¼å\u0085±äº«å·ç´åï¼æ å®¿ä¸»ä¸­è½¬ï¼",
+                                          "status":  "OK",
+                                          "durationMs":  291
+                                      },
+                                      {
+                                          "code":  "VERIFY",
+                                          "label":  "ANALYZE + æ ¡éªï¼COUNT/CHECKSUMï¼",
+                                          "status":  "OK",
+                                          "durationMs":  183
+                                      },
+                                      {
+                                          "code":  "EXECUTE",
+                                          "label":  "é¡ºåºæ§è¡ 1 æ¡",
+                                          "status":  "OK",
+                                          "durationMs":  51430
+                                      },
+                                      {
+                                          "code":  "AGGREGATE",
+                                          "label":  "çææ¥å",
+                                          "status":  "OK",
+                                          "durationMs":  19
+                                      }
+                                  ],
+                   "longTransactionPrecheck":  {
+                                                   "status":  "CLEAN",
+                                                   "thresholdSeconds":  3,
+                                                   "hit":  false,
+                                                   "ddlBlocked":  false,
+                                                   "scenarioInduced":  false,
+                                                   "warning":  "innodb_trx æ æç»­ \u003e= 3s çäºå¡",
+                                                   "transactions":  [
+
+                                                                    ]
+                                               },
+                   "mdlScenario":  null,
+                   "workloadImpact":  {
+                                          "source":  "SYSBENCH",
+                                          "sourceImage":  "severalnines/sysbench:latest",
+                                          "sysbenchVersion":  "1.0.17",
+                                          "script":  "orders_read_write",
+                                          "threads":  8,
+                                          "durationS":  45,
+                                          "warmupS":  10,
+                                          "reportIntervalS":  1,
+                                          "tables":  1,
+                                          "tableSize":  100000,
+                                          "seed":  42,
+                                          "runCommand":  "run --rm --network rhbench-rh-20261218-0020-r1 --name rh-sb-rh-20261218-0020-r1 -v C:/Users/demo/AppData/Local/Temp/rh-orders_read_write.lua:/workload/orders_read_write.lua:ro severalnines/sysbench:latest sysbench /workload/orders_read_write.lua --db-driver=mysql --mysql-host=rh-run-rh-20261218-0020-r1 --mysql-port=3306 --mysql-user=sb --mysql-password=rhbench --mysql-db=exp3 --table-size=100000 --threads=8 --time=45 --report-interval=1 --rand-seed=42 --percentile=99 --histogram=on run",
+                                          "prepareCommand":  "(custom script: no prepare step; orders pre-existing in clone)",
+                                          "fingerprint":  {
+                                                              "mysqlVersion":  "8.0.46",
+                                                              "bufferPoolBytes":  536870912,
+                                                              "flushMethod":  "fsync",
+                                                              "ioCapacity":  200,
+                                                              "disk":  "å®¹å¨å\u0085[/dev/sde ext4 /var/lib/mysql | ---ROTA--- | /sys/block/sda/queue/rotational=1 | /sys/block/sdb/queue/rotational=1 | /sys/block/sdc/queue/rotational=1 | /sys/block/sdd/queue/rotational=1 | /sys/block/sde/queue/rotational=1 | ---LSBLK---]ï¼å®¿ä¸»Get-PhysicalDisk[{\"FriendlyName\":\"SAMSUNG MZVL21T0HCLR-00BH1\",\"MediaType\":\"SSD\",\"BusType\":\"NVMe\",\"Size\":1024209543168}]ï¼ä»è´¨å¤å®=SAMSUNG MZVL21T0HCLR-00BH1:SSD/NVMe",
+                                                              "diskProbeCommand":  "docker exec rh-run-rh-20261218-0020-r1 sh -c \u0027df -T /var/lib/mysql | tail -n 1; echo ---ROTA---; for f in /sys/block/sd*/queue/rotational /sys/block/vd*/queue/rotational /sys/block/nvme*/queue/rotational; do [ -f $f ] \u0026\u0026 echo $f=$(cat $f); done; echo ---LSBLK---; lsblk -dn -o NAME,ROTA,TYPE 2\u003e/dev/null || true\u0027 ; powershell.exe -NoProfile -Command \"Get-PhysicalDisk | Select-Object FriendlyName,MediaType,BusType,Size | ConvertTo-Json -Compress\"",
+                                                              "concurrency":  8,
+                                                              "complete":  true,
+                                                              "missingFields":  [
+
+                                                                                ]
+                                                          },
+                                          "targetSchema":  "exp3",
+                                          "targetTable":  "orders",
+                                          "targetSeq":  1,
+                                          "sysbenchStartOffsetMs":  11,
+                                          "ddlStartOffsetMs":  10120,
+                                          "ddlEndOffsetMs":  36444,
+                                          "ddlWaitedClientMs":  26318,
+                                          "lockAcquired":  true,
+                                          "ddlLockWaitTimeoutCapS":  30,
+                                          "ddlErrno":  null,
+                                          "ddlSqlstate":  null,
+                                          "ddlMessageRaw":  null,
+                                          "baselineQps":  1598.2,
+                                          "troughQps":  765.77,
+                                          "dropPct":  52.1,
+                                          "recoverySeconds":  1.6,
+                                          "recovered":  true,
+                                          "recoveryCriterion":  "DDL ç»æå QPS è¿ç»­ 3 ä¸ª 1s éæ ·ç¹ â¥ åºçº¿ 90%",
+                                          "p99BeforeMs":  37.23,
+                                          "p99DuringMaxMs":  101.13,
+                                          "p99AfterMs":  41.85,
+                                          "p95WholeRunMs":  41.851,
+                                          "p99WholeRunMs":  52.89,
+                                          "peakConnections":  11,
+                                          "peakThreadsRunning":  11,
+                                          "peakMdlPending":  0,
+                                          "peakLockWaits":  0,
+                                          "series":  [
+                                                         {
+                                                             "offsetMs":  1014,
+                                                             "qps":  null,
+                                                             "tps":  null,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  10,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  false
+                                                         },
+                                                         {
+                                                             "offsetMs":  2015,
+                                                             "qps":  1692.3076923076926,
+                                                             "tps":  1418.5814185814188,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  9,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  3014,
+                                                             "qps":  1680.6806806806808,
+                                                             "tps":  1397.3973973973973,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  10,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  4012,
+                                                             "qps":  1660.320641282565,
+                                                             "tps":  1385.7715430861724,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  10,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  5023,
+                                                             "qps":  1475.7665677546984,
+                                                             "tps":  1223.5410484668646,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  9,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  6014,
+                                                             "qps":  1593.3400605449042,
+                                                             "tps":  1321.8970736629667,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  10,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  7012,
+                                                             "qps":  1598.196392785571,
+                                                             "tps":  1320.6412825651303,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  10,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  8022,
+                                                             "qps":  1659.4059405940593,
+                                                             "tps":  1367.3267326732673,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  10,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  9016,
+                                                             "qps":  1552.3138832997988,
+                                                             "tps":  1281.6901408450703,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  10,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  10011,
+                                                             "qps":  1573.8693467336684,
+                                                             "tps":  1281.4070351758794,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  10,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  11021,
+                                                             "qps":  1052.4752475247524,
+                                                             "tps":  859.4059405940594,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  10,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  12017,
+                                                             "qps":  1168.6746987951808,
+                                                             "tps":  960.843373493976,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  11,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  13025,
+                                                             "qps":  1124.0079365079364,
+                                                             "tps":  925.5952380952381,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  11,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  14020,
+                                                             "qps":  1154.7738693467336,
+                                                             "tps":  929.6482412060302,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  11,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  15012,
+                                                             "qps":  1202.6209677419356,
+                                                             "tps":  1002.016129032258,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  11,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  16020,
+                                                             "qps":  1192.4603174603174,
+                                                             "tps":  978.1746031746031,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  11,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  17017,
+                                                             "qps":  1241.7251755265797,
+                                                             "tps":  1016.0481444332999,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  11,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  18013,
+                                                             "qps":  1170.6827309236949,
+                                                             "tps":  954.8192771084338,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  11,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  19014,
+                                                             "qps":  1225.774225774226,
+                                                             "tps":  1006.9930069930072,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  10,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  20022,
+                                                             "qps":  1236.111111111111,
+                                                             "tps":  1016.8650793650794,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  11,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  21020,
+                                                             "qps":  1302.6052104208418,
+                                                             "tps":  1086.1723446893789,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  11,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  22017,
+                                                             "qps":  1236.7101303911736,
+                                                             "tps":  1009.0270812437312,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  11,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  23014,
+                                                             "qps":  1179.5386158475426,
+                                                             "tps":  974.9247743229689,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  11,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  24025,
+                                                             "qps":  1129.574678536103,
+                                                             "tps":  928.7833827893176,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  11,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  25014,
+                                                             "qps":  1170.8796764408494,
+                                                             "tps":  969.6663296258847,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  11,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  26020,
+                                                             "qps":  1044.7316103379721,
+                                                             "tps":  854.8707753479125,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  11,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  27015,
+                                                             "qps":  1158.7939698492462,
+                                                             "tps":  946.7336683417085,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  11,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  28025,
+                                                             "qps":  1180.19801980198,
+                                                             "tps":  971.2871287128713,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  11,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  29023,
+                                                             "qps":  1014.0280561122245,
+                                                             "tps":  837.6753507014029,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  11,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  30012,
+                                                             "qps":  1164.8129423660264,
+                                                             "tps":  954.4994944388271,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  10,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  31017,
+                                                             "qps":  1086.5671641791046,
+                                                             "tps":  887.5621890547264,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  11,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  32016,
+                                                             "qps":  1118.1181181181182,
+                                                             "tps":  914.9149149149149,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  11,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  33026,
+                                                             "qps":  1084.1584158415842,
+                                                             "tps":  885.1485148514852,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  11,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  34022,
+                                                             "qps":  1057.2289156626507,
+                                                             "tps":  865.4618473895582,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  9,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  35016,
+                                                             "qps":  1021.1267605633802,
+                                                             "tps":  817.907444668008,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  11,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  36015,
+                                                             "qps":  1085.085085085085,
+                                                             "tps":  878.8788788788789,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  11,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  37011,
+                                                             "qps":  1145.5823293172691,
+                                                             "tps":  937.7510040160643,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  10,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  38020,
+                                                             "qps":  1667.98810703667,
+                                                             "tps":  1387.5123885034689,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  10,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  39016,
+                                                             "qps":  1702.8112449799196,
+                                                             "tps":  1431.7269076305222,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  9,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  40024,
+                                                             "qps":  1516.8650793650793,
+                                                             "tps":  1262.8968253968253,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  10,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  41023,
+                                                             "qps":  1543.5435435435436,
+                                                             "tps":  1282.2822822822823,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  10,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  42023,
+                                                             "qps":  1530.0,
+                                                             "tps":  1291.0,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  10,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  43020,
+                                                             "qps":  1483.4503510531595,
+                                                             "tps":  1243.7311935807422,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  9,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  44013,
+                                                             "qps":  1415.9113796576032,
+                                                             "tps":  1167.1701913393756,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  10,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  45021,
+                                                             "qps":  1271.8253968253969,
+                                                             "tps":  1062.5,
+                                                             "threadsConnected":  11,
+                                                             "threadsRunning":  10,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         },
+                                                         {
+                                                             "offsetMs":  46020,
+                                                             "qps":  765.7657657657658,
+                                                             "tps":  633.6336336336336,
+                                                             "threadsConnected":  3,
+                                                             "threadsRunning":  2,
+                                                             "mdlPending":  0,
+                                                             "lockWaits":  0,
+                                                             "complete":  true
+                                                         }
+                                                     ],
+                                          "sysbenchIntervals":  [
+                                                                    {
+                                                                        "second":  1,
+                                                                        "threads":  8,
+                                                                        "tps":  1284.6,
+                                                                        "qps":  4120.5,
+                                                                        "latencyP99Ms":  44.17,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  2,
+                                                                        "threads":  8,
+                                                                        "tps":  1433.99,
+                                                                        "qps":  4582.96,
+                                                                        "latencyP99Ms":  33.72,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  3,
+                                                                        "threads":  8,
+                                                                        "tps":  1460.12,
+                                                                        "qps":  4668.37,
+                                                                        "latencyP99Ms":  34.95,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  4,
+                                                                        "threads":  8,
+                                                                        "tps":  1294.7,
+                                                                        "qps":  4140.83,
+                                                                        "latencyP99Ms":  37.56,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  5,
+                                                                        "threads":  8,
+                                                                        "tps":  1268.94,
+                                                                        "qps":  4063.0,
+                                                                        "latencyP99Ms":  38.94,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  6,
+                                                                        "threads":  8,
+                                                                        "tps":  1233.38,
+                                                                        "qps":  3960.02,
+                                                                        "latencyP99Ms":  38.25,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  7,
+                                                                        "threads":  8,
+                                                                        "tps":  1399.09,
+                                                                        "qps":  4480.49,
+                                                                        "latencyP99Ms":  33.72,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  8,
+                                                                        "threads":  8,
+                                                                        "tps":  1287.96,
+                                                                        "qps":  4143.88,
+                                                                        "latencyP99Ms":  36.89,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  9,
+                                                                        "threads":  8,
+                                                                        "tps":  1352.93,
+                                                                        "qps":  4350.78,
+                                                                        "latencyP99Ms":  31.94,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  10,
+                                                                        "threads":  8,
+                                                                        "tps":  956.97,
+                                                                        "qps":  3093.91,
+                                                                        "latencyP99Ms":  54.83,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  11,
+                                                                        "threads":  8,
+                                                                        "tps":  886.97,
+                                                                        "qps":  2833.91,
+                                                                        "latencyP99Ms":  63.32,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  12,
+                                                                        "threads":  8,
+                                                                        "tps":  1043.16,
+                                                                        "qps":  3317.52,
+                                                                        "latencyP99Ms":  61.08,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  13,
+                                                                        "threads":  8,
+                                                                        "tps":  874.01,
+                                                                        "qps":  2818.02,
+                                                                        "latencyP99Ms":  54.83,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  14,
+                                                                        "threads":  8,
+                                                                        "tps":  961.86,
+                                                                        "qps":  3068.55,
+                                                                        "latencyP99Ms":  63.32,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  15,
+                                                                        "threads":  8,
+                                                                        "tps":  957.95,
+                                                                        "qps":  3072.84,
+                                                                        "latencyP99Ms":  51.94,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  16,
+                                                                        "threads":  8,
+                                                                        "tps":  1017.15,
+                                                                        "qps":  3245.48,
+                                                                        "latencyP99Ms":  50.11,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  17,
+                                                                        "threads":  8,
+                                                                        "tps":  1099.01,
+                                                                        "qps":  3509.03,
+                                                                        "latencyP99Ms":  51.02,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  18,
+                                                                        "threads":  8,
+                                                                        "tps":  852.87,
+                                                                        "qps":  2739.57,
+                                                                        "latencyP99Ms":  56.84,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  19,
+                                                                        "threads":  8,
+                                                                        "tps":  1097.22,
+                                                                        "qps":  3496.69,
+                                                                        "latencyP99Ms":  47.47,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  20,
+                                                                        "threads":  8,
+                                                                        "tps":  1061.93,
+                                                                        "qps":  3387.78,
+                                                                        "latencyP99Ms":  47.47,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  21,
+                                                                        "threads":  8,
+                                                                        "tps":  1012.02,
+                                                                        "qps":  3231.08,
+                                                                        "latencyP99Ms":  48.34,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  22,
+                                                                        "threads":  8,
+                                                                        "tps":  936.01,
+                                                                        "qps":  2991.04,
+                                                                        "latencyP99Ms":  57.87,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  23,
+                                                                        "threads":  8,
+                                                                        "tps":  996.96,
+                                                                        "qps":  3183.88,
+                                                                        "latencyP99Ms":  51.02,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  24,
+                                                                        "threads":  8,
+                                                                        "tps":  934.68,
+                                                                        "qps":  2982.78,
+                                                                        "latencyP99Ms":  54.83,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  25,
+                                                                        "threads":  8,
+                                                                        "tps":  884.24,
+                                                                        "qps":  2828.96,
+                                                                        "latencyP99Ms":  61.08,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  26,
+                                                                        "threads":  8,
+                                                                        "tps":  972.02,
+                                                                        "qps":  3099.07,
+                                                                        "latencyP99Ms":  51.94,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  27,
+                                                                        "threads":  8,
+                                                                        "tps":  976.04,
+                                                                        "qps":  3126.11,
+                                                                        "latencyP99Ms":  59.99,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  28,
+                                                                        "threads":  8,
+                                                                        "tps":  725.0,
+                                                                        "qps":  2320.0,
+                                                                        "latencyP99Ms":  101.13,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  29,
+                                                                        "threads":  8,
+                                                                        "tps":  980.94,
+                                                                        "qps":  3137.82,
+                                                                        "latencyP99Ms":  51.94,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  30,
+                                                                        "threads":  8,
+                                                                        "tps":  971.69,
+                                                                        "qps":  3103.02,
+                                                                        "latencyP99Ms":  51.94,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  31,
+                                                                        "threads":  8,
+                                                                        "tps":  928.3,
+                                                                        "qps":  2967.97,
+                                                                        "latencyP99Ms":  59.99,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  32,
+                                                                        "threads":  8,
+                                                                        "tps":  912.06,
+                                                                        "qps":  2915.18,
+                                                                        "latencyP99Ms":  57.87,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  33,
+                                                                        "threads":  8,
+                                                                        "tps":  874.96,
+                                                                        "qps":  2798.86,
+                                                                        "latencyP99Ms":  58.92,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  34,
+                                                                        "threads":  8,
+                                                                        "tps":  836.74,
+                                                                        "qps":  2683.18,
+                                                                        "latencyP99Ms":  59.99,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  35,
+                                                                        "threads":  8,
+                                                                        "tps":  785.26,
+                                                                        "qps":  2543.84,
+                                                                        "latencyP99Ms":  53.85,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  36,
+                                                                        "threads":  8,
+                                                                        "tps":  806.03,
+                                                                        "qps":  2583.09,
+                                                                        "latencyP99Ms":  66.84,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  37,
+                                                                        "threads":  8,
+                                                                        "tps":  1383.95,
+                                                                        "qps":  4422.85,
+                                                                        "latencyP99Ms":  34.95,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  38,
+                                                                        "threads":  8,
+                                                                        "tps":  1354.97,
+                                                                        "qps":  4340.91,
+                                                                        "latencyP99Ms":  36.24,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  39,
+                                                                        "threads":  8,
+                                                                        "tps":  1390.7,
+                                                                        "qps":  4428.05,
+                                                                        "latencyP99Ms":  37.56,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  40,
+                                                                        "threads":  8,
+                                                                        "tps":  1266.33,
+                                                                        "qps":  4063.05,
+                                                                        "latencyP99Ms":  42.61,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  41,
+                                                                        "threads":  8,
+                                                                        "tps":  1238.44,
+                                                                        "qps":  3947.22,
+                                                                        "latencyP99Ms":  41.1,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  42,
+                                                                        "threads":  8,
+                                                                        "tps":  1347.56,
+                                                                        "qps":  4296.79,
+                                                                        "latencyP99Ms":  41.85,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  43,
+                                                                        "threads":  8,
+                                                                        "tps":  1229.93,
+                                                                        "qps":  3937.78,
+                                                                        "latencyP99Ms":  56.84,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  44,
+                                                                        "threads":  8,
+                                                                        "tps":  1098.4,
+                                                                        "qps":  3517.08,
+                                                                        "latencyP99Ms":  51.02,
+                                                                        "errorsPerSec":  0.0
+                                                                    },
+                                                                    {
+                                                                        "second":  45,
+                                                                        "threads":  8,
+                                                                        "tps":  979.48,
+                                                                        "qps":  3140.53,
+                                                                        "latencyP99Ms":  54.83,
+                                                                        "errorsPerSec":  0.0
+                                                                    }
+                                                                ],
+                                          "sysbenchRawLog":  "sysbench 1.0.17 (using bundled LuaJIT 2.1.0-beta2)\n\nRunning the test with following options:\nNumber of threads: 8\nReport intermediate results every 1 second(s)\nInitializing random number generator from seed (42).\n\n\nInitializing worker threads...\n\nThreads started!\n\n[ 1s ] thds: 8 tps: 1284.60 qps: 4120.50 (r/w/o: 1292.59/250.73/2577.18) lat (ms,99%): 44.17 err/s: 0.00 reconn/s: 0.00\n[ 2s ] thds: 8 tps: 1433.99 qps: 4582.96 (r/w/o: 1429.99/285.00/2867.98) lat (ms,99%): 33.72 err/s: 0.00 reconn/s: 0.00\n[ 3s ] thds: 8 tps: 1460.12 qps: 4668.37 (r/w/o: 1464.12/284.02/2920.23) lat (ms,99%): 34.95 err/s: 0.00 reconn/s: 0.00\n[ 4s ] thds: 8 tps: 1294.70 qps: 4140.83 (r/w/o: 1294.70/256.74/2589.39) lat (ms,99%): 37.56 err/s: 0.00 reconn/s: 0.00\n[ 5s ] thds: 8 tps: 1268.94 qps: 4063.00 (r/w/o: 1268.94/256.19/2537.87) lat (ms,99%): 38.94 err/s: 0.00 reconn/s: 0.00\n[ 6s ] thds: 8 tps: 1233.38 qps: 3960.02 (r/w/o: 1228.39/266.87/2464.77) lat (ms,99%): 38.25 err/s: 0.00 reconn/s: 0.00\n[ 7s ] thds: 8 tps: 1399.09 qps: 4480.49 (r/w/o: 1404.09/276.21/2800.18) lat (ms,99%): 33.72 err/s: 0.00 reconn/s: 0.00\n[ 8s ] thds: 8 tps: 1287.96 qps: 4143.88 (r/w/o: 1286.96/281.99/2574.93) lat (ms,99%): 36.89 err/s: 0.00 reconn/s: 0.00\n[ 9s ] thds: 8 tps: 1352.93 qps: 4350.78 (r/w/o: 1353.93/289.99/2706.86) lat (ms,99%): 31.94 err/s: 0.00 reconn/s: 0.00\n[ 10s ] thds: 8 tps: 956.97 qps: 3093.91 (r/w/o: 956.97/222.99/1913.95) lat (ms,99%): 54.83 err/s: 0.00 reconn/s: 0.00\n[ 11s ] thds: 8 tps: 886.97 qps: 2833.91 (r/w/o: 886.97/172.99/1773.94) lat (ms,99%): 63.32 err/s: 0.00 reconn/s: 0.00\n[ 12s ] thds: 8 tps: 1043.16 qps: 3317.52 (r/w/o: 1043.16/188.03/2086.33) lat (ms,99%): 61.08 err/s: 0.00 reconn/s: 0.00\n[ 13s ] thds: 8 tps: 874.01 qps: 2818.02 (r/w/o: 874.01/196.00/1748.01) lat (ms,99%): 54.83 err/s: 0.00 reconn/s: 0.00\n[ 14s ] thds: 8 tps: 961.86 qps: 3068.55 (r/w/o: 960.86/184.97/1922.72) lat (ms,99%): 63.32 err/s: 0.00 reconn/s: 0.00\n[ 15s ] thds: 8 tps: 957.95 qps: 3072.84 (r/w/o: 958.95/196.99/1916.90) lat (ms,99%): 51.94 err/s: 0.00 reconn/s: 0.00\n[ 16s ] thds: 8 tps: 1017.15 qps: 3245.48 (r/w/o: 1015.15/196.03/2034.30) lat (ms,99%): 50.11 err/s: 0.00 reconn/s: 0.00\n[ 17s ] thds: 8 tps: 1099.01 qps: 3509.03 (r/w/o: 1101.01/210.00/2198.02) lat (ms,99%): 51.02 err/s: 0.00 reconn/s: 0.00\n[ 18s ] thds: 8 tps: 852.87 qps: 2739.57 (r/w/o: 852.87/180.97/1705.73) lat (ms,99%): 56.84 err/s: 0.00 reconn/s: 0.00\n[ 19s ] thds: 8 tps: 1097.22 qps: 3496.69 (r/w/o: 1097.22/205.04/2194.43) lat (ms,99%): 47.47 err/s: 0.00 reconn/s: 0.00\n[ 20s ] thds: 8 tps: 1061.93 qps: 3387.78 (r/w/o: 1061.93/201.99/2123.86) lat (ms,99%): 47.47 err/s: 0.00 reconn/s: 0.00\n[ 21s ] thds: 8 tps: 1012.02 qps: 3231.08 (r/w/o: 1012.02/195.00/2024.05) lat (ms,99%): 48.34 err/s: 0.00 reconn/s: 0.00\n[ 22s ] thds: 8 tps: 936.01 qps: 2991.04 (r/w/o: 932.01/189.00/1870.03) lat (ms,99%): 57.87 err/s: 0.00 reconn/s: 0.00\n[ 23s ] thds: 8 tps: 996.96 qps: 3183.88 (r/w/o: 999.96/187.99/1995.92) lat (ms,99%): 51.02 err/s: 0.00 reconn/s: 0.00\n[ 24s ] thds: 8 tps: 934.68 qps: 2982.78 (r/w/o: 935.68/177.75/1869.36) lat (ms,99%): 54.83 err/s: 0.00 reconn/s: 0.00\n[ 25s ] thds: 8 tps: 884.24 qps: 2828.96 (r/w/o: 884.24/176.25/1768.48) lat (ms,99%): 61.08 err/s: 0.00 reconn/s: 0.00\n[ 26s ] thds: 8 tps: 972.02 qps: 3099.07 (r/w/o: 972.02/183.00/1944.04) lat (ms,99%): 51.94 err/s: 0.00 reconn/s: 0.00\n[ 27s ] thds: 8 tps: 976.04 qps: 3126.11 (r/w/o: 976.04/198.01/1952.07) lat (ms,99%): 59.99 err/s: 0.00 reconn/s: 0.00\n[ 28s ] thds: 8 tps: 725.00 qps: 2320.00 (r/w/o: 725.00/145.00/1450.00) lat (ms,99%): 101.13 err/s: 0.00 reconn/s: 0.00\n[ 29s ] thds: 8 tps: 980.94 qps: 3137.82 (r/w/o: 980.94/194.99/1961.89) lat (ms,99%): 51.94 err/s: 0.00 reconn/s: 0.00\n[ 30s ] thds: 8 tps: 971.69 qps: 3103.02 (r/w/o: 971.69/187.94/1943.39) lat (ms,99%): 51.94 err/s: 0.00 reconn/s: 0.00\n[ 31s ] thds: 8 tps: 928.30 qps: 2967.97 (r/w/o: 928.30/183.06/1856.61) lat (ms,99%): 59.99 err/s: 0.00 reconn/s: 0.00\n[ 32s ] thds: 8 tps: 912.06 qps: 2915.18 (r/w/o: 912.06/179.01/1824.11) lat (ms,99%): 57.87 err/s: 0.00 reconn/s: 0.00\n[ 33s ] thds: 8 tps: 874.96 qps: 2798.86 (r/w/o: 874.96/173.99/1749.91) lat (ms,99%): 58.92 err/s: 0.00 reconn/s: 0.00\n[ 34s ] thds: 8 tps: 836.74 qps: 2683.18 (r/w/o: 835.75/173.95/1673.49) lat (ms,99%): 59.99 err/s: 0.00 reconn/s: 0.00\n[ 35s ] thds: 8 tps: 785.26 qps: 2543.84 (r/w/o: 786.26/187.06/1570.52) lat (ms,99%): 53.85 err/s: 0.00 reconn/s: 0.00\n[ 36s ] thds: 8 tps: 806.03 qps: 2583.09 (r/w/o: 806.03/165.01/1612.05) lat (ms,99%): 66.84 err/s: 0.00 reconn/s: 0.00\n[ 37s ] thds: 8 tps: 1383.95 qps: 4422.85 (r/w/o: 1383.95/270.99/2767.91) lat (ms,99%): 34.95 err/s: 0.00 reconn/s: 0.00\n[ 38s ] thds: 8 tps: 1354.97 qps: 4340.91 (r/w/o: 1354.97/275.99/2709.94) lat (ms,99%): 36.24 err/s: 0.00 reconn/s: 0.00\n[ 39s ] thds: 8 tps: 1390.70 qps: 4428.05 (r/w/o: 1390.70/255.94/2781.40) lat (ms,99%): 37.56 err/s: 0.00 reconn/s: 0.00\n[ 40s ] thds: 8 tps: 1266.33 qps: 4063.05 (r/w/o: 1266.33/264.07/2532.65) lat (ms,99%): 42.61 err/s: 0.00 reconn/s: 0.00\n[ 41s ] thds: 8 tps: 1238.44 qps: 3947.22 (r/w/o: 1234.44/238.89/2473.89) lat (ms,99%): 41.10 err/s: 0.00 reconn/s: 0.00\n[ 42s ] thds: 8 tps: 1347.56 qps: 4296.79 (r/w/o: 1351.56/247.10/2698.12) lat (ms,99%): 41.85 err/s: 0.00 reconn/s: 0.00\n[ 43s ] thds: 8 tps: 1229.93 qps: 3937.78 (r/w/o: 1229.93/247.99/2459.86) lat (ms,99%): 56.84 err/s: 0.00 reconn/s: 0.00\n[ 44s ] thds: 8 tps: 1098.40 qps: 3517.08 (r/w/o: 1098.40/221.88/2196.80) lat (ms,99%): 51.02 err/s: 0.00 reconn/s: 0.00\n[ 45s ] thds: 8 tps: 979.48 qps: 3140.53 (r/w/o: 979.48/202.10/1958.95) lat (ms,99%): 54.83 err/s: 0.00 reconn/s: 0.00\nLatency histogram (values are in milliseconds)\n       value  ------------- distribution ------------- count\n       0.068 |                                         1\n       0.069 |                                         3\n       0.070 |                                         3\n       0.071 |                                         4\n       0.073 |                                         2\n       0.074 |                                         1\n       0.075 |                                         3\n       0.077 |                                         3\n       0.078 |                                         2\n       0.082 |                                         1\n       0.085 |                                         2\n       0.087 |                                         1\n       0.090 |                                         1\n       0.092 |                                         2\n       0.093 |                                         2\n       0.095 |                                         2\n       0.097 |                                         1\n       0.099 |                                         2\n       0.104 |                                         3\n       0.112 |                                         1\n       0.116 |                                         2\n       0.125 |                                         1\n       0.132 |                                         1\n       0.149 |                                         1\n       0.158 |                                         2\n       0.160 |                                         2\n       0.163 |                                         4\n       0.166 |                                         6\n       0.169 |*                                        24\n       0.172 |*****                                    76\n       0.176 |************                             202\n       0.179 |*********************                    359\n       0.182 |*********************                    350\n       0.185 |********************                     338\n       0.189 |***************                          253\n       0.192 |**************                           243\n       0.196 |*************                            220\n       0.199 |*************                            218\n       0.203 |***********                              191\n       0.206 |*************                            216\n       0.210 |*************                            220\n       0.214 |**************                           232\n       0.218 |************                             195\n       0.222 |************                             199\n       0.226 |************                             205\n       0.230 |************                             198\n       0.234 |************                             196\n       0.238 |**************                           233\n       0.243 |**************                           240\n       0.247 |**************                           240\n       0.252 |***************                          245\n       0.256 |****************                         266\n       0.261 |****************                         276\n       0.266 |*****************                        286\n       0.270 |*****************                        283\n       0.275 |******************                       307\n       0.280 |********************                     337\n       0.285 |**********************                   369\n       0.291 |*********************                    362\n       0.296 |*********************                    360\n       0.301 |*********************                    357\n       0.307 |************************                 410\n       0.312 |**********************                   369\n       0.318 |*************************                422\n       0.324 |***************************              462\n       0.330 |**************************               436\n       0.336 |***************************              457\n       0.342 |**************************               433\n       0.348 |*****************************            491\n       0.354 |*****************************            487\n       0.361 |******************************           501\n       0.367 |*****************************            494\n       0.374 |******************************           505\n       0.381 |*********************************        548\n       0.388 |***********************************      588\n       0.395 |*********************************        559\n       0.402 |*********************************        562\n       0.409 |*********************************        555\n       0.417 |**************************************   632\n       0.424 |************************************     612\n       0.432 |********************************         542\n       0.440 |***********************************      590\n       0.448 |**********************************       568\n       0.456 |*************************************    626\n       0.464 |************************************     602\n       0.473 |************************************     613\n       0.481 |**************************************   639\n       0.490 |***********************************      591\n       0.499 |**************************************** 674\n       0.508 |*************************************    616\n       0.517 |*************************************    617\n       0.527 |*************************************    617\n       0.536 |**********************************       581\n       0.546 |*************************************    626\n       0.556 |**************************************   635\n       0.566 |************************************     603\n       0.576 |**********************************       566\n       0.587 |**********************************       567\n       0.597 |*********************************        556\n       0.608 |*********************************        548\n       0.619 |****************************             464\n       0.630 |******************************           508\n       0.642 |***************************              463\n       0.654 |**************************               441\n       0.665 |**************************               433\n       0.677 |**************************               431\n       0.690 |*************************                414\n       0.702 |*********************                    358\n       0.715 |********************                     335\n       0.728 |*******************                      315\n       0.741 |*****************                        292\n       0.755 |*****************                        288\n       0.768 |*****************                        284\n       0.782 |****************                         273\n       0.797 |**************                           239\n       0.811 |************                             201\n       0.826 |************                             209\n       0.841 |************                             204\n       0.856 |***********                              190\n       0.872 |************                             206\n       0.888 |**********                               166\n       0.904 |**********                               173\n       0.920 |*********                                145\n       0.937 |**********                               161\n       0.954 |*********                                145\n       0.971 |*******                                  110\n       0.989 |*******                                  122\n       1.007 |******                                   96\n       1.025 |*****                                    92\n       1.044 |*******                                  123\n       1.063 |*******                                  118\n       1.082 |*****                                    82\n       1.102 |******                                   95\n       1.122 |*****                                    77\n       1.142 |*****                                    81\n       1.163 |****                                     69\n       1.184 |*****                                    86\n       1.205 |***                                      55\n       1.227 |***                                      56\n       1.250 |**                                       40\n       1.272 |***                                      47\n       1.295 |**                                       41\n       1.319 |**                                       35\n       1.343 |**                                       42\n       1.367 |**                                       36\n       1.392 |**                                       35\n       1.417 |*                                        16\n       1.443 |*                                        22\n       1.469 |*                                        15\n       1.496 |*                                        14\n       1.523 |*                                        14\n       1.551 |*                                        20\n       1.579 |*                                        10\n       1.608 |                                         6\n       1.637 |                                         7\n       1.667 |                                         7\n       1.697 |                                         5\n       1.728 |                                         6\n       1.759 |                                         5\n       1.791 |                                         2\n       1.824 |                                         3\n       1.857 |                                         7\n       1.891 |                                         1\n       1.925 |                                         2\n       1.960 |                                         2\n       1.996 |                                         1\n       2.032 |                                         2\n       2.069 |                                         2\n       2.106 |                                         2\n       2.145 |                                         1\n       2.184 |                                         2\n       2.223 |                                         2\n       2.305 |                                         1\n       2.433 |                                         1\n       2.522 |                                         2\n       2.568 |                                         1\n       2.615 |                                         1\n       2.662 |                                         1\n       2.810 |                                         1\n       2.913 |                                         1\n       2.966 |                                         2\n       3.885 |                                         1\n       4.910 |                                         1\n      14.465 |                                         1\n      14.995 |                                         1\n      15.268 |                                         3\n      15.828 |                                         5\n      16.408 |                                         6\n      16.706 |*                                        10\n      17.010 |                                         6\n      17.319 |                                         8\n      17.633 |*                                        11\n      17.954 |*                                        20\n      18.280 |**                                       29\n      18.612 |**                                       30\n      18.950 |**                                       28\n      19.295 |**                                       41\n      19.645 |***                                      51\n      20.002 |***                                      49\n      20.366 |****                                     62\n      20.736 |*****                                    77\n      21.112 |*****                                    91\n      21.496 |******                                   108\n      21.886 |*******                                  114\n      22.284 |******                                   103\n      22.689 |*******                                  119\n      23.101 |*******                                  115\n      23.521 |********                                 129\n      23.948 |*******                                  112\n      24.384 |*******                                  113\n      24.827 |********                                 131\n      25.278 |*******                                  126\n      25.737 |********                                 130\n      26.205 |*********                                151\n      26.681 |**********                               168\n      27.165 |************                             209\n      27.659 |*************                            227\n      28.162 |*****************                        281\n      28.673 |*******************                      315\n      29.194 |******************                       297\n      29.725 |****************                         278\n      30.265 |*****************                        288\n      30.815 |*****************                        284\n      31.375 |**************                           244\n      31.945 |**************                           237\n      32.525 |*************                            224\n      33.116 |*****************                        286\n      33.718 |***************                          251\n      34.330 |************                             202\n      34.954 |***********                              192\n      35.589 |**********                               174\n      36.236 |*********                                144\n      36.894 |********                                 141\n      37.565 |********                                 128\n      38.247 |*******                                  110\n      38.942 |*******                                  116\n      39.650 |********                                 140\n      40.370 |********                                 127\n      41.104 |********                                 128\n      41.851 |*********                                151\n      42.611 |**********                               164\n      43.385 |************                             202\n      44.173 |***********                              193\n      44.976 |***********                              193\n      45.793 |*************                            224\n      46.625 |************                             205\n      47.472 |***********                              179\n      48.335 |*********                                159\n      49.213 |********                                 127\n      50.107 |*******                                  112\n      51.018 |****                                     72\n      51.945 |***                                      56\n      52.889 |***                                      52\n      53.850 |***                                      44\n      54.828 |***                                      46\n      55.824 |**                                       40\n      56.839 |***                                      49\n      57.871 |***                                      49\n      58.923 |***                                      48\n      59.993 |**                                       30\n      61.083 |**                                       29\n      62.193 |*                                        21\n      63.323 |*                                        21\n      64.474 |                                         6\n      65.645 |*                                        10\n      66.838 |                                         6\n      68.053 |                                         4\n      69.289 |                                         3\n      70.548 |*                                        9\n      71.830 |                                         7\n      73.135 |                                         4\n      74.464 |                                         2\n      80.025 |                                         1\n      81.479 |                                         1\n      82.959 |                                         3\n      84.467 |                                         3\n      86.002 |                                         2\n      87.564 |                                         2\n      90.775 |                                         1\n      95.814 |                                         1\n      97.555 |                                         3\n     101.132 |                                         4\n     102.969 |                                         4\n     123.285 |                                         4\n     137.350 |                                         1\n     147.608 |                                         1\n     155.801 |                                         2\n     158.632 |                                         3\n     161.514 |                                         5\n     167.437 |                                         1\n     170.479 |                                         5\n     186.540 |                                         1\n     196.894 |                                         1\n \nSQL statistics:\n    queries performed:\n        read:                            48657\n        write:                           9726\n        other:                           97314\n        total:                           155697\n    transactions:                        48657  (1080.92 per sec.)\n    queries:                             155697 (3458.82 per sec.)\n    ignored errors:                      0      (0.00 per sec.)\n    reconnects:                          0      (0.00 per sec.)\n\nGeneral statistics:\n    total time:                          45.0134s\n    total number of events:              48657\n\nLatency (ms):\n         min:                                    0.07\n         avg:                                    7.40\n         max:                                  196.05\n         99th percentile:                       52.89\n         sum:                               359985.30\n\nThreads fairness:\n    events (avg/stddev):           6082.1250/110.51\n    execution time (avg/stddev):   44.9982/0.00",
+                                          "prepareLog":  "èªå®ä¹ Lua æ··åè´è½½ï¼è·³è¿ sysbench prepareï¼ç®æ è¡¨ exp3.orders ç±ç©çå\u0085éèªå¸¦ 100000 è¡ï¼ã\nLua æºï¼src/main/resources/workload/orders_read_write.lua\næéï¼C:\\Users/demo\\AppData\\Local\\Temp\\rh-orders_read_write.lua -\u003e å®¹å¨ /workload/orders_read_write.lua (ro)\n---- lua begin ----\n-- VS-3 custom mixed read/write workload against exp3.orders (100000 rows).\n-- Self-contained sysbench 1.0.17 script (does NOT require oltp_common), delivered\n-- read-only into the one-shot sysbench container via bind mount.\n--\n-- Each event is one explicit transaction so the server-side sampler can derive TPS\n-- from Com_commit/Com_rollback:\n--   1 point SELECT by primary key (always)\n--   20% probability point UPDATE qty=qty+1 by primary key\n-- The DDL under test (ALTER TABLE exp3.orders FORCE) rebuilds the same table, so\n-- MDL exclusivity and row contention line up with the measured workload.\n\nsysbench.cmdline.options = {\n  table_size = {\"Number of rows in exp3.orders (id range 1..N)\", 100000}\n}\n\nlocal drv = sysbench.sql.driver()\nlocal con\n\nfunction thread_init()\n  con = drv:connect()\nend\n\nfunction thread_done()\n  if con ~= nil then\n    con:disconnect()\n    con = nil\n  end\nend\n\nlocal function random_id()\n  return sysbench.rand.uniform(1, sysbench.opt.table_size)\nend\n\nfunction event()\n  local id = random_id()\n  con:query(\"BEGIN\")\n\n  local rs = con:query(\n    \"SELECT id, user_id, status, qty, amount FROM exp3.orders WHERE id = \" .. id)\n  if rs ~= nil then\n    rs:free()\n  end\n\n  if sysbench.rand.uniform(1, 100) \u003c= 20 then\n    con:query(\"UPDATE exp3.orders SET qty = qty + 1 WHERE id = \" .. id)\n  end\n\n  con:query(\"COMMIT\")\nend\n\n---- lua end ----",
+                                          "conclusion":  "DDL å·²æ§è¡ï¼å®¢æ·ç«¯èæ¶ 26318 msï¼ãQPS ä» 1598.2 æå° 765.77ï¼-52.1%ï¼ï¼æ¢å¤ç¨äº 1.6 ç§ã",
+                                          "conclusionLevel":  "MEASURED",
+                                          "caveats":  [
+                                                          "æå¡ç«¯ QPS=Î(Com_select+Com_insert+Com_update+Com_delete+Com_replace)ãTPS=Î(Com_commit+Com_rollback)ï¼æ¥èª SHOW GLOBAL STATUSï¼MySQL 8.0 ç performance_schema.global_status ä¸å« Com_* è®¡æ°å¨ï¼ï¼éæ ·å¨èªèº«çº¦ 2 æ¬¡ Com_select/ç§ï¼MDL/éç­å¾\u0085æ¥è¯¢ï¼ï¼å¯¹ QPS æ â¤2 çå¾®æ±¡æï¼è¯¥å£å¾ä¸ sysbench å®¢æ·ç«¯ qpsï¼å« BEGIN/COMMIT ç­ other è¯­å¥ï¼ä¸åï¼ä¸¤åä¸å¯ç´æ¥äºæ¢",
+                                                          "å®¢æ·ç«¯ P99 interval ä¸ DDL çªå£æç§çº§æ¶éå¯¹é½ï¼å®¹å¨/çº¿ç¨å¯å¨å¼å\u0085¥ â¤2s åç§»",
+                                                          "1 ä¸ªæå¡ç«¯éæ ·ç¹ä¸å®æ´ï¼å¯¹åºææ ä¸º nullï¼æªè¡¥é¶ï¼",
+                                                          "P95 ç± sysbench histogram æ¡¶ç´¯è®¡è¿ä¼¼ï¼æ¡¶ä¸çç²åº¦ï¼ï¼P99=99 ä¸ºæ«æ®µæ¾å¼ç»è®¡è¡ï¼éè¿ä¼¼"
+                                                      ]
+                                      },
+                   "repeatMeasurement":  {
+                                             "requestedRepeats":  3,
+                                             "completedRepeats":  3,
+                                             "sampleCount":  3,
+                                             "comparabilityStatus":  "COMPARABLE",
+                                             "incomparableReasons":  [
+
+                                                                     ],
+                                             "statisticBasis":  "æ¯è½®ä¸ºç¬ç«ä¸æ¬¡æ§å\u0085éå®ä¾ï¼åä¸ ChangeSet/seed/åæ°ä¸²è¡æ§è¡ï¼ä¸­ä½æ°ãåºé´ä¸æ ·æ¬æ åå·®åç±åè½®çå®è§æµè®¡ç®ï¼æ ·æ¬æ åå·®åæ¯ n-1ï¼ï¼å±äºæ±æ»ç»è®¡èéä»»ä½ä¸æ¬¡å®æµï¼n\u003c3 æ¶ä¸è¾åºç¦»æ£åº¦ç»è®ºã",
+                                             "attempts":  [
+                                                              {
+                                                                  "index":  1,
+                                                                  "runCode":  "RH-20261218-0020-R1",
+                                                                  "status":  "SUCCEEDED",
+                                                                  "errorCode":  null,
+                                                                  "wallDurationMs":  58260,
+                                                                  "metrics":  {
+                                                                                  "dropPct":  52.1,
+                                                                                  "baselineQps":  1598.2,
+                                                                                  "troughQps":  765.77,
+                                                                                  "recoverySeconds":  1.6,
+                                                                                  "ddlWaitedClientMs":  26318,
+                                                                                  "peakMdlPending":  0,
+                                                                                  "peakLockWaits":  0,
+                                                                                  "statementElapsedClientMs":  26318,
+                                                                                  "wallDurationMs":  58260
+                                                                              },
+                                                                  "fingerprintSha256":  "4b1f8406629e29bfbb4248fcfda1b935461f0e5c42fe390d10e4a2b88cfe5007",
+                                                                  "cloneMethod":  "CLONE",
+                                                                  "fingerprint":  {
+                                                                                      "mysqlVersion":  "8.0.46",
+                                                                                      "bufferPoolBytes":  "536870912",
+                                                                                      "flushMethod":  "fsync",
+                                                                                      "ioCapacity":  "200",
+                                                                                      "disk":  "å®¹å¨å\u0085[/dev/sde ext4 /var/lib/mysql | ---ROTA--- | /sys/block/sda/queue/rotational=1 | /sys/block/sdb/queue/rotational=1 | /sys/block/sdc/queue/rotational=1 | /sys/block/sdd/queue/rotational=1 | /sys/block/sde/queue/rotational=1 | ---LSBLK---]ï¼å®¿ä¸»Get-PhysicalDisk[{\"FriendlyName\":\"SAMSUNG MZVL21T0HCLR-00BH1\",\"MediaType\":\"SSD\",\"BusType\":\"NVMe\",\"Size\":1024209543168}]ï¼ä»è´¨å¤å®=SAMSUNG MZVL21T0HCLR-00BH1:SSD/NVMe",
+                                                                                      "concurrency":  "8",
+                                                                                      "seed":  "42",
+                                                                                      "sqlMode":  "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"
+                                                                                  }
+                                                              },
+                                                              {
+                                                                  "index":  2,
+                                                                  "runCode":  "RH-20261218-0020-R2",
+                                                                  "status":  "SUCCEEDED",
+                                                                  "errorCode":  null,
+                                                                  "wallDurationMs":  58341,
+                                                                  "metrics":  {
+                                                                                  "dropPct":  51.6,
+                                                                                  "baselineQps":  1565.66,
+                                                                                  "troughQps":  757.19,
+                                                                                  "recoverySeconds":  1.2,
+                                                                                  "ddlWaitedClientMs":  26694,
+                                                                                  "peakMdlPending":  0,
+                                                                                  "peakLockWaits":  0,
+                                                                                  "statementElapsedClientMs":  26694,
+                                                                                  "wallDurationMs":  58341
+                                                                              },
+                                                                  "fingerprintSha256":  "4b1f8406629e29bfbb4248fcfda1b935461f0e5c42fe390d10e4a2b88cfe5007",
+                                                                  "cloneMethod":  "CLONE",
+                                                                  "fingerprint":  {
+                                                                                      "mysqlVersion":  "8.0.46",
+                                                                                      "bufferPoolBytes":  "536870912",
+                                                                                      "flushMethod":  "fsync",
+                                                                                      "ioCapacity":  "200",
+                                                                                      "disk":  "å®¹å¨å\u0085[/dev/sde ext4 /var/lib/mysql | ---ROTA--- | /sys/block/sda/queue/rotational=1 | /sys/block/sdb/queue/rotational=1 | /sys/block/sdc/queue/rotational=1 | /sys/block/sdd/queue/rotational=1 | /sys/block/sde/queue/rotational=1 | ---LSBLK---]ï¼å®¿ä¸»Get-PhysicalDisk[{\"FriendlyName\":\"SAMSUNG MZVL21T0HCLR-00BH1\",\"MediaType\":\"SSD\",\"BusType\":\"NVMe\",\"Size\":1024209543168}]ï¼ä»è´¨å¤å®=SAMSUNG MZVL21T0HCLR-00BH1:SSD/NVMe",
+                                                                                      "concurrency":  "8",
+                                                                                      "seed":  "42",
+                                                                                      "sqlMode":  "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"
+                                                                                  }
+                                                              },
+                                                              {
+                                                                  "index":  3,
+                                                                  "runCode":  "RH-20261218-0020-R3",
+                                                                  "status":  "SUCCEEDED",
+                                                                  "errorCode":  null,
+                                                                  "wallDurationMs":  58879,
+                                                                  "metrics":  {
+                                                                                  "dropPct":  47.3,
+                                                                                  "baselineQps":  1589.3,
+                                                                                  "troughQps":  838.29,
+                                                                                  "recoverySeconds":  2.5,
+                                                                                  "ddlWaitedClientMs":  27368,
+                                                                                  "peakMdlPending":  0,
+                                                                                  "peakLockWaits":  0,
+                                                                                  "statementElapsedClientMs":  27368,
+                                                                                  "wallDurationMs":  58879
+                                                                              },
+                                                                  "fingerprintSha256":  "4b1f8406629e29bfbb4248fcfda1b935461f0e5c42fe390d10e4a2b88cfe5007",
+                                                                  "cloneMethod":  "CLONE",
+                                                                  "fingerprint":  {
+                                                                                      "mysqlVersion":  "8.0.46",
+                                                                                      "bufferPoolBytes":  "536870912",
+                                                                                      "flushMethod":  "fsync",
+                                                                                      "ioCapacity":  "200",
+                                                                                      "disk":  "å®¹å¨å\u0085[/dev/sde ext4 /var/lib/mysql | ---ROTA--- | /sys/block/sda/queue/rotational=1 | /sys/block/sdb/queue/rotational=1 | /sys/block/sdc/queue/rotational=1 | /sys/block/sdd/queue/rotational=1 | /sys/block/sde/queue/rotational=1 | ---LSBLK---]ï¼å®¿ä¸»Get-PhysicalDisk[{\"FriendlyName\":\"SAMSUNG MZVL21T0HCLR-00BH1\",\"MediaType\":\"SSD\",\"BusType\":\"NVMe\",\"Size\":1024209543168}]ï¼ä»è´¨å¤å®=SAMSUNG MZVL21T0HCLR-00BH1:SSD/NVMe",
+                                                                                      "concurrency":  "8",
+                                                                                      "seed":  "42",
+                                                                                      "sqlMode":  "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"
+                                                                                  }
+                                                              }
+                                                          ],
+                                             "stats":  {
+                                                           "dropPct":  {
+                                                                           "metric":  "dropPct",
+                                                                           "n":  3,
+                                                                           "median":  51.6,
+                                                                           "min":  47.3,
+                                                                           "max":  52.1,
+                                                                           "range":  4.8,
+                                                                           "sampleStddev":  2.6388,
+                                                                           "dispersionAssessed":  true,
+                                                                           "note":  null
+                                                                       },
+                                                           "troughQps":  {
+                                                                             "metric":  "troughQps",
+                                                                             "n":  3,
+                                                                             "median":  765.77,
+                                                                             "min":  757.19,
+                                                                             "max":  838.29,
+                                                                             "range":  81.1,
+                                                                             "sampleStddev":  44.5533,
+                                                                             "dispersionAssessed":  true,
+                                                                             "note":  null
+                                                                         },
+                                                           "peakMdlPending":  {
+                                                                                  "metric":  "peakMdlPending",
+                                                                                  "n":  3,
+                                                                                  "median":  0,
+                                                                                  "min":  0,
+                                                                                  "max":  0,
+                                                                                  "range":  0,
+                                                                                  "sampleStddev":  0,
+                                                                                  "dispersionAssessed":  true,
+                                                                                  "note":  null
+                                                                              },
+                                                           "ddlWaitedClientMs":  {
+                                                                                     "metric":  "ddlWaitedClientMs",
+                                                                                     "n":  3,
+                                                                                     "median":  26694,
+                                                                                     "min":  26318,
+                                                                                     "max":  27368,
+                                                                                     "range":  1050,
+                                                                                     "sampleStddev":  532.0013,
+                                                                                     "dispersionAssessed":  true,
+                                                                                     "note":  null
+                                                                                 },
+                                                           "statementElapsedClientMs":  {
+                                                                                            "metric":  "statementElapsedClientMs",
+                                                                                            "n":  3,
+                                                                                            "median":  26694,
+                                                                                            "min":  26318,
+                                                                                            "max":  27368,
+                                                                                            "range":  1050,
+                                                                                            "sampleStddev":  532.0013,
+                                                                                            "dispersionAssessed":  true,
+                                                                                            "note":  null
+                                                                                        },
+                                                           "wallDurationMs":  {
+                                                                                  "metric":  "wallDurationMs",
+                                                                                  "n":  3,
+                                                                                  "median":  58341,
+                                                                                  "min":  58260,
+                                                                                  "max":  58879,
+                                                                                  "range":  619,
+                                                                                  "sampleStddev":  336.4437,
+                                                                                  "dispersionAssessed":  true,
+                                                                                  "note":  null
+                                                                              },
+                                                           "peakLockWaits":  {
+                                                                                 "metric":  "peakLockWaits",
+                                                                                 "n":  3,
+                                                                                 "median":  0,
+                                                                                 "min":  0,
+                                                                                 "max":  0,
+                                                                                 "range":  0,
+                                                                                 "sampleStddev":  0,
+                                                                                 "dispersionAssessed":  true,
+                                                                                 "note":  null
+                                                                             },
+                                                           "recoverySeconds":  {
+                                                                                   "metric":  "recoverySeconds",
+                                                                                   "n":  3,
+                                                                                   "median":  1.6,
+                                                                                   "min":  1.2,
+                                                                                   "max":  2.5,
+                                                                                   "range":  1.3,
+                                                                                   "sampleStddev":  0.6658,
+                                                                                   "dispersionAssessed":  true,
+                                                                                   "note":  null
+                                                                               },
+                                                           "baselineQps":  {
+                                                                               "metric":  "baselineQps",
+                                                                               "n":  3,
+                                                                               "median":  1589.3,
+                                                                               "min":  1565.66,
+                                                                               "max":  1598.2,
+                                                                               "range":  32.54,
+                                                                               "sampleStddev":  16.8172,
+                                                                               "dispersionAssessed":  true,
+                                                                               "note":  null
+                                                                           }
+                                                       }
+                                         }
+               },
+    "errorCode":  null,
+    "errorMessage":  null
+}

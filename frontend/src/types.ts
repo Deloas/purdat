@@ -257,6 +257,44 @@ export interface ReportBody {
   longTransactionPrecheck?: LongTrxPrecheck | null
   mdlScenario?: unknown | null
   workloadImpact?: WorkloadImpact | null
+  repeatMeasurement?: RepeatMeasurement | null
+}
+
+// ---------------- VS-8 重复测量协议 ----------------
+
+export interface RepeatMetricStat {
+  metric: string
+  n: number
+  median: number | null
+  min: number | null
+  max: number | null
+  range: number | null
+  sampleStddev: number | null
+  dispersionAssessed: boolean
+  note?: string | null
+}
+
+export interface RepeatAttempt {
+  index: number
+  runCode?: string | null
+  status?: string | null
+  errorCode?: string | null
+  wallDurationMs?: number | null
+  metrics?: Record<string, number | null> | null
+  fingerprintSha256?: string | null
+  cloneMethod?: string | null
+  fingerprint?: Record<string, string | null> | null
+}
+
+export interface RepeatMeasurement {
+  requestedRepeats: number
+  completedRepeats: number
+  sampleCount: number
+  comparabilityStatus: 'COMPARABLE' | 'INCOMPARABLE' | string
+  incomparableReasons?: string[] | null
+  statisticBasis?: string | null
+  attempts?: RepeatAttempt[] | null
+  stats?: Record<string, RepeatMetricStat> | null
 }
 
 export interface RunViewResponse {
@@ -357,6 +395,8 @@ export interface SubmitPayload {
   declaredSchemaHash?: string | null
   cloneMethod?: string | null
   scenario?: ScenarioPayload | null
+  /** VS-8 重复测量轮数；省略时后端默认 3，快速模式传 1 */
+  repeat?: number | null
 }
 
 export interface SubmitResponse {

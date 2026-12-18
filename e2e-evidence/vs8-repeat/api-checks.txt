@@ -1,0 +1,13 @@
+parent status: SUCCEEDED rm: true
+child RH-20261218-0020-R1: HTTP 200 status=SUCCEEDED hasReport=true drop=52.1
+child RH-20261218-0020-R2: HTTP 200 status=SUCCEEDED hasReport=true drop=51.6
+child RH-20261218-0020-R3: HTTP 200 status=SUCCEEDED hasReport=true drop=47.3
+list count: 10
+list has parent 0020: true | has 0019: true
+list leaks -R child: false
+first 8: RH-20261218-0020, RH-20261218-0019, RH-20261218-0018, RH-20261218-0017, RH-20261218-0016, RH-20261218-0015, RH-20261218-0014, RH-20261218-0013
+disk stabilized (no raw df counter): true
+disk identity kept: true | len: 403
+disk sample: 容器内[/dev/sde ext4 /var/lib/mysql | ---ROTA--- | /sys/block/sda/queue/rotational=1 | /sys/block/sdb/queue/rotational=1 | /sys/block/sdc/queue/rotational=1 | /sys/block/sdd/queue/rotational=1 | /sys/blo
+markdown has repeat section: true
+markdown labels raw: true | stats: true

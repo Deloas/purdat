@@ -1,0 +1,22 @@
+{
+  "sql": "ALTER TABLE exp3.orders FORCE",
+  "title": "VS-8 repeat=3 协议验证（同 RH-20261218-0018 DDL/参数）",
+  "seed": 42,
+  "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+  "cloneMethod": null,
+  "repeat": 3,
+  "scenario": {
+    "type": "QPS_IMPACT",
+    "targetSchema": "exp3",
+    "targetTable": "orders",
+    "workload": {
+      "source": "SYSBENCH",
+      "script": "orders_read_write",
+      "threads": 8,
+      "durationS": 45,
+      "warmupS": 10,
+      "reportIntervalS": 1,
+      "seed": 42
+    }
+  }
+}

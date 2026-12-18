@@ -166,14 +166,45 @@ public class ReportAssembler {
                 new Report.Drift(ctx.drift(), ctx.driftNote()),
                 new Report.Load("NONE", null, null),
                 batch, statements, List.of(), fingerprint, null, ctx.stageTrack(),
-                precheckView, mdlView, workloadView);
+                precheckView, mdlView, workloadView, null);
 
         String markdown = markdownRenderer.render(draft);
         return new Report(draft.schemaVersion(), draft.runCode(), draft.status(),
                 draft.conclusionLevel(), draft.verdictStatus(), draft.createdAt(), draft.changeSet(),
                 draft.environment(), draft.cloneSection(), draft.drift(), draft.load(), draft.batch(),
                 draft.statements(), draft.timeline(), draft.fingerprint(), markdown, draft.stageTrack(),
-                draft.longTransactionPrecheck(), draft.mdlScenario(), draft.workloadImpact());
+                draft.longTransactionPrecheck(), draft.mdlScenario(), draft.workloadImpact(), null);
+    }
+
+    /**
+     * VS-8：把代表轮（第 1 个成功子 run）的完整报告改挂到父 runCode，并附加重复测量汇总块。
+     *
+     * <p>除 runCode、复现命令、markdown 与新增的 repeatMeasurement 外，其余字段全部保持代表轮原样——
+     * 父报告正文就是一次真实单次观测，汇总统计只存在于独立的 repeatMeasurement 块，
+     * 不把中位数/均值拼进任何实测字段。
+     */
+    public Report attachRepeatMeasurement(Report representative, String parentCode,
+                                          Report.RepeatMeasurement measurement) {
+        long seed = representative.changeSet() == null ? 0L : representative.changeSet().seed();
+        Report.Fingerprint fp = representative.fingerprint() == null ? null
+                : new Report.Fingerprint(representative.fingerprint().sha256(),
+                        fingerprintService.reproduceCommand(parentCode, seed));
+        Report draft = new Report(
+                representative.schemaVersion(), parentCode, representative.status(),
+                representative.conclusionLevel(), representative.verdictStatus(),
+                representative.createdAt(), representative.changeSet(),
+                representative.environment(), representative.cloneSection(),
+                representative.drift(), representative.load(), representative.batch(),
+                representative.statements(), representative.timeline(), fp, null,
+                representative.stageTrack(), representative.longTransactionPrecheck(),
+                representative.mdlScenario(), representative.workloadImpact(), measurement);
+        String markdown = markdownRenderer.render(draft);
+        return new Report(draft.schemaVersion(), draft.runCode(), draft.status(),
+                draft.conclusionLevel(), draft.verdictStatus(), draft.createdAt(), draft.changeSet(),
+                draft.environment(), draft.cloneSection(), draft.drift(), draft.load(), draft.batch(),
+                draft.statements(), draft.timeline(), fp, markdown, draft.stageTrack(),
+                draft.longTransactionPrecheck(), draft.mdlScenario(), draft.workloadImpact(),
+                measurement);
     }
 
     /** lock 包预检快照 → 报告契约；null（未走到预检）保持 null，不补 CLEAN 冒充测量。 */

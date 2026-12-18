@@ -1,0 +1,20 @@
+﻿父 run: RH-20261218-0020  status=SUCCEEDED
+requested=3 completed=3 n=3 comparability=COMPARABLE
+
+== 各轮原始观测（attempts） ==
+R1 RH-20261218-0020-R1 SUCCEEDED clone=CLONE drop=52.1 base=1598.2 trough=765.77 recovery=1.6 ddlWaited=26318 mdlPeak=0 lockWaits=0 stmtMs=26318 wallMs=58260 sha=4b1f8406629e
+R2 RH-20261218-0020-R2 SUCCEEDED clone=CLONE drop=51.6 base=1565.66 trough=757.19 recovery=1.2 ddlWaited=26694 mdlPeak=0 lockWaits=0 stmtMs=26694 wallMs=58341 sha=4b1f8406629e
+R3 RH-20261218-0020-R3 SUCCEEDED clone=CLONE drop=47.3 base=1589.3 trough=838.29 recovery=2.5 ddlWaited=27368 mdlPeak=0 lockWaits=0 stmtMs=27368 wallMs=58879 sha=4b1f8406629e
+
+== stats 逐项复核（后端值 vs 独立重算） ==
+PASS dropPct                  n=3 median=51.6 min=47.3 max=52.1 range=4.8 stddev=2.6388
+PASS baselineQps              n=3 median=1589.3 min=1565.66 max=1598.2 range=32.54 stddev=16.8172
+PASS troughQps                n=3 median=765.77 min=757.19 max=838.29 range=81.1 stddev=44.5533
+PASS recoverySeconds          n=3 median=1.6 min=1.2 max=2.5 range=1.3 stddev=0.6658
+PASS ddlWaitedClientMs        n=3 median=26694 min=26318 max=27368 range=1050 stddev=532.0013
+PASS peakMdlPending           n=3 median=0 min=0 max=0 range=0 stddev=0
+PASS peakLockWaits            n=3 median=0 min=0 max=0 range=0 stddev=0
+PASS statementElapsedClientMs n=3 median=26694 min=26318 max=27368 range=1050 stddev=532.0013
+PASS wallDurationMs           n=3 median=58341 min=58260 max=58879 range=619 stddev=336.4437
+
+RESULT: ALL STATS MATCH RAW OBSERVATIONS

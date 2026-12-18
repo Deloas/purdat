@@ -17,6 +17,7 @@ import SectionNav, { type NavItem } from '../components/SectionNav.vue'
 import StageTrack from '../components/StageTrack.vue'
 import ImpactChart from '../components/ImpactChart.vue'
 import StatementCard from '../components/StatementCard.vue'
+import RepeatSummary from '../components/RepeatSummary.vue'
 import StatusPill from '../components/StatusPill.vue'
 import EvidenceBlock from '../components/EvidenceBlock.vue'
 import CopyButton from '../components/CopyButton.vue'
@@ -39,14 +40,6 @@ const POLL_INTERVAL_MS = 1000
 let pollTimer: number | undefined
 let pollInFlight = false
 
-const navItems: NavItem[] = [
-  { id: 'sec-conclusion', index: '01', label: '批次结论' },
-  { id: 'sec-track', index: '02', label: '阶段轨道' },
-  { id: 'sec-impact', index: '03', label: 'QPS 影响' },
-  { id: 'sec-statements', index: '04', label: '语句与证据' },
-  { id: 'sec-environment', index: '05', label: '环境指纹' },
-]
-
 const report = computed(() => data.value?.report ?? null)
 const w = computed(() => report.value?.workloadImpact ?? null)
 const batch = computed(() => report.value?.batch ?? null)
@@ -56,6 +49,31 @@ const clone = computed(() => report.value?.clone ?? null)
 const changeSet = computed(() => report.value?.changeSet ?? null)
 const statements = computed(() => report.value?.statements ?? [])
 const stageItems = computed(() => report.value?.stageTrack ?? data.value?.stageTrack ?? [])
+const repeatMeasurement = computed(() => report.value?.repeatMeasurement ?? null)
+
+/**
+ * 页内导航编号是派生值：存在重复测量节时插入 03，后续节顺延；
+ * 旧快照（无 repeatMeasurement）保持历史编号，避免锚点与文案错位。
+ */
+const navItems = computed<NavItem[]>(() => {
+  const items: NavItem[] = [
+    { id: 'sec-conclusion', index: '01', label: '批次结论' },
+    { id: 'sec-track', index: '02', label: '阶段轨道' },
+  ]
+  if (repeatMeasurement.value) items.push({ id: 'sec-repeat', index: '03', label: '重复测量' })
+  const offset = repeatMeasurement.value ? 1 : 0
+  items.push(
+    { id: 'sec-impact', index: String(3 + offset).padStart(2, '0'), label: 'QPS 影响' },
+    { id: 'sec-statements', index: String(4 + offset).padStart(2, '0'), label: '语句与证据' },
+    { id: 'sec-environment', index: String(5 + offset).padStart(2, '0'), label: '环境指纹' },
+  )
+  return items
+})
+
+/** 模板里的硬编码小节编号统一从导航派生，禁止再写死 03/04/05。 */
+function sectionIndex(id: string): string {
+  return navItems.value.find((i) => i.id === id)?.index ?? ''
+}
 
 /**
  * 「两个时间口径」提示仅在 QPS_IMPACT 负载报告中出现，数字全部绑定真实报告字段；
@@ -102,6 +120,23 @@ const conclusionLevelText = computed(() => {
     default:
       return report.value?.conclusionLevel ?? '未评级'
   }
+})
+
+/**
+ * 结论级别胶囊：MEASURED=赭橙实线；STATIC=蓝灰实线（确定的方法学标注，
+ * 不是「未知」）；UNAVAILABLE/缺失才是 unknown 虚线。
+ */
+const conclusionPill = computed<{ tone: 'accent' | 'info' | 'unknown'; dashed: boolean }>(() => {
+  if (report.value?.conclusionLevel === 'MEASURED') return { tone: 'accent', dashed: false }
+  if (report.value?.conclusionLevel === 'STATIC') return { tone: 'info', dashed: false }
+  return { tone: 'unknown', dashed: true }
+})
+
+/** 漂移比对 callout：漂移=warn；一致=ok quiet；未比对/缺失=unknown。 */
+const driftCalloutClass = computed(() => {
+  const d = report.value?.drift
+  if (!d || d.detected == null) return 'callout--unknown'
+  return d.detected ? 'callout--warn' : 'callout--ok callout--quiet'
 })
 
 function isTerminal(status: string | null | undefined): boolean {
@@ -330,7 +365,7 @@ onBeforeUnmount(stopPolling)
             </div>
             <div class="status-row">
               <span class="status-row__label">结论级别</span>
-              <StatusPill :tone="report.conclusionLevel === 'MEASURED' ? 'accent' : 'unknown'">
+              <StatusPill :tone="conclusionPill.tone" :dashed="conclusionPill.dashed">
                 {{ conclusionLevelText }}
               </StatusPill>
             </div>
@@ -444,8 +479,8 @@ onBeforeUnmount(stopPolling)
               </div>
             </div>
 
-            <div v-if="report.drift" class="callout callout--unknown callout--quiet">
-              <Icon name="info" />
+            <div v-if="report.drift" class="callout" :class="driftCalloutClass">
+              <Icon :name="report.drift.detected ? 'warning' : 'info'" />
               <div>
                 <p class="callout__title">Schema 漂移检测：{{ report.drift.detected ? '检测到漂移' : '未检测' }}</p>
                 <p>{{ report.drift.note }}</p>
@@ -479,7 +514,7 @@ onBeforeUnmount(stopPolling)
                   <template v-if="timeScope.waitedMs !== null">
                     语句 #1 的
                     <code class="mono">elapsedClientMs = {{ fmtInt(timeScope.waitedMs) }} ms</code>
-                    是客户端等待 DDL 返回的墙钟时间，包含锁/MDL 排队与 DDL 执行本身<template v-if="w?.peakMdlPending != null">；本次 MDL 排队峰值为 {{ fmtInt(w.peakMdlPending) }}（见 03 节），峰值为 0 时该等待来自 DDL 执行而非锁排队，不得写成「主要为 MDL 排队」</template>。二者是包含关系，不是同一条语句的两个耗时。
+                    是客户端等待 DDL 返回的墙钟时间，包含锁/MDL 排队与 DDL 执行本身<template v-if="w?.peakMdlPending != null">；本次 MDL 排队峰值为 {{ fmtInt(w.peakMdlPending) }}（见「QPS 影响」节），峰值为 0 时该等待来自 DDL 执行而非锁排队，不得写成「主要为 MDL 排队」</template>。二者是包含关系，不是同一条语句的两个耗时。
                   </template>
                 </p>
               </div>
@@ -487,11 +522,23 @@ onBeforeUnmount(stopPolling)
           </StageTrack>
         </section>
 
-        <!-- 03 QPS 影响 -->
+        <!-- 重复测量（仅 repeatMeasurement 存在时出现；编号由 navItems 派生） -->
+        <section v-if="repeatMeasurement" id="sec-repeat" class="section" aria-labelledby="h-repeat">
+          <div class="section-head" v-reveal>
+            <div>
+              <p class="eyebrow">{{ sectionIndex('sec-repeat') }} / Repeated Runs</p>
+              <h2 id="h-repeat">重复测量：各轮原始观测与汇总统计</h2>
+            </div>
+            <p class="section-aside">每轮使用全新一次性克隆串行测量；汇总值是计算结果，不是任何一次实测。</p>
+          </div>
+          <RepeatSummary :rm="repeatMeasurement" />
+        </section>
+
+        <!-- QPS 影响 -->
         <section id="sec-impact" class="section" aria-labelledby="h-impact">
           <div class="section-head" v-reveal>
             <div>
-              <p class="eyebrow">03 / Workload Impact</p>
+              <p class="eyebrow">{{ sectionIndex('sec-impact') }} / Workload Impact</p>
               <h2 id="h-impact">QPS 掉点、恢复曲线与 MDL 排队峰值</h2>
             </div>
             <p class="section-aside">
@@ -608,7 +655,7 @@ onBeforeUnmount(stopPolling)
         <section id="sec-statements" class="section" aria-labelledby="h-statements">
           <div class="section-head" v-reveal>
             <div>
-              <p class="eyebrow">04 / Statement Verdict</p>
+              <p class="eyebrow">{{ sectionIndex('sec-statements') }} / Statement Verdict</p>
               <h2 id="h-statements">语句级判决与证据链</h2>
             </div>
             <p class="section-aside">每条语句独立呈现：执行事实、重建/算法双判决、探针阶梯、binlog 与可逆性；不可判定项显示原因码而非确定结论。</p>
@@ -683,7 +730,7 @@ onBeforeUnmount(stopPolling)
             <div>
               <p class="callout__title">六要素指纹完整（负载并发度 {{ w.fingerprint.concurrency ?? w.threads ?? '—' }}）</p>
               <p>
-                版本、buffer pool、flush method、io capacity、磁盘来自实例环境；并发度来自 03 节 QPS_IMPACT 负载指纹
+                版本、buffer pool、flush method、io capacity、磁盘来自实例环境；并发度来自「QPS 影响」节的 QPS_IMPACT 负载指纹
                 （threads={{ w.fingerprint.concurrency ?? w.threads ?? '—' }}）。
               </p>
             </div>

@@ -32,6 +32,8 @@ public class MarkdownRenderer {
                     .append(" · 跳过 ").append(r.batch().skipped()).append("\n\n");
         }
 
+        appendRepeatMeasurement(sb, r.repeatMeasurement());
+
         if (r.environment() != null) {
             Report.Environment e = r.environment();
             sb.append("## 环境与指纹\n\n");
@@ -352,5 +354,85 @@ public class MarkdownRenderer {
 
     private static String nullToDash(String s) {
         return s == null || s.isEmpty() ? "—" : s;
+    }
+
+    /**
+     * VS-8 重复测量节：先逐轮列出真实原始观测，再给汇总统计；
+     * 两个小标题明确区分「单次实测」与「计算统计量」，n&lt;3 不输出离散度结论。
+     */
+    private void appendRepeatMeasurement(StringBuilder sb, Report.RepeatMeasurement rm) {
+        if (rm == null) {
+            return;
+        }
+        sb.append("## 重复测量（独立克隆 ×").append(rm.requestedRepeats()).append("）\n\n");
+        sb.append("> ").append(rm.statisticBasis()).append("\n\n");
+        sb.append("- 请求轮数：**").append(rm.requestedRepeats())
+                .append("**；完成轮数：").append(rm.completedRepeats())
+                .append("；有效样本 n=**").append(rm.sampleCount()).append("**\n");
+        sb.append("- 跨轮指纹可比性：**").append(rm.comparabilityStatus()).append("**");
+        if (RepeatAggregator.INCOMPARABLE.equals(rm.comparabilityStatus())) {
+            sb.append("（版本/参数发生漂移；下列各轮原始值仍完整保留，但不做汇总合并）");
+        }
+        sb.append("\n");
+        if (rm.incomparableReasons() != null) {
+            for (String reason : rm.incomparableReasons()) {
+                sb.append("  - ").append(reason).append("\n");
+            }
+        }
+        sb.append("\n");
+
+        sb.append("### 各轮原始观测（单次实测，非汇总值）\n\n");
+        sb.append("| 轮 | runCode | 状态 | 跌幅% | 基线 QPS | 谷底 QPS | 恢复 s | DDL 等待 ms | MDL 峰值 |\n");
+        sb.append("|---|---|---|---|---|---|---|---|---|\n");
+        for (Report.RepeatAttempt a : rm.attempts()) {
+            java.util.Map<String, java.math.BigDecimal> m = a.metrics();
+            sb.append("| ").append(a.index())
+                    .append(" | ").append(nullToDash(a.runCode()))
+                    .append(" | ").append(nullToDash(a.status()))
+                    .append(" | ").append(metric(m, RepeatAggregator.DROP_PCT))
+                    .append(" | ").append(metric(m, RepeatAggregator.BASELINE_QPS))
+                    .append(" | ").append(metric(m, RepeatAggregator.TROUGH_QPS))
+                    .append(" | ").append(metric(m, RepeatAggregator.RECOVERY_SECONDS))
+                    .append(" | ").append(metric(m, RepeatAggregator.DDL_WAITED_MS))
+                    .append(" | ").append(metric(m, RepeatAggregator.PEAK_MDL_PENDING))
+                    .append(" |\n");
+        }
+        sb.append("\n");
+
+        sb.append("### 汇总统计（由各轮真实观测计算，非任何一次实测）\n\n");
+        if (rm.stats() == null || rm.stats().isEmpty()) {
+            sb.append("无可汇总统计：没有成功轮次，或跨轮指纹不可比（见上）。\n\n");
+            return;
+        }
+        sb.append("| 指标 | n | 中位数 | 区间 min–max | 极差 | 样本标准差 | 离散度判定 |\n");
+        sb.append("|---|---|---|---|---|---|---|\n");
+        for (java.util.Map.Entry<String, Report.MetricStat> e : rm.stats().entrySet()) {
+            Report.MetricStat s = e.getValue();
+            String label = RepeatAggregator.METRIC_LABELS.getOrDefault(e.getKey(), e.getKey());
+            String interval = s.dispersionAssessed()
+                    ? num(s.min()) + " – " + num(s.max())
+                    : num(s.min()) + " – " + num(s.max()) + "（n<3，仅供参考）";
+            String dispersion = s.dispersionAssessed() ? "已评估（n≥3）" : "样本不足，不下离散度结论";
+            sb.append("| ").append(label)
+                    .append(" | ").append(s.n())
+                    .append(" | ").append(num(s.median()))
+                    .append(" | ").append(interval)
+                    .append(" | ").append(s.range() == null ? "—" : num(s.range()))
+                    .append(" | ").append(s.sampleStddev() == null ? "—" : num(s.sampleStddev()))
+                    .append(" | ").append(dispersion)
+                    .append(" |\n");
+        }
+        sb.append("\n");
+        for (Report.MetricStat s : rm.stats().values()) {
+            if (s.note() != null && !s.note().isBlank()) {
+                sb.append("- ⚠️ ").append(s.note()).append("\n");
+            }
+        }
+        sb.append("\n");
+    }
+
+    private static String metric(java.util.Map<String, java.math.BigDecimal> metrics, String key) {
+        java.math.BigDecimal v = metrics == null ? null : metrics.get(key);
+        return v == null ? "—" : num(v);
     }
 }

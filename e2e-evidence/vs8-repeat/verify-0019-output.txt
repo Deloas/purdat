@@ -1,0 +1,12 @@
+﻿父 run: RH-20261218-0019  status=SUCCEEDED
+requested=3 completed=3 n=3 comparability=INCOMPARABLE
+reasons: [
+  'æ\x8C\x87çº¹å­\x97æ®µ `disk` è·¨è½®ä¸\x8Dä¸\x80è\x87´ï¼\x9Aå®¹å\x99¨å\x86\x85[/dev/sde       ext4 1055762868 36314952 965744444   4% /var/lib/mysql | ---ROTA--- | /sys/block/sda/queue/rotational=1 | /sys/block/sdb/queue/rotational=1 | /sys/block/sdc/queue/rotational=1 | /sys/block/sdd/queue/rotational=1 | /sys/block/sde/queue/rotational=1 | ---LSBLK---]ï¼\x9Bå®¿ä¸»Get-PhysicalDisk[{"FriendlyName":"SAMSUNG MZVL21T0HCLR-00BH1","MediaType":"SSD","BusType":"NVMe","Size":1024209543168}]ï¼\x9Bä»\x8Bè´¨å\x88¤å®\x9A=SAMSUNG MZVL21T0HCLR-00BH1:SSD/NVMe / å®¹å\x99¨å\x86\x85[/dev/sde       ext4 1055762868 36316100 965743296   4% /var/lib/mysql | ---ROTA--- | /sys/block/sda/queue/rotational=1 | /sys/block/sdb/queue/rotational=1 | /sys/block/sdc/queue/rotational=1 | /sys/block/sdd/queue/rotational=1 | /sys/block/sde/queue/rotational=1 | ---LSBLK---]ï¼\x9Bå®¿ä¸»Get-PhysicalDisk[{"FriendlyName":"SAMSUNG MZVL21T0HCLR-00BH1","MediaType":"SSD","BusType":"NVMe","Size":1024209543168}]ï¼\x9Bä»\x8Bè´¨å\x88¤å®\x9A=SAMSUNG MZVL21T0HCLR-00BH1:SSD/NVMe / å®¹å\x99¨å\x86\x85[/dev/sde       ext4 1055762868 36316172 965743224   4% /var/lib/mysql | ---ROTA--- | /sys/block/sda/queue/rotational=1 | /sys/block/sdb/queue/rotational=1 | /sys/block/sdc/queue/rotational=1 | /sys/block/sdd/queue/rotational=1 | /sys/block/sde/queue/rotational=1 | ---LSBLK---]ï¼\x9Bå®¿ä¸»Get-PhysicalDisk[{"FriendlyName":"SAMSUNG MZVL21T0HCLR-00BH1","MediaType":"SSD","BusType":"NVMe","Size":1024209543168}]ï¼\x9Bä»\x8Bè´¨å\x88¤å®\x9A=SAMSUNG MZVL21T0HCLR-00BH1:SSD/NVMeï¼\x9Bè¯¥ç»\x84é\x87\x8Då¤\x8Dæµ\x8Bé\x87\x8Fæ \x87è®°ä¸ºä¸\x8Då\x8F¯æ¯\x94ï¼\x8Cä¸\x8Då\x81\x9Aæ±\x87æ\x80»å\x90\x88å¹¶'
+]
+
+== 各轮原始观测（attempts） ==
+R1 RH-20261218-0019-R1 SUCCEEDED clone=CLONE drop=43.1 base=1606.64 trough=913.95 recovery=1.7 ddlWaited=27146 mdlPeak=0 lockWaits=0 stmtMs=27146 wallMs=60274 sha=4b1f8406629e
+R2 RH-20261218-0019-R2 SUCCEEDED clone=CLONE drop=41.1 base=1468.34 trough=865.46 recovery=1.4 ddlWaited=26515 mdlPeak=0 lockWaits=0 stmtMs=26515 wallMs=59310 sha=4b1f8406629e
+R3 RH-20261218-0019-R3 SUCCEEDED clone=CLONE drop=44.4 base=1539.39 trough=855.41 recovery=1.8 ddlWaited=27083 mdlPeak=8 lockWaits=0 stmtMs=27083 wallMs=59009 sha=4b1f8406629e
+
+RESULT: INCOMPARABLE —— 协议正确拒绝汇总（stats=null），原始观测已全部列出

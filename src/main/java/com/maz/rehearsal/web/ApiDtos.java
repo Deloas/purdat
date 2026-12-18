@@ -13,7 +13,9 @@ public final class ApiDtos {
                                 // VS-2：可选单次覆盖克隆路径（CLONE|LOGICAL）；null 取 app.clone.method
                                 String cloneMethod,
                                 // VS-2：可选锁场景，目前支持 {"type":"MDL_LOCK_WAIT", ...}
-                                ScenarioRequest scenario) {}
+                                ScenarioRequest scenario,
+                                // VS-8：重复测量轮数（每轮独立克隆串行）；null 取默认 3，快速模式传 1，允许 1..5
+                                Integer repeat) {}
 
     /**
      * 演练场景参数。

@@ -36,6 +36,11 @@ const seed = ref<number | null>(42)
 const sqlMode = ref('')
 const declaredHash = ref('')
 const cloneMethod = ref<'' | 'CLONE' | 'LOGICAL'>('')
+// VS-8 重复测量：默认 3 轮（每轮独立克隆串行）；1 = 快速模式（等同历史单次运行）。
+// 服务端允许 1..5，越界会返回 400。
+const repeat = ref(3)
+const REPEAT_MIN = 1
+const REPEAT_MAX = 5
 const showAdvanced = ref(false)
 
 // VS-7 QPS_IMPACT 负载场景：默认关闭；开启后提交体携带真实 workload 参数，
@@ -96,6 +101,9 @@ const cloneOptions = [
   { value: 'CLONE', label: '强制物理克隆 CLONE', detail: 'CLONE LOCAL + 共享命名卷直写，适合较大库；前置条件不满足时不会自动降级' },
   { value: 'LOGICAL', label: '强制逻辑克隆 LOGICAL', detail: 'SHOW CREATE + 批量 INSERT，兼容性最好，大库较慢' },
 ] as const
+
+/** 重复轮数选项（与后端 MAX_REPEAT=5 对齐）。 */
+const repeatOptions = [1, 2, 3, 4, 5]
 
 function schedulePreview() {
   if (previewTimer !== undefined) window.clearTimeout(previewTimer)
@@ -175,6 +183,7 @@ async function onSubmit() {
       sqlMode: sqlMode.value.trim() || null,
       declaredSchemaHash: declaredHash.value.trim() || null,
       cloneMethod: cloneMethod.value || null,
+      repeat: repeat.value,
       scenario: workloadEnabled.value
         ? {
             type: 'QPS_IMPACT',
@@ -400,6 +409,25 @@ onBeforeUnmount(() => {
               </span>
             </label>
           </fieldset>
+
+          <fieldset class="clone-group repeat-group" data-testid="repeat-group">
+            <legend class="field-label">重复测量轮数（每轮全新独立克隆，严格串行）</legend>
+            <div class="repeat-row">
+              <select
+                id="repeat-select"
+                v-model.number="repeat"
+                class="text-input repeat-select"
+                data-testid="repeat-select"
+              >
+                <option v-for="n in repeatOptions" :key="n" :value="n">{{ n }} 轮{{ n === 1 ? '（快速模式）' : n === 3 ? '（默认）' : '' }}</option>
+              </select>
+              <span class="field-hint repeat-hint">
+                默认 3 轮：同一 ChangeSet / seed / 参数各跑一次全新一次性克隆，总耗时约为单轮的 N 倍；
+                选 1 走快速模式，行为与历史单次运行完全一致。n&lt;3 时报告只给中位数与区间、不给离散度结论；
+                跨轮指纹不一致会标记为不可比，不做静默合并。允许范围 {{ REPEAT_MIN }}–{{ REPEAT_MAX }}。
+              </span>
+            </div>
+          </fieldset>
         </section>
 
         <!-- VS-7 QPS_IMPACT 负载场景：开启后提交体携带真实 sysbench workload 参数 -->
@@ -458,7 +486,7 @@ onBeforeUnmount(() => {
             </p>
           </div>
           <p v-else class="field-hint">
-            关闭时提交不带 <code>scenario</code>，报告 03 节为真实空态（<code>workloadImpact=null</code>）。
+            关闭时提交不带 <code>scenario</code>，报告「QPS 影响」节为真实空态（<code>workloadImpact=null</code>）。
           </p>
         </section>
 
@@ -1031,6 +1059,30 @@ onBeforeUnmount(() => {
   font-size: var(--fs-caption);
   line-height: 1.6;
   color: var(--ink-3);
+}
+
+/* ---- VS-8 重复测量轮数 ---- */
+.repeat-group {
+  margin-top: var(--sp-3, 12px);
+}
+
+.repeat-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.repeat-select {
+  width: auto;
+  min-width: 168px;
+  flex: 0 0 auto;
+}
+
+.repeat-hint {
+  flex: 1 1 280px;
+  margin: 0;
+  line-height: 1.7;
 }
 
 /* ---- VS-7 负载开关面板 ---- */
