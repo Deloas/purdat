@@ -10,6 +10,7 @@ import {
   fmtMs,
   fmtBytes,
   fmtDateTime,
+  fmtMeasuredAt,
   fmtRatioPct,
 } from '../lib/format'
 
@@ -18,6 +19,7 @@ import StageTrack from '../components/StageTrack.vue'
 import ImpactChart from '../components/ImpactChart.vue'
 import StatementCard from '../components/StatementCard.vue'
 import RepeatSummary from '../components/RepeatSummary.vue'
+import ComparabilityNote from '../components/ComparabilityNote.vue'
 import StatusPill from '../components/StatusPill.vue'
 import EvidenceBlock from '../components/EvidenceBlock.vue'
 import CopyButton from '../components/CopyButton.vue'
@@ -340,8 +342,13 @@ onBeforeUnmount(stopPolling)
         <aside class="hero-aside" aria-label="报告元信息与判决状态">
           <dl>
             <div class="hero-meta-line">
-              <dt>生成时间</dt>
-              <dd class="num">{{ fmtDateTime(report.createdAt) }}</dd>
+              <dt>测量时刻</dt>
+              <dd class="num">
+                <template v-if="report.measurementContext?.measuredAt">
+                  {{ fmtMeasuredAt(report.measurementContext.measuredAt, report.measurementContext.zoneId) }}
+                </template>
+                <template v-else>{{ fmtDateTime(report.createdAt) }}（旧版未记录时区）</template>
+              </dd>
             </div>
             <div class="hero-meta-line">
               <dt>目标实例</dt>
@@ -379,6 +386,9 @@ onBeforeUnmount(stopPolling)
         </aside>
       </div>
     </section>
+
+    <!-- VS-9 测量时刻与可比性：新报告与历史单次 run 都必须呈现 -->
+    <ComparabilityNote :report="report" />
 
     <!-- 英雄指标行 -->
     <div class="shell" v-if="w">

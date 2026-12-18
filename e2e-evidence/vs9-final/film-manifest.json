@@ -1,0 +1,63 @@
+{
+  "runCode": "RH-20261218-0002",
+  "video": "videos/vs9-final-repeat3-1440.webm",
+  "totalSec": 144.37,
+  "requiredCoverage": [
+    {
+      "key": "comparability",
+      "shot": "02-comparability.png",
+      "selector": ".cmp-scope",
+      "desc": "测量时刻（含时区）+ 批次父 runCode + 批次内可比声明",
+      "atSec": 9.35
+    },
+    {
+      "key": "qps_curve",
+      "shot": "03-impact-curve.png",
+      "selector": "#sec-impact .chart-svg",
+      "desc": "QPS 掉点曲线 + 谷底/跌幅/恢复标注",
+      "atSec": 24.51
+    },
+    {
+      "key": "inplace_rebuild",
+      "shot": "05-algo-stage.png",
+      "selector": "#sec-statements .statement",
+      "desc": "INPLACE_REBUILD 药丸与展开 stage 序列同框",
+      "atSec": 52.42
+    },
+    {
+      "key": "stage_evidence",
+      "shot": "07-stage-full.png",
+      "selector": "details.stage-seq .stage-seq__item",
+      "desc": "全部 stage 条目元素截图（条数绑 JSON）",
+      "atSec": null
+    },
+    {
+      "key": "repeat_summary",
+      "shot": "10-repeat-stats.png",
+      "selector": "#sec-repeat .repeat__block",
+      "desc": "三次重复：原始观测 + 中位数/最小/最大/极差",
+      "atSec": 119.21
+    }
+  ],
+  "shots": [
+    "00-entry.png",
+    "01-hero.png",
+    "02-comparability.png",
+    "03-impact-curve.png",
+    "04-statement.png",
+    "05-algo-stage.png",
+    "06-stage-mid.png",
+    "07-stage-full.png",
+    "07-stage-tail.png",
+    "08-repeat-top.png",
+    "09-repeat-attempts.png",
+    "10-repeat-stats.png",
+    "11-environment.png",
+    "legacy-fallback.png"
+  ],
+  "checklist": {
+    "pass": 81,
+    "total": 81
+  },
+  "windowVerdict": "USABLE_WITH_CAVEATS"
+}

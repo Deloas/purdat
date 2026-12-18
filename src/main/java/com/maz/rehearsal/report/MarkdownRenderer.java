@@ -17,6 +17,8 @@ public class MarkdownRenderer {
         sb.append("　判决可用性：**").append(r.verdictStatus()).append("**\n");
         sb.append("- 生成时间：").append(r.createdAt()).append("\n\n");
 
+        appendMeasurementContext(sb, r);
+
         if (r.batch() != null) {
             sb.append("## 批次结论\n\n");
             if (r.batch().failedSeq() != null) {
@@ -357,8 +359,52 @@ public class MarkdownRenderer {
     }
 
     /**
+     * VS-9 测量时刻与可比性标注。新报告读 measurementContext；
+     * VS-9 之前的历史 JSON 该字段为 null，走诚实兜底：时间戳按原始字面值展示并注明未记录时区，
+     * 批次标识退化为自身 runCode，仍明确给出「不与其他时段/批次比较」的声明。
+     */
+    private void appendMeasurementContext(StringBuilder sb, Report r) {
+        sb.append("## 测量时刻与可比性\n\n");
+        Report.MeasurementContext mc = r.measurementContext();
+        if (mc != null) {
+            sb.append("- 测量时刻：**").append(nullToDash(mc.measuredAt())).append("**");
+            if (mc.zoneId() != null && !mc.zoneId().isBlank()) {
+                sb.append("（时区 ").append(mc.zoneId()).append("）");
+            }
+            sb.append("\n");
+            sb.append("- 批次标识：**").append(nullToDash(mc.batchId())).append("**");
+            if (mc.parentRunCode() != null && !mc.parentRunCode().isBlank()) {
+                sb.append("（父 runCode：").append(mc.parentRunCode());
+                if (mc.repeatIndex() != null) {
+                    sb.append("；本报告为第 ").append(mc.repeatIndex());
+                    if (mc.repeatCount() != null) {
+                        sb.append("/").append(mc.repeatCount());
+                    }
+                    sb.append(" 轮子 run：").append(r.runCode());
+                }
+                sb.append("）");
+            } else if (mc.repeatCount() != null && mc.repeatCount() > 1) {
+                sb.append("（重复测量父报告，共 ").append(mc.repeatCount()).append(" 轮）");
+            } else {
+                sb.append("（单次运行，批次即其自身 runCode）");
+            }
+            sb.append("\n\n");
+            sb.append("> ").append(mc.notice() == null
+                    ? Report.MeasurementContext.SINGLE_NOTICE : mc.notice()).append("\n\n");
+            return;
+        }
+        // 历史报告（VS-9 之前落盘）：不伪造时区与批次关系
+        sb.append("- 测量时刻：**").append(nullToDash(r.createdAt()))
+                .append("**（旧版报告未在该字段记录 UTC 偏移，按报告原始字面值展示）\n");
+        sb.append("- 批次标识：**").append(r.runCode())
+                .append("**（历史单次运行，无重复批次信息）\n\n");
+        sb.append("> ").append(Report.MeasurementContext.SINGLE_NOTICE).append("\n\n");
+    }
+
+    /**
      * VS-8 重复测量节：先逐轮列出真实原始观测，再给汇总统计；
      * 两个小标题明确区分「单次实测」与「计算统计量」，n&lt;3 不输出离散度结论。
+     * VS-9：节首输出批次标识、批次起止时刻（含时区）与「仅批次内可比」声明。
      */
     private void appendRepeatMeasurement(StringBuilder sb, Report.RepeatMeasurement rm) {
         if (rm == null) {
@@ -366,6 +412,17 @@ public class MarkdownRenderer {
         }
         sb.append("## 重复测量（独立克隆 ×").append(rm.requestedRepeats()).append("）\n\n");
         sb.append("> ").append(rm.statisticBasis()).append("\n\n");
+        // VS-9：批次身份与测量时刻（含时区），把三次重复锚定为同一批次内的连续测量
+        sb.append("- 批次标识（父 runCode）：**").append(nullToDash(rm.batchId())).append("**\n");
+        sb.append("- 批次测量窗口：").append(nullToDash(rm.batchStartedAt()))
+                .append(" → ").append(nullToDash(rm.batchFinishedAt()));
+        if (rm.zoneId() != null && !rm.zoneId().isBlank()) {
+            sb.append("（时区 ").append(rm.zoneId()).append("）");
+        }
+        sb.append("\n");
+        if (rm.comparabilityNotice() != null && !rm.comparabilityNotice().isBlank()) {
+            sb.append("- 可比性声明：").append(rm.comparabilityNotice()).append("\n");
+        }
         sb.append("- 请求轮数：**").append(rm.requestedRepeats())
                 .append("**；完成轮数：").append(rm.completedRepeats())
                 .append("；有效样本 n=**").append(rm.sampleCount()).append("**\n");
@@ -382,13 +439,14 @@ public class MarkdownRenderer {
         sb.append("\n");
 
         sb.append("### 各轮原始观测（单次实测，非汇总值）\n\n");
-        sb.append("| 轮 | runCode | 状态 | 跌幅% | 基线 QPS | 谷底 QPS | 恢复 s | DDL 等待 ms | MDL 峰值 |\n");
-        sb.append("|---|---|---|---|---|---|---|---|---|\n");
+        sb.append("| 轮 | runCode | 状态 | 测量时刻 | 跌幅% | 基线 QPS | 谷底 QPS | 恢复 s | DDL 等待 ms | MDL 峰值 |\n");
+        sb.append("|---|---|---|---|---|---|---|---|---|---|\n");
         for (Report.RepeatAttempt a : rm.attempts()) {
             java.util.Map<String, java.math.BigDecimal> m = a.metrics();
             sb.append("| ").append(a.index())
                     .append(" | ").append(nullToDash(a.runCode()))
                     .append(" | ").append(nullToDash(a.status()))
+                    .append(" | ").append(nullToDash(a.measuredAt()))
                     .append(" | ").append(metric(m, RepeatAggregator.DROP_PCT))
                     .append(" | ").append(metric(m, RepeatAggregator.BASELINE_QPS))
                     .append(" | ").append(metric(m, RepeatAggregator.TROUGH_QPS))

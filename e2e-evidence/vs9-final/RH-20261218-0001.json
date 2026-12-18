@@ -1,0 +1,1023 @@
+{
+  "runCode": "RH-20261218-0001",
+  "status": "SUCCEEDED",
+  "currentStage": "第 3/3 轮 · 生成报告",
+  "queuedReason": null,
+  "stageTrack": [
+    {
+      "code": "START_CONTAINER",
+      "label": "起临时实例（CLONE）",
+      "status": "OK",
+      "durationMs": 3243
+    },
+    {
+      "code": "PHYSICAL_CLONE",
+      "label": "CLONE LOCAL 物理克隆（128315671 B，含固定税）",
+      "status": "OK",
+      "durationMs": 604
+    },
+    {
+      "code": "DATADIR_PREPARE",
+      "label": "清 auto.cnf/pid/sock（共享卷直写，无宿主中转）",
+      "status": "OK",
+      "durationMs": 469
+    },
+    {
+      "code": "VERIFY",
+      "label": "ANALYZE + 校验（COUNT/CHECKSUM）",
+      "status": "OK",
+      "durationMs": 178
+    },
+    {
+      "code": "EXECUTE",
+      "label": "顺序执行 1 条",
+      "status": "OK",
+      "durationMs": 35290
+    },
+    {
+      "code": "AGGREGATE",
+      "label": "生成报告",
+      "status": "OK",
+      "durationMs": 1
+    }
+  ],
+  "report": {
+    "schemaVersion": "0.1",
+    "runCode": "RH-20261218-0001",
+    "status": "SUCCEEDED",
+    "conclusionLevel": "MEASURED",
+    "verdictStatus": "AVAILABLE",
+    "createdAt": "2026-12-18T09:45:43.941",
+    "changeSet": {
+      "sourceType": "PASTE",
+      "sourceRef": "paste",
+      "targetRef": "local-docker-80",
+      "statementCount": 1,
+      "declaredSchemaHash": null,
+      "baselineSchemaHash": "2cee380c0945abb5360199963ec930c0fa21fe1e8e998326a2c283851cd0eb79",
+      "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+      "seed": 42
+    },
+    "environment": {
+      "mysqlVersion": "8.0.46",
+      "versionComment": "MySQL Community Server - GPL",
+      "bufferPoolBytes": 536870912,
+      "flushMethod": "fsync",
+      "ioCapacity": 200,
+      "changeBuffering": "all",
+      "disk": "docker-desktop/WSL2 overlayfs, 未独立标定",
+      "cloneMethod": "CLONE",
+      "fingerprintComplete": true,
+      "missingFields": []
+    },
+    "clone": {
+      "mode": "FULL",
+      "rowsCloned": 100000,
+      "dataBytes": 8929280,
+      "indexBytes": 5816320,
+      "tableToPoolRatio": 0.0274658203125,
+      "durationMs": 4318,
+      "verify": {
+        "countMatch": true,
+        "checksumMatch": true
+      },
+      "startContainerMs": 3035,
+      "logicalCloneMs": 0,
+      "verifyMs": 175,
+      "requestedMethod": "CLONE",
+      "actualMethod": "CLONE",
+      "fallbackReason": null,
+      "physicalCloneMs": 760,
+      "physicalCloneBytes": 128315671,
+      "datadirPrepareMs": 348
+    },
+    "drift": {
+      "detected": false,
+      "note": "未提供声明基线 hash，跳过漂移比对"
+    },
+    "load": {
+      "source": "NONE",
+      "concurrency": null,
+      "mix": null
+    },
+    "batch": {
+      "stopOnFailure": true,
+      "total": 1,
+      "applied": 1,
+      "failedSeq": null,
+      "skipped": 0,
+      "halfApplied": false,
+      "warning": null
+    },
+    "statements": [
+      {
+        "seq": 1,
+        "rawSql": "ALTER TABLE exp3.orders FORCE",
+        "object": {
+          "schema": "exp3",
+          "name": "orders"
+        },
+        "ddlType": "ALTER_OTHER",
+        "parse": {
+          "status": "OK",
+          "parser": "REGEX+JSQLPARSER",
+          "issues": []
+        },
+        "execution": {
+          "status": "APPLIED",
+          "elapsedClientMs": 21005,
+          "errno": null,
+          "sqlstate": null,
+          "errorMessageRaw": null,
+          "lockWaitTimeoutS": 30
+        },
+        "reconstruction": {
+          "rebuilt": "YES",
+          "actualAlgorithm": "INPLACE_REBUILD",
+          "judgementStatus": "AVAILABLE",
+          "unavailableReasons": [],
+          "tableId": {
+            "before": "1075",
+            "after": "1082",
+            "aggregatedPartitions": false
+          },
+          "stageEvents": [
+            "stage/sql/altering table",
+            "stage/innodb/alter table (read PK and internal sort)",
+            "stage/innodb/alter table (read PK and internal sort)",
+            "stage/innodb/alter table (read PK and internal sort)",
+            "stage/innodb/alter table (read PK and internal sort)",
+            "stage/innodb/alter table (merge sort)",
+            "stage/innodb/alter table (merge sort)",
+            "stage/innodb/alter table (insert)",
+            "stage/innodb/alter table (end)",
+            "stage/innodb/alter table (read PK and internal sort)",
+            "stage/innodb/alter table (end)",
+            "stage/innodb/alter table (read PK and internal sort)",
+            "stage/innodb/alter table (merge sort)",
+            "stage/innodb/alter table (insert)",
+            "stage/innodb/alter table (end)",
+            "stage/innodb/alter table (read PK and internal sort)",
+            "stage/innodb/alter table (merge sort)",
+            "stage/innodb/alter table (insert)",
+            "stage/innodb/alter table (end)",
+            "stage/innodb/alter table (read PK and internal sort)",
+            "stage/innodb/alter table (merge sort)",
+            "stage/innodb/alter table (insert)",
+            "stage/innodb/alter table (end)",
+            "stage/innodb/alter table (end)",
+            "stage/innodb/alter table (end)",
+            "stage/innodb/alter table (end)",
+            "stage/innodb/alter table (log apply table)",
+            "stage/sql/committing alter table to storage engine",
+            "stage/innodb/alter table (end)",
+            "stage/innodb/alter table (log apply table)"
+          ],
+          "probe": {
+            "instant": {
+              "supported": false,
+              "errno": 1845,
+              "message": "ALGORITHM=INSTANT is not supported for this operation. Try ALGORITHM=COPY/INPLACE."
+            },
+            "inplaceLockNone": {
+              "supported": true,
+              "errno": null,
+              "message": null
+            },
+            "copy": {
+              "supported": true,
+              "errno": null,
+              "message": null
+            }
+          }
+        },
+        "lock": {
+          "blockedMs": null,
+          "mdlPeakQueue": null,
+          "mdlCurveRef": null
+        },
+        "performance": {
+          "qpsAvg": null,
+          "qpsMin": null,
+          "p50Ms": null,
+          "p99Ms": null
+        },
+        "binlog": {
+          "ddlSelfBytes": 1915764,
+          "concurrentDmlBytes": null,
+          "positionBefore": "binlog.000001:4364",
+          "positionAfter": "binlog.000001:1920128"
+        },
+        "reversibility": {
+          "clazz": "REVERSIBLE_REBUILD",
+          "reversible": true,
+          "truncatedRowsEstimate": null,
+          "truncationProbeSql": null,
+          "warnings": []
+        },
+        "staticPrecheck": {
+          "expectedAlgorithm": null,
+          "ruleVersion": "mvp-0.1",
+          "matchObserved": null
+        }
+      }
+    ],
+    "timeline": [],
+    "fingerprint": {
+      "sha256": "4b1f8406629e29bfbb4248fcfda1b935461f0e5c42fe390d10e4a2b88cfe5007",
+      "reproduceCommand": "rehearse --run RH-20261218-0001 --seed 42"
+    },
+    "markdown": "# 数据库变更预演报告 RH-20261218-0001\n\n- 编排状态：**SUCCEEDED**　结论级别：**MEASURED**　判决可用性：**AVAILABLE**\n- 生成时间：2026-12-18T09:45:43.941\n\n## 测量时刻与可比性\n\n- 测量时刻：**2026-12-18T17:48:00.4826926+08:00**（时区 Asia/Shanghai）\n- 批次标识：**RH-20261218-0001**（重复测量父报告，共 3 轮）\n\n> 本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并。\n\n## 批次结论\n\n> 全部 1 条语句在克隆实例执行成功。\n\n总计 1 · 已生效 1 · 失败 #- · 跳过 0\n\n## 重复测量（独立克隆 ×3）\n\n> 每轮为独立一次性克隆实例，同一 ChangeSet/seed/参数串行执行；中位数、区间与样本标准差均由各轮真实观测计算（样本标准差分母 n-1），属于汇总统计而非任何一次实测；n<3 时不输出离散度结论。\n\n- 批次标识（父 runCode）：**RH-20261218-0001**\n- 批次测量窗口：2026-12-18T17:45:43.915+08:00 → 2026-12-18T17:48:00.478827+08:00（时区 Asia/Shanghai）\n- 可比性声明：本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并。\n- 请求轮数：**3**；完成轮数：3；有效样本 n=**3**\n- 跨轮指纹可比性：**COMPARABLE**\n\n### 各轮原始观测（单次实测，非汇总值）\n\n| 轮 | runCode | 状态 | 测量时刻 | 跌幅% | 基线 QPS | 谷底 QPS | 恢复 s | DDL 等待 ms | MDL 峰值 |\n|---|---|---|---|---|---|---|---|---|---|\n| 1 | RH-20261218-0001-R1 | SUCCEEDED | 2026-12-18T17:46:30.5623122+08:00 | 98.7 | 1587.41 | 19.9 | — | 21005 | 0 |\n| 2 | RH-20261218-0001-R2 | SUCCEEDED | 2026-12-18T17:47:15.7220109+08:00 | 98.8 | 1670.3 | 19.86 | — | 20506 | 0 |\n| 3 | RH-20261218-0001-R3 | SUCCEEDED | 2026-12-18T17:48:00.478827+08:00 | 98.8 | 1609.09 | 19.76 | — | 20837 | 0 |\n\n### 汇总统计（由各轮真实观测计算，非任何一次实测）\n\n| 指标 | n | 中位数 | 区间 min–max | 极差 | 样本标准差 | 离散度判定 |\n|---|---|---|---|---|---|---|\n| 基线 QPS | 3 | 1609.09 | 1587.41 – 1670.3 | 82.89 | 42.9873 | 已评估（n≥3） |\n| QPS 跌幅 (%) | 3 | 98.8 | 98.7 – 98.8 | 0.1 | 0.0577 | 已评估（n≥3） |\n| 谷底 QPS | 3 | 19.86 | 19.76 – 19.9 | 0.14 | 0.0721 | 已评估（n≥3） |\n| MDL 峰值排队 | 3 | 0 | 0 – 0 | 0 | 0 | 已评估（n≥3） |\n| DDL 客户端等待 (ms) | 3 | 20837 | 20506 – 21005 | 499 | 253.8983 | 已评估（n≥3） |\n| 语句客户端耗时 (ms) | 3 | 20837 | 20506 – 21005 | 499 | 253.8983 | 已评估（n≥3） |\n| 单轮总耗时 (ms) | 3 | 43213 | 42969 – 44749 | 1780 | 964.9898 | 已评估（n≥3） |\n| 锁等待峰值 | 3 | 0 | 0 – 0 | 0 | 0 | 已评估（n≥3） |\n\n\n## 环境与指纹\n\n| 项 | 值 |\n|---|---|\n| MySQL | 8.0.46 MySQL Community Server - GPL |\n| cloneMethod | CLONE |\n| bufferPool | 536870912 B |\n| flushMethod / ioCapacity / changeBuffering | fsync / 200 / all |\n| disk | docker-desktop/WSL2 overlayfs, 未独立标定 |\n| sql_mode | `ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION` |\n| seed | 42 |\n| baseline hash | `2cee380c0945abb5360199963ec930c0fa21fe1e8e998326a2c283851cd0eb79` |\n\n## 克隆\n\n- 克隆模式：请求 **CLONE** → 实际 **CLONE**\n- 行数：100000；落地 data/index：8929280 / 5816320 B；tableToPoolRatio=0.0275\n- 耗时：总 4318 ms（起实例 3035 / CLONE LOCAL 760 ms / 克隆体积 128315671 B（CLONE LOCAL 物理拷贝字节，含系统表空间等固定开销，不含 binlog/redo；固定开销随版本与配置变化，不在此写死区间） / 副本清理(auto.cnf/pid/sock) 348 ms / 校验 175）\n- 校验：countMatch=true，checksumMatch=true\n\n## 执行前长事务预检（innodb_trx）\n\n- 状态：**CLEAN**；阈值 3 s；命中=false；DDL 阻断=false；演练夹具=false\n- 警告：innodb_trx 无持续 >= 3s 的事务\n\n## QPS 影响测量（VS-3）\n\n- 结论级别：**MEASURED**；负载源：SYSBENCH / orders_read_write；sysbench 1.0.17\n\n> DDL 已执行（客户端耗时 21005 ms）。QPS 从 1587.41 掉到 19.9（-98.7%），恢复用了 >0（观察窗结束仍未达到恢复判据） 秒。\n\n### 复现参数\n\n| 项 | 值 |\n|---|---|\n| image | `severalnines/sysbench:latest` |\n| threads（并发度） | 8 |\n| duration / warmup / reportInterval | 20 s / 10 s / 1 s |\n| tables / tableSize / seed | 1 / 100000 / 42 |\n| 目标 | `exp3`.`orders`（语句 #1） |\n| 恢复判据 | DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90% |\n\n运行命令：\n\n```bash\nrun --rm --network rhbench-rh-20261218-0001-r1 --name rh-sb-rh-20261218-0001-r1 -v C:/Users/demo/AppData/Local/Temp/rh-orders_read_write.lua:/workload/orders_read_write.lua:ro severalnines/sysbench:latest sysbench /workload/orders_read_write.lua --db-driver=mysql --mysql-host=rh-run-rh-20261218-0001-r1 --mysql-port=3306 --mysql-user=sb --mysql-password=rhbench --mysql-db=exp3 --table-size=100000 --threads=8 --time=20 --report-interval=1 --rand-seed=42 --percentile=99 --histogram=on run\n```\n\n造数命令：\n\n```bash\n(custom script: no prepare step; orders pre-existing in clone)\n```\n\n### 性能指纹（六项必需）\n\n| 字段 | 值 |\n|---|---|\n| MySQL 版本 | 8.0.46 |\n| innodb_buffer_pool_size | 536870912 B |\n| innodb_flush_method | fsync |\n| innodb_io_capacity | 200 |\n| 磁盘类型/取证 | 容器内[/dev/sde ext4 /var/lib/mysql | ---ROTA--- | /sys/block/sda/queue/rotational=1 | /sys/block/sdb/queue/rotational=1 | /sys/block/sdc/queue/rotational=1 | /sys/block/sdd/queue/rotational=1 | /sys/block/sde/queue/rotational=1 | ---LSBLK---]；宿主Get-PhysicalDisk[{\"FriendlyName\":\"SAMSUNG MZVL21T0HCLR-00BH1\",\"MediaType\":\"SSD\",\"BusType\":\"NVMe\",\"Size\":1024209543168}]；介质判定=SAMSUNG MZVL21T0HCLR-00BH1:SSD/NVMe |\n| 并发度 concurrency | 8 |\n| 完整性 | **齐全**；missing=[] |\n\n磁盘取证命令：`docker exec rh-run-rh-20261218-0001-r1 sh -c 'df -T /var/lib/mysql | tail -n 1; echo ---ROTA---; for f in /sys/block/sd*/queue/rotational /sys/block/vd*/queue/rotational /sys/block/nvme*/queue/rotational; do [ -f $f ] && echo $f=$(cat $f); done; echo ---LSBLK---; lsblk -dn -o NAME,ROTA,TYPE 2>/dev/null || true' ; powershell.exe -NoProfile -Command \"Get-PhysicalDisk | Select-Object FriendlyName,MediaType,BusType,Size | ConvertTo-Json -Compress\"`\n\n### DDL 窗口与关键指标\n\n| 项 | 值 |\n|---|---|\n| DDL 窗口 offset | 10136 → 31147 ms；客户端等待 21005 ms |\n| 是否获锁并执行 | **是**；lock_wait_timeout 上限 30 s |\n| errno / SQLSTATE | — / — |\n| baselineQps（DDL 前中位数，服务端 Com_* 差分） | 1587.41 |\n| troughQps（窗口谷底，服务端 Com_* 差分） | 19.9 |\n| dropPct | 98.7% |\n| recovered / recoverySeconds | false / — |\n| P99 延迟 前/窗口峰值/后（sysbench 秒级） | 38.94 / 69.29 / — ms |\n| 全程 P95 / P99（sysbench 末段，P95 可能为直方图近似） | 41.104 / 53.85 ms |\n| 峰值 连接/运行线程/MDL PENDING/锁等待 | 11 / 11 / 0 / 0 |\n\n### 服务端秒级时序（SHOW GLOBAL STATUS 差分；DDL 窗口行加粗）\n\n| offsetMs | QPS | TPS | conn | running | MDL pending | lock waits |\n|---|---|---|---|---|---|---|\n| 1024 | — | — | 11 | 10 | 0 | 0 |\n| 2015 | 1535.8224016145307 | 1281.5338042381434 | 11 | 10 | 0 | 0 |\n| 3026 | 1655.7863501483682 | 1381.8001978239367 | 11 | 10 | 0 | 0 |\n| 4027 | 1587.4125874125875 | 1325.674325674326 | 11 | 10 | 0 | 0 |\n| 5012 | 1848.7309644670052 | 1527.9187817258883 | 11 | 6 | 0 | 0 |\n| 6022 | 1336.6336633663366 | 1101.980198019802 | 11 | 8 | 0 | 0 |\n| 7013 | 1669.021190716448 | 1373.3602421796165 | 11 | 9 | 0 | 0 |\n| 8019 | 1674.9502982107356 | 1387.6739562624255 | 11 | 10 | 0 | 0 |\n| 9019 | 1494 | 1204 | 11 | 10 | 0 | 0 |\n| 10013 | 1519.1146881287727 | 1240.4426559356136 | 11 | 9 | 0 | 0 |\n| **11026** | **988.1539980256664** | **808.4896347482726** | **11** | **10** | **0** | **0** |\n| **12017** | **1078.7083753784057** | **893.037336024218** | **11** | **11** | **0** | **0** |\n| **13025** | **1191.468253968254** | **991.0714285714286** | **11** | **11** | **0** | **0** |\n| **14021** | **1056.2248995983937** | **848.3935742971887** | **11** | **11** | **0** | **0** |\n| **15019** | **1218.436873747495** | **1009.0180360721442** | **11** | **11** | **0** | **0** |\n| **16016** | **1074.2226680040121** | **872.6178535606821** | **11** | **11** | **0** | **0** |\n| **17015** | **1141.1411411411411** | **937.9379379379379** | **11** | **11** | **0** | **0** |\n| **18027** | **1194.6640316205533** | **970.3557312252964** | **11** | **11** | **0** | **0** |\n| **19027** | **1069** | **867** | **11** | **11** | **0** | **0** |\n| **20027** | **1099** | **904** | **11** | **11** | **0** | **0** |\n| **21018** | **762.8657921291625** | **616.5489404641776** | **3** | **3** | **0** | **0** |\n| **22023** | **19.900497512437813** | **0** | **3** | **3** | **0** | **0** |\n| **23019** | **20.080321285140563** | **0** | **3** | **3** | **0** | **0** |\n| **24027** | **20.833333333333332** | **0** | **3** | **3** | **0** | **0** |\n| **25022** | **21.105527638190956** | **0** | **3** | **3** | **0** | **0** |\n| **26019** | **20.060180541624874** | **0** | **3** | **3** | **0** | **0** |\n| **27017** | **20.04008016032064** | **0** | **3** | **3** | **0** | **0** |\n| **28022** | **19.900497512437813** | **0** | **3** | **3** | **0** | **0** |\n| **29019** | **20.060180541624874** | **0** | **3** | **3** | **0** | **0** |\n| **30015** | **20.080321285140563** | **0** | **3** | **3** | **0** | **0** |\n| **31016** | **19.980019980019982** | **0** | **3** | **3** | **0** | **0** |\n\n### sysbench 客户端 interval（P99）\n\n| s | tps | qps | P99 ms | err/s |\n|---|---|---|---|---|\n| 1 | 1309.15 | 4196.06 | 47.47 | 0 |\n| 2 | 1383.31 | 4414.98 | 38.94 | 0 |\n| 3 | 1314.23 | 4201.74 | 38.94 | 0 |\n| 4 | 1438.98 | 4608.94 | 36.89 | 0 |\n| 5 | 1231.86 | 3949.55 | 92.42 | 0 |\n| 6 | 1306.14 | 4204.46 | 41.85 | 0 |\n| 7 | 1421.94 | 4554.82 | 34.33 | 0 |\n| 8 | 1256.88 | 4045.6 | 33.72 | 0 |\n| 9 | 1215.15 | 3935.48 | 38.94 | 0 |\n| 10 | 906.86 | 2917.56 | 57.87 | 0 |\n| 11 | 896.13 | 2848.42 | 69.29 | 0 |\n| 12 | 962.96 | 3068.86 | 57.87 | 0 |\n| 13 | 895.05 | 2873.15 | 58.92 | 0 |\n| 14 | 1021.95 | 3258.84 | 53.85 | 0 |\n| 15 | 822.07 | 2640.22 | 61.08 | 0 |\n| 16 | 989.96 | 3161.88 | 49.21 | 0 |\n| 17 | 934.93 | 2999.78 | 56.84 | 0 |\n| 18 | 899.07 | 2881.22 | 61.08 | 0 |\n| 19 | 895.63 | 2872.81 | 56.84 | 0 |\n| 20 | 951.36 | 3040.14 | 57.87 | 0 |\n\n### 口径与注意事项\n\n- 服务端 QPS=Δ(Com_select+Com_insert+Com_update+Com_delete+Com_replace)、TPS=Δ(Com_commit+Com_rollback)，来自 SHOW GLOBAL STATUS（MySQL 8.0 的 performance_schema.global_status 不含 Com_* 计数器）；采样器自身约 2 次 Com_select/秒（MDL/锁等待查询），对 QPS 有 ≤2 的微污染；该口径与 sysbench 客户端 qps（含 BEGIN/COMMIT 等 other 语句）不同，两列不可直接互换\n- 客户端 P99 interval 与 DDL 窗口按秒级时钟对齐，容器/线程启动引入 ≤2s 偏移\n- 1 个服务端采样点不完整（对应指标为 null，未补零）\n- P95 由 sysbench histogram 桶累计近似（桶上界粒度）；P99=99 为末段显式统计行，非近似\n\n<details><summary>sysbench 原始输出</summary>\n\n```text\nsysbench 1.0.17 (using bundled LuaJIT 2.1.0-beta2)\n\nRunning the test with following options:\nNumber of threads: 8\nReport intermediate results every 1 second(s)\nInitializing random number generator from seed (42).\n\n\nInitializing worker threads...\n\nThreads started!\n\n[ 1s ] thds: 8 tps: 1309.15 qps: 4196.06 (r/w/o: 1316.14/253.64/2626.28) lat (ms,99%): 47.47 err/s: 0.00 reconn/s: 0.00\n[ 2s ] thds: 8 tps: 1383.31 qps: 4414.98 (r/w/o: 1384.31/264.06/2766.61) lat (ms,99%): 38.94 err/s: 0.00 reconn/s: 0.00\n[ 3s ] thds: 8 tps: 1314.23 qps: 4201.74 (r/w/o: 1314.23/259.05/2628.46) lat (ms,99%): 38.94 err/s: 0.00 reconn/s: 0.00\n[ 4s ] thds: 8 tps: 1438.98 qps: 4608.94 (r/w/o: 1437.98/294.00/2876.96) lat (ms,99%): 36.89 err/s: 0.00 reconn/s: 0.00\n[ 5s ] thds: 8 tps: 1231.86 qps: 3949.55 (r/w/o: 1232.86/251.97/2464.72) lat (ms,99%): 92.42 err/s: 0.00 reconn/s: 0.00\n[ 6s ] thds: 8 tps: 1306.14 qps: 4204.46 (r/w/o: 1306.14/286.03/2612.29) lat (ms,99%): 41.85 err/s: 0.00 reconn/s: 0.00\n[ 7s ] thds: 8 tps: 1421.94 qps: 4554.82 (r/w/o: 1421.94/288.99/2843.89) lat (ms,99%): 34.33 err/s: 0.00 reconn/s: 0.00\n[ 8s ] thds: 8 tps: 1256.88 qps: 4045.60 (r/w/o: 1252.88/281.97/2510.75) lat (ms,99%): 33.72 err/s: 0.00 reconn/s: 0.00\n[ 9s ] thds: 8 tps: 1215.15 qps: 3935.48 (r/w/o: 1219.15/283.03/2433.30) lat (ms,99%): 38.94 err/s: 0.00 reconn/s: 0.00\n[ 10s ] thds: 8 tps: 906.86 qps: 2917.56 (r/w/o: 906.86/196.97/1813.73) lat (ms,99%): 57.87 err/s: 0.00 reconn/s: 0.00\n[ 11s ] thds: 8 tps: 896.13 qps: 2848.42 (r/w/o: 894.13/163.02/1791.26) lat (ms,99%): 69.29 err/s: 0.00 reconn/s: 0.00\n[ 12s ] thds: 8 tps: 962.96 qps: 3068.86 (r/w/o: 964.95/176.99/1926.91) lat (ms,99%): 57.87 err/s: 0.00 reconn/s: 0.00\n[ 13s ] thds: 8 tps: 895.05 qps: 2873.15 (r/w/o: 895.05/188.01/1790.09) lat (ms,99%): 58.92 err/s: 0.00 reconn/s: 0.00\n[ 14s ] thds: 8 tps: 1021.95 qps: 3258.84 (r/w/o: 1021.95/192.99/2043.90) lat (ms,99%): 53.85 err/s: 0.00 reconn/s: 0.00\n[ 15s ] thds: 8 tps: 822.07 qps: 2640.22 (r/w/o: 822.07/174.01/1644.14) lat (ms,99%): 61.08 err/s: 0.00 reconn/s: 0.00\n[ 16s ] thds: 8 tps: 989.96 qps: 3161.88 (r/w/o: 989.96/191.99/1979.93) lat (ms,99%): 49.21 err/s: 0.00 reconn/s: 0.00\n[ 17s ] thds: 8 tps: 934.93 qps: 2999.78 (r/w/o: 934.93/194.99/1869.87) lat (ms,99%): 56.84 err/s: 0.00 reconn/s: 0.00\n[ 18s ] thds: 8 tps: 899.07 qps: 2881.22 (r/w/o: 899.07/184.01/1798.14) lat (ms,99%): 61.08 err/s: 0.00 reconn/s: 0.00\n[ 19s ] thds: 8 tps: 895.63 qps: 2872.81 (r/w/o: 895.63/185.92/1791.26) lat (ms,99%): 56.84 err/s: 0.00 reconn/s: 0.00\n[ 20s ] thds: 8 tps: 951.36 qps: 3040.14 (r/w/o: 950.36/187.07/1902.72) lat (ms,99%): 57.87 err/s: 0.00 reconn/s: 0.00\nLatency histogram (values are in milliseconds)\n       value  ------------- distribution ------------- count\n       0.078 |                                         1\n       0.095 |                                         1\n       0.160 |                                         2\n       0.166 |                                         2\n       0.169 |*                                        10\n       0.172 |***                                      35\n       0.176 |*******                                  74\n       0.179 |************                             119\n       0.182 |*********                                92\n       0.185 |***********                              110\n       0.189 |**********                               106\n       0.192 |**********                               99\n       0.196 |*********                                94\n       0.199 |*********                                88\n       0.203 |**********                               98\n       0.206 |**********                               98\n       0.210 |********                                 83\n       0.214 |*******                                  76\n       0.218 |********                                 85\n       0.222 |******                                   61\n       0.226 |********                                 85\n       0.230 |********                                 86\n       0.234 |*******                                  75\n       0.238 |********                                 84\n       0.243 |*******                                  69\n       0.247 |*********                                89\n       0.252 |********                                 80\n       0.256 |*********                                90\n       0.261 |******                                   66\n       0.266 |**********                               97\n       0.270 |*********                                90\n       0.275 |***********                              112\n       0.280 |***********                              110\n       0.285 |*************                            135\n       0.291 |************                             125\n       0.296 |***************                          155\n       0.301 |**************                           141\n       0.307 |**************                           138\n       0.312 |****************                         167\n       0.318 |******************                       184\n       0.324 |*******************                      194\n       0.330 |*******************                      190\n       0.336 |********************                     204\n       0.342 |**********************                   220\n       0.348 |*************************                251\n       0.354 |**************************               261\n       0.361 |***********************                  237\n       0.367 |***************************              272\n       0.374 |***************************              273\n       0.381 |**************************               263\n       0.388 |****************************             280\n       0.395 |*****************************            300\n       0.402 |*******************************          316\n       0.409 |********************************         322\n       0.417 |*******************************          316\n       0.424 |**********************************       343\n       0.432 |**********************************       341\n       0.440 |**********************************       347\n       0.448 |******************************           310\n       0.456 |**********************************       341\n       0.464 |**********************************       341\n       0.473 |***********************************      357\n       0.481 |**************************************   383\n       0.490 |***********************************      360\n       0.499 |**********************************       348\n       0.508 |**************************************   390\n       0.517 |***************************************  395\n       0.527 |**************************************   390\n       0.536 |**************************************** 407\n       0.546 |***********************************      361\n       0.556 |**************************************   388\n       0.566 |***********************************      356\n       0.576 |*************************************    378\n       0.587 |************************************     367\n       0.597 |*********************************        333\n       0.608 |*****************************            294\n       0.619 |*****************************            292\n       0.630 |**************************               262\n       0.642 |**********************                   222\n       0.654 |*********************                    217\n       0.665 |****************                         163\n       0.677 |***************                          151\n       0.690 |**************                           141\n       0.702 |**************                           143\n       0.715 |**********                               103\n       0.728 |**********                               97\n       0.741 |*********                                91\n       0.755 |********                                 77\n       0.768 |*******                                  74\n       0.782 |*******                                  71\n       0.797 |*****                                    51\n       0.811 |*****                                    53\n       0.826 |***                                      30\n       0.841 |****                                     39\n       0.856 |*****                                    49\n       0.872 |**                                       17\n       0.888 |**                                       25\n       0.904 |***                                      33\n       0.920 |**                                       19\n       0.937 |**                                       18\n       0.954 |**                                       17\n       0.971 |**                                       18\n       0.989 |**                                       18\n       1.007 |*                                        14\n       1.025 |*                                        12\n       1.044 |*                                        9\n       1.063 |                                         5\n       1.082 |*                                        9\n       1.102 |                                         4\n       1.122 |*                                        9\n       1.142 |                                         4\n       1.163 |                                         4\n       1.184 |*                                        7\n       1.205 |                                         5\n       1.227 |                                         2\n       1.250 |                                         3\n       1.272 |                                         4\n       1.295 |                                         1\n       1.319 |                                         1\n       1.343 |                                         5\n       1.417 |                                         1\n       1.443 |*                                        7\n       1.469 |                                         3\n       1.496 |                                         2\n       1.523 |                                         1\n       1.551 |                                         3\n       1.608 |                                         1\n       1.637 |                                         1\n       1.728 |                                         4\n       2.069 |                                         1\n       2.145 |                                         2\n       2.223 |                                         1\n       2.568 |                                         1\n       4.407 |                                         1\n       4.569 |                                         1\n      14.995 |                                         2\n      15.545 |                                         3\n      15.828 |                                         2\n      16.115 |                                         2\n      16.408 |                                         4\n      16.706 |                                         2\n      17.010 |                                         4\n      17.319 |                                         5\n      17.633 |**                                       19\n      17.954 |**                                       16\n      18.280 |**                                       22\n      18.612 |**                                       24\n      18.950 |***                                      30\n      19.295 |***                                      27\n      19.645 |****                                     39\n      20.002 |*****                                    51\n      20.366 |*****                                    46\n      20.736 |*****                                    51\n      21.112 |******                                   61\n      21.496 |******                                   61\n      21.886 |*******                                  70\n      22.284 |********                                 85\n      22.689 |********                                 82\n      23.101 |********                                 77\n      23.521 |*********                                87\n      23.948 |********                                 84\n      24.384 |********                                 80\n      24.827 |*********                                88\n      25.278 |*******                                  71\n      25.737 |**********                               98\n      26.205 |********                                 77\n      26.681 |***********                              108\n      27.165 |*******                                  71\n      27.659 |*********                                87\n      28.162 |*********                                91\n      28.673 |**********                               104\n      29.194 |**************                           143\n      29.725 |*************                            135\n      30.265 |************                             118\n      30.815 |*************                            133\n      31.375 |*************                            133\n      31.945 |************                             119\n      32.525 |*********                                94\n      33.116 |********                                 78\n      33.718 |********                                 78\n      34.330 |******                                   63\n      34.954 |******                                   58\n      35.589 |******                                   61\n      36.236 |*****                                    55\n      36.894 |****                                     44\n      37.565 |*****                                    47\n      38.247 |****                                     43\n      38.942 |*****                                    46\n      39.650 |*****                                    50\n      40.370 |***                                      31\n      41.104 |****                                     41\n      41.851 |*****                                    48\n      42.611 |*******                                  75\n      43.385 |*****                                    55\n      44.173 |******                                   66\n      44.976 |********                                 82\n      45.793 |********                                 81\n      46.625 |*******                                  74\n      47.472 |*********                                90\n      48.335 |********                                 79\n      49.213 |******                                   65\n      50.107 |*****                                    51\n      51.018 |****                                     43\n      51.945 |***                                      28\n      52.889 |***                                      33\n      53.850 |**                                       19\n      54.828 |**                                       21\n      55.824 |*                                        13\n      56.839 |**                                       22\n      57.871 |***                                      29\n      58.923 |**                                       24\n      59.993 |**                                       20\n      61.083 |*                                        11\n      62.193 |*                                        7\n      63.323 |*                                        7\n      64.474 |                                         2\n      65.645 |                                         2\n      66.838 |                                         3\n      68.053 |                                         3\n      69.289 |                                         2\n      70.548 |                                         3\n      71.830 |                                         2\n      73.135 |                                         1\n      74.464 |                                         2\n      75.817 |                                         1\n      77.194 |                                         1\n      78.597 |                                         1\n      81.479 |                                         3\n      82.959 |                                         1\n      84.467 |                                         1\n      86.002 |                                         1\n      87.564 |                                         1\n      90.775 |                                         3\n      92.424 |*                                        6\n      94.104 |                                         5\n      95.814 |                                         1\n     112.670 |                                         2\n     114.717 |                                         1\n     116.802 |                                         3\n     139.846 |                                         4\n     176.731 |                                         1\n     186.540 |                                         3\n \nSQL statistics:\n    queries performed:\n        read:                            22063\n        write:                           4499\n        other:                           44126\n        total:                           70688\n    transactions:                        22063  (1100.82 per sec.)\n    queries:                             70688  (3526.94 per sec.)\n    ignored errors:                      0      (0.00 per sec.)\n    reconnects:                          0      (0.00 per sec.)\n\nGeneral statistics:\n    total time:                          20.0413s\n    total number of events:              22063\n\nLatency (ms):\n         min:                                    0.08\n         avg:                                    7.26\n         max:                                  185.75\n         99th percentile:                       53.85\n         sum:                               160126.00\n\nThreads fairness:\n    events (avg/stddev):           2757.8750/102.77\n    execution time (avg/stddev):   20.0157/0.02\n```\n\n</details>\n\n## 语句判决\n\n### #1 APPLIED\n\n```sql\nALTER TABLE exp3.orders FORCE\n```\n\n- 执行：APPLIED，客户端耗时 21005 ms\n- 重建判定：**rebuilt=YES**，actualAlgorithm=INPLACE_REBUILD，judgementStatus=AVAILABLE\n- TABLE_ID：before=1075 / after=1082 / aggregatedPartitions=false\n- stage：stage/sql/altering table → stage/innodb/alter table (read PK and internal sort) → stage/innodb/alter table (read PK and internal sort) → stage/innodb/alter table (read PK and internal sort) → stage/innodb/alter table (read PK and internal sort) → stage/innodb/alter table (merge sort) → stage/innodb/alter table (merge sort) → stage/innodb/alter table (insert) → stage/innodb/alter table (end) → stage/innodb/alter table (read PK and internal sort) → stage/innodb/alter table (end) → stage/innodb/alter table (read PK and internal sort) → stage/innodb/alter table (merge sort) → stage/innodb/alter table (insert) → stage/innodb/alter table (end) → stage/innodb/alter table (read PK and internal sort) → stage/innodb/alter table (merge sort) → stage/innodb/alter table (insert) → stage/innodb/alter table (end) → stage/innodb/alter table (read PK and internal sort) → stage/innodb/alter table (merge sort) → stage/innodb/alter table (insert) → stage/innodb/alter table (end) → stage/innodb/alter table (end) → stage/innodb/alter table (end) → stage/innodb/alter table (end) → stage/innodb/alter table (log apply table) → stage/sql/committing alter table to storage engine → stage/innodb/alter table (end) → stage/innodb/alter table (log apply table)\n- binlog DDL 自身：1915764 B（binlog.000001:4364 → binlog.000001:1920128）\n- 可逆性：REVERSIBLE_REBUILD，reversible=true\n\n## 复现与指纹\n\n- fingerprint sha256：`4b1f8406629e29bfbb4248fcfda1b935461f0e5c42fe390d10e4a2b88cfe5007`\n- 复现命令：`rehearse --run RH-20261218-0001 --seed 42`\n",
+    "stageTrack": [
+      {
+        "code": "START_CONTAINER",
+        "label": "起临时实例（CLONE）",
+        "status": "OK",
+        "durationMs": 3035
+      },
+      {
+        "code": "PHYSICAL_CLONE",
+        "label": "CLONE LOCAL 物理克隆（128315671 B，含固定税）",
+        "status": "OK",
+        "durationMs": 760
+      },
+      {
+        "code": "DATADIR_PREPARE",
+        "label": "清 auto.cnf/pid/sock（共享卷直写，无宿主中转）",
+        "status": "OK",
+        "durationMs": 348
+      },
+      {
+        "code": "VERIFY",
+        "label": "ANALYZE + 校验（COUNT/CHECKSUM）",
+        "status": "OK",
+        "durationMs": 175
+      },
+      {
+        "code": "EXECUTE",
+        "label": "顺序执行 1 条",
+        "status": "OK",
+        "durationMs": 37326
+      },
+      {
+        "code": "AGGREGATE",
+        "label": "生成报告",
+        "status": "OK",
+        "durationMs": 17
+      }
+    ],
+    "longTransactionPrecheck": {
+      "status": "CLEAN",
+      "thresholdSeconds": 3,
+      "hit": false,
+      "ddlBlocked": false,
+      "scenarioInduced": false,
+      "warning": "innodb_trx 无持续 >= 3s 的事务",
+      "transactions": []
+    },
+    "mdlScenario": null,
+    "workloadImpact": {
+      "source": "SYSBENCH",
+      "sourceImage": "severalnines/sysbench:latest",
+      "sysbenchVersion": "1.0.17",
+      "script": "orders_read_write",
+      "threads": 8,
+      "durationS": 20,
+      "warmupS": 10,
+      "reportIntervalS": 1,
+      "tables": 1,
+      "tableSize": 100000,
+      "seed": 42,
+      "runCommand": "run --rm --network rhbench-rh-20261218-0001-r1 --name rh-sb-rh-20261218-0001-r1 -v C:/Users/demo/AppData/Local/Temp/rh-orders_read_write.lua:/workload/orders_read_write.lua:ro severalnines/sysbench:latest sysbench /workload/orders_read_write.lua --db-driver=mysql --mysql-host=rh-run-rh-20261218-0001-r1 --mysql-port=3306 --mysql-user=sb --mysql-password=rhbench --mysql-db=exp3 --table-size=100000 --threads=8 --time=20 --report-interval=1 --rand-seed=42 --percentile=99 --histogram=on run",
+      "prepareCommand": "(custom script: no prepare step; orders pre-existing in clone)",
+      "fingerprint": {
+        "mysqlVersion": "8.0.46",
+        "bufferPoolBytes": 536870912,
+        "flushMethod": "fsync",
+        "ioCapacity": 200,
+        "disk": "容器内[/dev/sde ext4 /var/lib/mysql | ---ROTA--- | /sys/block/sda/queue/rotational=1 | /sys/block/sdb/queue/rotational=1 | /sys/block/sdc/queue/rotational=1 | /sys/block/sdd/queue/rotational=1 | /sys/block/sde/queue/rotational=1 | ---LSBLK---]；宿主Get-PhysicalDisk[{\"FriendlyName\":\"SAMSUNG MZVL21T0HCLR-00BH1\",\"MediaType\":\"SSD\",\"BusType\":\"NVMe\",\"Size\":1024209543168}]；介质判定=SAMSUNG MZVL21T0HCLR-00BH1:SSD/NVMe",
+        "diskProbeCommand": "docker exec rh-run-rh-20261218-0001-r1 sh -c 'df -T /var/lib/mysql | tail -n 1; echo ---ROTA---; for f in /sys/block/sd*/queue/rotational /sys/block/vd*/queue/rotational /sys/block/nvme*/queue/rotational; do [ -f $f ] && echo $f=$(cat $f); done; echo ---LSBLK---; lsblk -dn -o NAME,ROTA,TYPE 2>/dev/null || true' ; powershell.exe -NoProfile -Command \"Get-PhysicalDisk | Select-Object FriendlyName,MediaType,BusType,Size | ConvertTo-Json -Compress\"",
+        "concurrency": 8,
+        "complete": true,
+        "missingFields": []
+      },
+      "targetSchema": "exp3",
+      "targetTable": "orders",
+      "targetSeq": 1,
+      "sysbenchStartOffsetMs": 12,
+      "ddlStartOffsetMs": 10136,
+      "ddlEndOffsetMs": 31147,
+      "ddlWaitedClientMs": 21005,
+      "lockAcquired": true,
+      "ddlLockWaitTimeoutCapS": 30,
+      "ddlErrno": null,
+      "ddlSqlstate": null,
+      "ddlMessageRaw": null,
+      "baselineQps": 1587.41,
+      "troughQps": 19.9,
+      "dropPct": 98.7,
+      "recoverySeconds": null,
+      "recovered": false,
+      "recoveryCriterion": "DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90%",
+      "p99BeforeMs": 38.94,
+      "p99DuringMaxMs": 69.29,
+      "p99AfterMs": null,
+      "p95WholeRunMs": 41.104,
+      "p99WholeRunMs": 53.85,
+      "peakConnections": 11,
+      "peakThreadsRunning": 11,
+      "peakMdlPending": 0,
+      "peakLockWaits": 0,
+      "series": [
+        {
+          "offsetMs": 1024,
+          "qps": null,
+          "tps": null,
+          "threadsConnected": 11,
+          "threadsRunning": 10,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": false
+        },
+        {
+          "offsetMs": 2015,
+          "qps": 1535.8224016145307,
+          "tps": 1281.5338042381434,
+          "threadsConnected": 11,
+          "threadsRunning": 10,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 3026,
+          "qps": 1655.7863501483682,
+          "tps": 1381.8001978239367,
+          "threadsConnected": 11,
+          "threadsRunning": 10,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 4027,
+          "qps": 1587.4125874125875,
+          "tps": 1325.674325674326,
+          "threadsConnected": 11,
+          "threadsRunning": 10,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 5012,
+          "qps": 1848.7309644670052,
+          "tps": 1527.9187817258883,
+          "threadsConnected": 11,
+          "threadsRunning": 6,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 6022,
+          "qps": 1336.6336633663366,
+          "tps": 1101.980198019802,
+          "threadsConnected": 11,
+          "threadsRunning": 8,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 7013,
+          "qps": 1669.021190716448,
+          "tps": 1373.3602421796165,
+          "threadsConnected": 11,
+          "threadsRunning": 9,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 8019,
+          "qps": 1674.9502982107356,
+          "tps": 1387.6739562624255,
+          "threadsConnected": 11,
+          "threadsRunning": 10,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 9019,
+          "qps": 1494,
+          "tps": 1204,
+          "threadsConnected": 11,
+          "threadsRunning": 10,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 10013,
+          "qps": 1519.1146881287727,
+          "tps": 1240.4426559356136,
+          "threadsConnected": 11,
+          "threadsRunning": 9,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 11026,
+          "qps": 988.1539980256664,
+          "tps": 808.4896347482726,
+          "threadsConnected": 11,
+          "threadsRunning": 10,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 12017,
+          "qps": 1078.7083753784057,
+          "tps": 893.037336024218,
+          "threadsConnected": 11,
+          "threadsRunning": 11,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 13025,
+          "qps": 1191.468253968254,
+          "tps": 991.0714285714286,
+          "threadsConnected": 11,
+          "threadsRunning": 11,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 14021,
+          "qps": 1056.2248995983937,
+          "tps": 848.3935742971887,
+          "threadsConnected": 11,
+          "threadsRunning": 11,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 15019,
+          "qps": 1218.436873747495,
+          "tps": 1009.0180360721442,
+          "threadsConnected": 11,
+          "threadsRunning": 11,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 16016,
+          "qps": 1074.2226680040121,
+          "tps": 872.6178535606821,
+          "threadsConnected": 11,
+          "threadsRunning": 11,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 17015,
+          "qps": 1141.1411411411411,
+          "tps": 937.9379379379379,
+          "threadsConnected": 11,
+          "threadsRunning": 11,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 18027,
+          "qps": 1194.6640316205533,
+          "tps": 970.3557312252964,
+          "threadsConnected": 11,
+          "threadsRunning": 11,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 19027,
+          "qps": 1069,
+          "tps": 867,
+          "threadsConnected": 11,
+          "threadsRunning": 11,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 20027,
+          "qps": 1099,
+          "tps": 904,
+          "threadsConnected": 11,
+          "threadsRunning": 11,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 21018,
+          "qps": 762.8657921291625,
+          "tps": 616.5489404641776,
+          "threadsConnected": 3,
+          "threadsRunning": 3,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 22023,
+          "qps": 19.900497512437813,
+          "tps": 0,
+          "threadsConnected": 3,
+          "threadsRunning": 3,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 23019,
+          "qps": 20.080321285140563,
+          "tps": 0,
+          "threadsConnected": 3,
+          "threadsRunning": 3,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 24027,
+          "qps": 20.833333333333332,
+          "tps": 0,
+          "threadsConnected": 3,
+          "threadsRunning": 3,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 25022,
+          "qps": 21.105527638190956,
+          "tps": 0,
+          "threadsConnected": 3,
+          "threadsRunning": 3,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 26019,
+          "qps": 20.060180541624874,
+          "tps": 0,
+          "threadsConnected": 3,
+          "threadsRunning": 3,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 27017,
+          "qps": 20.04008016032064,
+          "tps": 0,
+          "threadsConnected": 3,
+          "threadsRunning": 3,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 28022,
+          "qps": 19.900497512437813,
+          "tps": 0,
+          "threadsConnected": 3,
+          "threadsRunning": 3,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 29019,
+          "qps": 20.060180541624874,
+          "tps": 0,
+          "threadsConnected": 3,
+          "threadsRunning": 3,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 30015,
+          "qps": 20.080321285140563,
+          "tps": 0,
+          "threadsConnected": 3,
+          "threadsRunning": 3,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        },
+        {
+          "offsetMs": 31016,
+          "qps": 19.980019980019982,
+          "tps": 0,
+          "threadsConnected": 3,
+          "threadsRunning": 3,
+          "mdlPending": 0,
+          "lockWaits": 0,
+          "complete": true
+        }
+      ],
+      "sysbenchIntervals": [
+        {
+          "second": 1,
+          "threads": 8,
+          "tps": 1309.15,
+          "qps": 4196.06,
+          "latencyP99Ms": 47.47,
+          "errorsPerSec": 0
+        },
+        {
+          "second": 2,
+          "threads": 8,
+          "tps": 1383.31,
+          "qps": 4414.98,
+          "latencyP99Ms": 38.94,
+          "errorsPerSec": 0
+        },
+        {
+          "second": 3,
+          "threads": 8,
+          "tps": 1314.23,
+          "qps": 4201.74,
+          "latencyP99Ms": 38.94,
+          "errorsPerSec": 0
+        },
+        {
+          "second": 4,
+          "threads": 8,
+          "tps": 1438.98,
+          "qps": 4608.94,
+          "latencyP99Ms": 36.89,
+          "errorsPerSec": 0
+        },
+        {
+          "second": 5,
+          "threads": 8,
+          "tps": 1231.86,
+          "qps": 3949.55,
+          "latencyP99Ms": 92.42,
+          "errorsPerSec": 0
+        },
+        {
+          "second": 6,
+          "threads": 8,
+          "tps": 1306.14,
+          "qps": 4204.46,
+          "latencyP99Ms": 41.85,
+          "errorsPerSec": 0
+        },
+        {
+          "second": 7,
+          "threads": 8,
+          "tps": 1421.94,
+          "qps": 4554.82,
+          "latencyP99Ms": 34.33,
+          "errorsPerSec": 0
+        },
+        {
+          "second": 8,
+          "threads": 8,
+          "tps": 1256.88,
+          "qps": 4045.6,
+          "latencyP99Ms": 33.72,
+          "errorsPerSec": 0
+        },
+        {
+          "second": 9,
+          "threads": 8,
+          "tps": 1215.15,
+          "qps": 3935.48,
+          "latencyP99Ms": 38.94,
+          "errorsPerSec": 0
+        },
+        {
+          "second": 10,
+          "threads": 8,
+          "tps": 906.86,
+          "qps": 2917.56,
+          "latencyP99Ms": 57.87,
+          "errorsPerSec": 0
+        },
+        {
+          "second": 11,
+          "threads": 8,
+          "tps": 896.13,
+          "qps": 2848.42,
+          "latencyP99Ms": 69.29,
+          "errorsPerSec": 0
+        },
+        {
+          "second": 12,
+          "threads": 8,
+          "tps": 962.96,
+          "qps": 3068.86,
+          "latencyP99Ms": 57.87,
+          "errorsPerSec": 0
+        },
+        {
+          "second": 13,
+          "threads": 8,
+          "tps": 895.05,
+          "qps": 2873.15,
+          "latencyP99Ms": 58.92,
+          "errorsPerSec": 0
+        },
+        {
+          "second": 14,
+          "threads": 8,
+          "tps": 1021.95,
+          "qps": 3258.84,
+          "latencyP99Ms": 53.85,
+          "errorsPerSec": 0
+        },
+        {
+          "second": 15,
+          "threads": 8,
+          "tps": 822.07,
+          "qps": 2640.22,
+          "latencyP99Ms": 61.08,
+          "errorsPerSec": 0
+        },
+        {
+          "second": 16,
+          "threads": 8,
+          "tps": 989.96,
+          "qps": 3161.88,
+          "latencyP99Ms": 49.21,
+          "errorsPerSec": 0
+        },
+        {
+          "second": 17,
+          "threads": 8,
+          "tps": 934.93,
+          "qps": 2999.78,
+          "latencyP99Ms": 56.84,
+          "errorsPerSec": 0
+        },
+        {
+          "second": 18,
+          "threads": 8,
+          "tps": 899.07,
+          "qps": 2881.22,
+          "latencyP99Ms": 61.08,
+          "errorsPerSec": 0
+        },
+        {
+          "second": 19,
+          "threads": 8,
+          "tps": 895.63,
+          "qps": 2872.81,
+          "latencyP99Ms": 56.84,
+          "errorsPerSec": 0
+        },
+        {
+          "second": 20,
+          "threads": 8,
+          "tps": 951.36,
+          "qps": 3040.14,
+          "latencyP99Ms": 57.87,
+          "errorsPerSec": 0
+        }
+      ],
+      "sysbenchRawLog": "sysbench 1.0.17 (using bundled LuaJIT 2.1.0-beta2)\n\nRunning the test with following options:\nNumber of threads: 8\nReport intermediate results every 1 second(s)\nInitializing random number generator from seed (42).\n\n\nInitializing worker threads...\n\nThreads started!\n\n[ 1s ] thds: 8 tps: 1309.15 qps: 4196.06 (r/w/o: 1316.14/253.64/2626.28) lat (ms,99%): 47.47 err/s: 0.00 reconn/s: 0.00\n[ 2s ] thds: 8 tps: 1383.31 qps: 4414.98 (r/w/o: 1384.31/264.06/2766.61) lat (ms,99%): 38.94 err/s: 0.00 reconn/s: 0.00\n[ 3s ] thds: 8 tps: 1314.23 qps: 4201.74 (r/w/o: 1314.23/259.05/2628.46) lat (ms,99%): 38.94 err/s: 0.00 reconn/s: 0.00\n[ 4s ] thds: 8 tps: 1438.98 qps: 4608.94 (r/w/o: 1437.98/294.00/2876.96) lat (ms,99%): 36.89 err/s: 0.00 reconn/s: 0.00\n[ 5s ] thds: 8 tps: 1231.86 qps: 3949.55 (r/w/o: 1232.86/251.97/2464.72) lat (ms,99%): 92.42 err/s: 0.00 reconn/s: 0.00\n[ 6s ] thds: 8 tps: 1306.14 qps: 4204.46 (r/w/o: 1306.14/286.03/2612.29) lat (ms,99%): 41.85 err/s: 0.00 reconn/s: 0.00\n[ 7s ] thds: 8 tps: 1421.94 qps: 4554.82 (r/w/o: 1421.94/288.99/2843.89) lat (ms,99%): 34.33 err/s: 0.00 reconn/s: 0.00\n[ 8s ] thds: 8 tps: 1256.88 qps: 4045.60 (r/w/o: 1252.88/281.97/2510.75) lat (ms,99%): 33.72 err/s: 0.00 reconn/s: 0.00\n[ 9s ] thds: 8 tps: 1215.15 qps: 3935.48 (r/w/o: 1219.15/283.03/2433.30) lat (ms,99%): 38.94 err/s: 0.00 reconn/s: 0.00\n[ 10s ] thds: 8 tps: 906.86 qps: 2917.56 (r/w/o: 906.86/196.97/1813.73) lat (ms,99%): 57.87 err/s: 0.00 reconn/s: 0.00\n[ 11s ] thds: 8 tps: 896.13 qps: 2848.42 (r/w/o: 894.13/163.02/1791.26) lat (ms,99%): 69.29 err/s: 0.00 reconn/s: 0.00\n[ 12s ] thds: 8 tps: 962.96 qps: 3068.86 (r/w/o: 964.95/176.99/1926.91) lat (ms,99%): 57.87 err/s: 0.00 reconn/s: 0.00\n[ 13s ] thds: 8 tps: 895.05 qps: 2873.15 (r/w/o: 895.05/188.01/1790.09) lat (ms,99%): 58.92 err/s: 0.00 reconn/s: 0.00\n[ 14s ] thds: 8 tps: 1021.95 qps: 3258.84 (r/w/o: 1021.95/192.99/2043.90) lat (ms,99%): 53.85 err/s: 0.00 reconn/s: 0.00\n[ 15s ] thds: 8 tps: 822.07 qps: 2640.22 (r/w/o: 822.07/174.01/1644.14) lat (ms,99%): 61.08 err/s: 0.00 reconn/s: 0.00\n[ 16s ] thds: 8 tps: 989.96 qps: 3161.88 (r/w/o: 989.96/191.99/1979.93) lat (ms,99%): 49.21 err/s: 0.00 reconn/s: 0.00\n[ 17s ] thds: 8 tps: 934.93 qps: 2999.78 (r/w/o: 934.93/194.99/1869.87) lat (ms,99%): 56.84 err/s: 0.00 reconn/s: 0.00\n[ 18s ] thds: 8 tps: 899.07 qps: 2881.22 (r/w/o: 899.07/184.01/1798.14) lat (ms,99%): 61.08 err/s: 0.00 reconn/s: 0.00\n[ 19s ] thds: 8 tps: 895.63 qps: 2872.81 (r/w/o: 895.63/185.92/1791.26) lat (ms,99%): 56.84 err/s: 0.00 reconn/s: 0.00\n[ 20s ] thds: 8 tps: 951.36 qps: 3040.14 (r/w/o: 950.36/187.07/1902.72) lat (ms,99%): 57.87 err/s: 0.00 reconn/s: 0.00\nLatency histogram (values are in milliseconds)\n       value  ------------- distribution ------------- count\n       0.078 |                                         1\n       0.095 |                                         1\n       0.160 |                                         2\n       0.166 |                                         2\n       0.169 |*                                        10\n       0.172 |***                                      35\n       0.176 |*******                                  74\n       0.179 |************                             119\n       0.182 |*********                                92\n       0.185 |***********                              110\n       0.189 |**********                               106\n       0.192 |**********                               99\n       0.196 |*********                                94\n       0.199 |*********                                88\n       0.203 |**********                               98\n       0.206 |**********                               98\n       0.210 |********                                 83\n       0.214 |*******                                  76\n       0.218 |********                                 85\n       0.222 |******                                   61\n       0.226 |********                                 85\n       0.230 |********                                 86\n       0.234 |*******                                  75\n       0.238 |********                                 84\n       0.243 |*******                                  69\n       0.247 |*********                                89\n       0.252 |********                                 80\n       0.256 |*********                                90\n       0.261 |******                                   66\n       0.266 |**********                               97\n       0.270 |*********                                90\n       0.275 |***********                              112\n       0.280 |***********                              110\n       0.285 |*************                            135\n       0.291 |************                             125\n       0.296 |***************                          155\n       0.301 |**************                           141\n       0.307 |**************                           138\n       0.312 |****************                         167\n       0.318 |******************                       184\n       0.324 |*******************                      194\n       0.330 |*******************                      190\n       0.336 |********************                     204\n       0.342 |**********************                   220\n       0.348 |*************************                251\n       0.354 |**************************               261\n       0.361 |***********************                  237\n       0.367 |***************************              272\n       0.374 |***************************              273\n       0.381 |**************************               263\n       0.388 |****************************             280\n       0.395 |*****************************            300\n       0.402 |*******************************          316\n       0.409 |********************************         322\n       0.417 |*******************************          316\n       0.424 |**********************************       343\n       0.432 |**********************************       341\n       0.440 |**********************************       347\n       0.448 |******************************           310\n       0.456 |**********************************       341\n       0.464 |**********************************       341\n       0.473 |***********************************      357\n       0.481 |**************************************   383\n       0.490 |***********************************      360\n       0.499 |**********************************       348\n       0.508 |**************************************   390\n       0.517 |***************************************  395\n       0.527 |**************************************   390\n       0.536 |**************************************** 407\n       0.546 |***********************************      361\n       0.556 |**************************************   388\n       0.566 |***********************************      356\n       0.576 |*************************************    378\n       0.587 |************************************     367\n       0.597 |*********************************        333\n       0.608 |*****************************            294\n       0.619 |*****************************            292\n       0.630 |**************************               262\n       0.642 |**********************                   222\n       0.654 |*********************                    217\n       0.665 |****************                         163\n       0.677 |***************                          151\n       0.690 |**************                           141\n       0.702 |**************                           143\n       0.715 |**********                               103\n       0.728 |**********                               97\n       0.741 |*********                                91\n       0.755 |********                                 77\n       0.768 |*******                                  74\n       0.782 |*******                                  71\n       0.797 |*****                                    51\n       0.811 |*****                                    53\n       0.826 |***                                      30\n       0.841 |****                                     39\n       0.856 |*****                                    49\n       0.872 |**                                       17\n       0.888 |**                                       25\n       0.904 |***                                      33\n       0.920 |**                                       19\n       0.937 |**                                       18\n       0.954 |**                                       17\n       0.971 |**                                       18\n       0.989 |**                                       18\n       1.007 |*                                        14\n       1.025 |*                                        12\n       1.044 |*                                        9\n       1.063 |                                         5\n       1.082 |*                                        9\n       1.102 |                                         4\n       1.122 |*                                        9\n       1.142 |                                         4\n       1.163 |                                         4\n       1.184 |*                                        7\n       1.205 |                                         5\n       1.227 |                                         2\n       1.250 |                                         3\n       1.272 |                                         4\n       1.295 |                                         1\n       1.319 |                                         1\n       1.343 |                                         5\n       1.417 |                                         1\n       1.443 |*                                        7\n       1.469 |                                         3\n       1.496 |                                         2\n       1.523 |                                         1\n       1.551 |                                         3\n       1.608 |                                         1\n       1.637 |                                         1\n       1.728 |                                         4\n       2.069 |                                         1\n       2.145 |                                         2\n       2.223 |                                         1\n       2.568 |                                         1\n       4.407 |                                         1\n       4.569 |                                         1\n      14.995 |                                         2\n      15.545 |                                         3\n      15.828 |                                         2\n      16.115 |                                         2\n      16.408 |                                         4\n      16.706 |                                         2\n      17.010 |                                         4\n      17.319 |                                         5\n      17.633 |**                                       19\n      17.954 |**                                       16\n      18.280 |**                                       22\n      18.612 |**                                       24\n      18.950 |***                                      30\n      19.295 |***                                      27\n      19.645 |****                                     39\n      20.002 |*****                                    51\n      20.366 |*****                                    46\n      20.736 |*****                                    51\n      21.112 |******                                   61\n      21.496 |******                                   61\n      21.886 |*******                                  70\n      22.284 |********                                 85\n      22.689 |********                                 82\n      23.101 |********                                 77\n      23.521 |*********                                87\n      23.948 |********                                 84\n      24.384 |********                                 80\n      24.827 |*********                                88\n      25.278 |*******                                  71\n      25.737 |**********                               98\n      26.205 |********                                 77\n      26.681 |***********                              108\n      27.165 |*******                                  71\n      27.659 |*********                                87\n      28.162 |*********                                91\n      28.673 |**********                               104\n      29.194 |**************                           143\n      29.725 |*************                            135\n      30.265 |************                             118\n      30.815 |*************                            133\n      31.375 |*************                            133\n      31.945 |************                             119\n      32.525 |*********                                94\n      33.116 |********                                 78\n      33.718 |********                                 78\n      34.330 |******                                   63\n      34.954 |******                                   58\n      35.589 |******                                   61\n      36.236 |*****                                    55\n      36.894 |****                                     44\n      37.565 |*****                                    47\n      38.247 |****                                     43\n      38.942 |*****                                    46\n      39.650 |*****                                    50\n      40.370 |***                                      31\n      41.104 |****                                     41\n      41.851 |*****                                    48\n      42.611 |*******                                  75\n      43.385 |*****                                    55\n      44.173 |******                                   66\n      44.976 |********                                 82\n      45.793 |********                                 81\n      46.625 |*******                                  74\n      47.472 |*********                                90\n      48.335 |********                                 79\n      49.213 |******                                   65\n      50.107 |*****                                    51\n      51.018 |****                                     43\n      51.945 |***                                      28\n      52.889 |***                                      33\n      53.850 |**                                       19\n      54.828 |**                                       21\n      55.824 |*                                        13\n      56.839 |**                                       22\n      57.871 |***                                      29\n      58.923 |**                                       24\n      59.993 |**                                       20\n      61.083 |*                                        11\n      62.193 |*                                        7\n      63.323 |*                                        7\n      64.474 |                                         2\n      65.645 |                                         2\n      66.838 |                                         3\n      68.053 |                                         3\n      69.289 |                                         2\n      70.548 |                                         3\n      71.830 |                                         2\n      73.135 |                                         1\n      74.464 |                                         2\n      75.817 |                                         1\n      77.194 |                                         1\n      78.597 |                                         1\n      81.479 |                                         3\n      82.959 |                                         1\n      84.467 |                                         1\n      86.002 |                                         1\n      87.564 |                                         1\n      90.775 |                                         3\n      92.424 |*                                        6\n      94.104 |                                         5\n      95.814 |                                         1\n     112.670 |                                         2\n     114.717 |                                         1\n     116.802 |                                         3\n     139.846 |                                         4\n     176.731 |                                         1\n     186.540 |                                         3\n \nSQL statistics:\n    queries performed:\n        read:                            22063\n        write:                           4499\n        other:                           44126\n        total:                           70688\n    transactions:                        22063  (1100.82 per sec.)\n    queries:                             70688  (3526.94 per sec.)\n    ignored errors:                      0      (0.00 per sec.)\n    reconnects:                          0      (0.00 per sec.)\n\nGeneral statistics:\n    total time:                          20.0413s\n    total number of events:              22063\n\nLatency (ms):\n         min:                                    0.08\n         avg:                                    7.26\n         max:                                  185.75\n         99th percentile:                       53.85\n         sum:                               160126.00\n\nThreads fairness:\n    events (avg/stddev):           2757.8750/102.77\n    execution time (avg/stddev):   20.0157/0.02",
+      "prepareLog": "自定义 Lua 混合负载，跳过 sysbench prepare（目标表 exp3.orders 由物理克隆自带 100000 行）。\nLua 源：src/main/resources/workload/orders_read_write.lua\n投递：C:\\Users/demo\\AppData\\Local\\Temp\\rh-orders_read_write.lua -> 容器 /workload/orders_read_write.lua (ro)\n---- lua begin ----\n-- VS-3 custom mixed read/write workload against exp3.orders (100000 rows).\n-- Self-contained sysbench 1.0.17 script (does NOT require oltp_common), delivered\n-- read-only into the one-shot sysbench container via bind mount.\n--\n-- Each event is one explicit transaction so the server-side sampler can derive TPS\n-- from Com_commit/Com_rollback:\n--   1 point SELECT by primary key (always)\n--   20% probability point UPDATE qty=qty+1 by primary key\n-- The DDL under test (ALTER TABLE exp3.orders FORCE) rebuilds the same table, so\n-- MDL exclusivity and row contention line up with the measured workload.\n\nsysbench.cmdline.options = {\n  table_size = {\"Number of rows in exp3.orders (id range 1..N)\", 100000}\n}\n\nlocal drv = sysbench.sql.driver()\nlocal con\n\nfunction thread_init()\n  con = drv:connect()\nend\n\nfunction thread_done()\n  if con ~= nil then\n    con:disconnect()\n    con = nil\n  end\nend\n\nlocal function random_id()\n  return sysbench.rand.uniform(1, sysbench.opt.table_size)\nend\n\nfunction event()\n  local id = random_id()\n  con:query(\"BEGIN\")\n\n  local rs = con:query(\n    \"SELECT id, user_id, status, qty, amount FROM exp3.orders WHERE id = \" .. id)\n  if rs ~= nil then\n    rs:free()\n  end\n\n  if sysbench.rand.uniform(1, 100) <= 20 then\n    con:query(\"UPDATE exp3.orders SET qty = qty + 1 WHERE id = \" .. id)\n  end\n\n  con:query(\"COMMIT\")\nend\n\n---- lua end ----",
+      "conclusion": "DDL 已执行（客户端耗时 21005 ms）。QPS 从 1587.41 掉到 19.9（-98.7%），恢复用了 >0（观察窗结束仍未达到恢复判据） 秒。",
+      "conclusionLevel": "MEASURED",
+      "caveats": [
+        "服务端 QPS=Δ(Com_select+Com_insert+Com_update+Com_delete+Com_replace)、TPS=Δ(Com_commit+Com_rollback)，来自 SHOW GLOBAL STATUS（MySQL 8.0 的 performance_schema.global_status 不含 Com_* 计数器）；采样器自身约 2 次 Com_select/秒（MDL/锁等待查询），对 QPS 有 ≤2 的微污染；该口径与 sysbench 客户端 qps（含 BEGIN/COMMIT 等 other 语句）不同，两列不可直接互换",
+        "客户端 P99 interval 与 DDL 窗口按秒级时钟对齐，容器/线程启动引入 ≤2s 偏移",
+        "1 个服务端采样点不完整（对应指标为 null，未补零）",
+        "P95 由 sysbench histogram 桶累计近似（桶上界粒度）；P99=99 为末段显式统计行，非近似"
+      ]
+    },
+    "repeatMeasurement": {
+      "requestedRepeats": 3,
+      "completedRepeats": 3,
+      "sampleCount": 3,
+      "comparabilityStatus": "COMPARABLE",
+      "incomparableReasons": [],
+      "statisticBasis": "每轮为独立一次性克隆实例，同一 ChangeSet/seed/参数串行执行；中位数、区间与样本标准差均由各轮真实观测计算（样本标准差分母 n-1），属于汇总统计而非任何一次实测；n<3 时不输出离散度结论。",
+      "attempts": [
+        {
+          "index": 1,
+          "runCode": "RH-20261218-0001-R1",
+          "status": "SUCCEEDED",
+          "errorCode": null,
+          "wallDurationMs": 44749,
+          "metrics": {
+            "dropPct": 98.7,
+            "baselineQps": 1587.41,
+            "troughQps": 19.9,
+            "ddlWaitedClientMs": 21005,
+            "peakMdlPending": 0,
+            "peakLockWaits": 0,
+            "statementElapsedClientMs": 21005,
+            "wallDurationMs": 44749
+          },
+          "fingerprintSha256": "4b1f8406629e29bfbb4248fcfda1b935461f0e5c42fe390d10e4a2b88cfe5007",
+          "cloneMethod": "CLONE",
+          "fingerprint": {
+            "mysqlVersion": "8.0.46",
+            "bufferPoolBytes": "536870912",
+            "flushMethod": "fsync",
+            "ioCapacity": "200",
+            "disk": "容器内[/dev/sde ext4 /var/lib/mysql | ---ROTA--- | /sys/block/sda/queue/rotational=1 | /sys/block/sdb/queue/rotational=1 | /sys/block/sdc/queue/rotational=1 | /sys/block/sdd/queue/rotational=1 | /sys/block/sde/queue/rotational=1 | ---LSBLK---]；宿主Get-PhysicalDisk[{\"FriendlyName\":\"SAMSUNG MZVL21T0HCLR-00BH1\",\"MediaType\":\"SSD\",\"BusType\":\"NVMe\",\"Size\":1024209543168}]；介质判定=SAMSUNG MZVL21T0HCLR-00BH1:SSD/NVMe",
+            "concurrency": "8",
+            "seed": "42",
+            "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"
+          },
+          "measuredAt": "2026-12-18T17:46:30.5623122+08:00"
+        },
+        {
+          "index": 2,
+          "runCode": "RH-20261218-0001-R2",
+          "status": "SUCCEEDED",
+          "errorCode": null,
+          "wallDurationMs": 43213,
+          "metrics": {
+            "dropPct": 98.8,
+            "baselineQps": 1670.3,
+            "troughQps": 19.86,
+            "ddlWaitedClientMs": 20506,
+            "peakMdlPending": 0,
+            "peakLockWaits": 0,
+            "statementElapsedClientMs": 20506,
+            "wallDurationMs": 43213
+          },
+          "fingerprintSha256": "4b1f8406629e29bfbb4248fcfda1b935461f0e5c42fe390d10e4a2b88cfe5007",
+          "cloneMethod": "CLONE",
+          "fingerprint": {
+            "mysqlVersion": "8.0.46",
+            "bufferPoolBytes": "536870912",
+            "flushMethod": "fsync",
+            "ioCapacity": "200",
+            "disk": "容器内[/dev/sde ext4 /var/lib/mysql | ---ROTA--- | /sys/block/sda/queue/rotational=1 | /sys/block/sdb/queue/rotational=1 | /sys/block/sdc/queue/rotational=1 | /sys/block/sdd/queue/rotational=1 | /sys/block/sde/queue/rotational=1 | ---LSBLK---]；宿主Get-PhysicalDisk[{\"FriendlyName\":\"SAMSUNG MZVL21T0HCLR-00BH1\",\"MediaType\":\"SSD\",\"BusType\":\"NVMe\",\"Size\":1024209543168}]；介质判定=SAMSUNG MZVL21T0HCLR-00BH1:SSD/NVMe",
+            "concurrency": "8",
+            "seed": "42",
+            "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"
+          },
+          "measuredAt": "2026-12-18T17:47:15.7220109+08:00"
+        },
+        {
+          "index": 3,
+          "runCode": "RH-20261218-0001-R3",
+          "status": "SUCCEEDED",
+          "errorCode": null,
+          "wallDurationMs": 42969,
+          "metrics": {
+            "dropPct": 98.8,
+            "baselineQps": 1609.09,
+            "troughQps": 19.76,
+            "ddlWaitedClientMs": 20837,
+            "peakMdlPending": 0,
+            "peakLockWaits": 0,
+            "statementElapsedClientMs": 20837,
+            "wallDurationMs": 42969
+          },
+          "fingerprintSha256": "4b1f8406629e29bfbb4248fcfda1b935461f0e5c42fe390d10e4a2b88cfe5007",
+          "cloneMethod": "CLONE",
+          "fingerprint": {
+            "mysqlVersion": "8.0.46",
+            "bufferPoolBytes": "536870912",
+            "flushMethod": "fsync",
+            "ioCapacity": "200",
+            "disk": "容器内[/dev/sde ext4 /var/lib/mysql | ---ROTA--- | /sys/block/sda/queue/rotational=1 | /sys/block/sdb/queue/rotational=1 | /sys/block/sdc/queue/rotational=1 | /sys/block/sdd/queue/rotational=1 | /sys/block/sde/queue/rotational=1 | ---LSBLK---]；宿主Get-PhysicalDisk[{\"FriendlyName\":\"SAMSUNG MZVL21T0HCLR-00BH1\",\"MediaType\":\"SSD\",\"BusType\":\"NVMe\",\"Size\":1024209543168}]；介质判定=SAMSUNG MZVL21T0HCLR-00BH1:SSD/NVMe",
+            "concurrency": "8",
+            "seed": "42",
+            "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"
+          },
+          "measuredAt": "2026-12-18T17:48:00.478827+08:00"
+        }
+      ],
+      "stats": {
+        "baselineQps": {
+          "metric": "baselineQps",
+          "n": 3,
+          "median": 1609.09,
+          "min": 1587.41,
+          "max": 1670.3,
+          "range": 82.89,
+          "sampleStddev": 42.9873,
+          "dispersionAssessed": true,
+          "note": null
+        },
+        "dropPct": {
+          "metric": "dropPct",
+          "n": 3,
+          "median": 98.8,
+          "min": 98.7,
+          "max": 98.8,
+          "range": 0.1,
+          "sampleStddev": 0.0577,
+          "dispersionAssessed": true,
+          "note": null
+        },
+        "troughQps": {
+          "metric": "troughQps",
+          "n": 3,
+          "median": 19.86,
+          "min": 19.76,
+          "max": 19.9,
+          "range": 0.14,
+          "sampleStddev": 0.0721,
+          "dispersionAssessed": true,
+          "note": null
+        },
+        "peakMdlPending": {
+          "metric": "peakMdlPending",
+          "n": 3,
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "range": 0,
+          "sampleStddev": 0,
+          "dispersionAssessed": true,
+          "note": null
+        },
+        "ddlWaitedClientMs": {
+          "metric": "ddlWaitedClientMs",
+          "n": 3,
+          "median": 20837,
+          "min": 20506,
+          "max": 21005,
+          "range": 499,
+          "sampleStddev": 253.8983,
+          "dispersionAssessed": true,
+          "note": null
+        },
+        "statementElapsedClientMs": {
+          "metric": "statementElapsedClientMs",
+          "n": 3,
+          "median": 20837,
+          "min": 20506,
+          "max": 21005,
+          "range": 499,
+          "sampleStddev": 253.8983,
+          "dispersionAssessed": true,
+          "note": null
+        },
+        "wallDurationMs": {
+          "metric": "wallDurationMs",
+          "n": 3,
+          "median": 43213,
+          "min": 42969,
+          "max": 44749,
+          "range": 1780,
+          "sampleStddev": 964.9898,
+          "dispersionAssessed": true,
+          "note": null
+        },
+        "peakLockWaits": {
+          "metric": "peakLockWaits",
+          "n": 3,
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "range": 0,
+          "sampleStddev": 0,
+          "dispersionAssessed": true,
+          "note": null
+        }
+      },
+      "batchId": "RH-20261218-0001",
+      "batchStartedAt": "2026-12-18T17:45:43.915+08:00",
+      "batchFinishedAt": "2026-12-18T17:48:00.478827+08:00",
+      "zoneId": "Asia/Shanghai",
+      "comparabilityNotice": "本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并。"
+    },
+    "measurementContext": {
+      "measuredAt": "2026-12-18T17:48:00.4826926+08:00",
+      "zoneId": "Asia/Shanghai",
+      "batchId": "RH-20261218-0001",
+      "parentRunCode": null,
+      "repeatIndex": null,
+      "repeatCount": 3,
+      "notice": "本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并。"
+    }
+  },
+  "errorCode": null,
+  "errorMessage": null
+}

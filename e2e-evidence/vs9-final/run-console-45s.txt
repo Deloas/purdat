@@ -1,0 +1,71 @@
+﻿[2026-12-18T09:51:27.859Z] POST http://localhost:18080/api/runs  req=<repo-root>\e2e-evidence\vs9-final\request-repeat3-45s.json
+{
+  "sql": "ALTER TABLE exp3.orders FORCE",
+  "title": "VS-9 定稿录制批次：20s 窗口经 RH-20261218-0001 实测截断污染（recovery=null/跌幅98.8%为空闲底噪），按预授权放宽至 durationS=45 / warmupS=10，repeat=3",
+  "seed": 42,
+  "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+  "cloneMethod": null,
+  "repeat": 3,
+  "scenario": {
+    "type": "QPS_IMPACT",
+    "targetSchema": "exp3",
+    "targetTable": "orders",
+    "workload": {
+      "source": "SYSBENCH",
+      "script": "orders_read_write",
+      "threads": 8,
+      "durationS": 45,
+      "warmupS": 10,
+      "reportIntervalS": 1,
+      "seed": 42
+    }
+  }
+}
+[2026-12-18T09:51:27.995Z] accepted runCode=RH-20261218-0002
+[+10s] poll#5 status=RUNNING stage=第 1/3 轮 · 顺序执行 1 条
+[+20s] poll#10 status=RUNNING stage=第 1/3 轮 · 顺序执行 1 条
+[+30s] poll#15 status=RUNNING stage=第 1/3 轮 · 顺序执行 1 条
+[+40s] poll#20 status=RUNNING stage=第 1/3 轮 · 顺序执行 1 条
+[+50s] poll#25 status=RUNNING stage=第 1/3 轮 · 顺序执行 1 条
+[+60s] poll#30 status=AGGREGATING stage=第 1/3 轮 · 生成报告
+[+70s] poll#35 status=RUNNING stage=第 2/3 轮 · 顺序执行 1 条
+[+81s] poll#40 status=RUNNING stage=第 2/3 轮 · 顺序执行 1 条
+[+91s] poll#45 status=RUNNING stage=第 2/3 轮 · 顺序执行 1 条
+[+101s] poll#50 status=RUNNING stage=第 2/3 轮 · 顺序执行 1 条
+[+111s] poll#55 status=RUNNING stage=第 2/3 轮 · 顺序执行 1 条
+[+121s] poll#60 status=AGGREGATING stage=第 2/3 轮 · 生成报告
+[+131s] poll#65 status=RUNNING stage=第 3/3 轮 · 顺序执行 1 条
+[+141s] poll#70 status=RUNNING stage=第 3/3 轮 · 顺序执行 1 条
+[+151s] poll#75 status=RUNNING stage=第 3/3 轮 · 顺序执行 1 条
+[+161s] poll#80 status=RUNNING stage=第 3/3 轮 · 顺序执行 1 条
+[+171s] poll#85 status=RUNNING stage=第 3/3 轮 · 顺序执行 1 条
+[+181s] poll#90 status=AGGREGATING stage=第 3/3 轮 · 生成报告
+[+183s] poll#91 status=SUCCEEDED stage=第 3/3 轮 · 生成报告
+saved parent -> <repo-root>\e2e-evidence\vs9-final\RH-20261218-0002.json (183.1s)
+saved child  -> RH-20261218-0002-R1.json status=SUCCEEDED
+saved child  -> RH-20261218-0002-R2.json status=SUCCEEDED
+saved child  -> RH-20261218-0002-R3.json status=SUCCEEDED
+
+===== VS-9 诊断（全部取自落盘 JSON） =====
+parent status      : SUCCEEDED 
+repeat             : req=3 done=3 n=3 COMPARABLE 
+  RH-20261218-0002-R1 SUCCEEDED wall=58145ms drop=45 base=1645 trough=904.19 rec=undefined waited=26418
+  RH-20261218-0002-R2 SUCCEEDED wall=59443ms drop=47.3 base=1654.93 trough=871.98 rec=1.8 waited=26130
+  RH-20261218-0002-R3 SUCCEEDED wall=58902ms drop=51.5 base=1575.73 trough=764.29 rec=1.8 waited=26073
+  stat dropPct                median=47.3 min=45 max=51.5 range=6.5
+  stat troughQps              median=871.98 min=764.29 max=904.19 range=139.9
+  stat recoverySeconds        median=1.8 min=1.8 max=1.8 range=null
+  stat ddlWaitedClientMs      median=26130 min=26073 max=26418 range=345
+  stat wallDurationMs         median=58902 min=58145 max=59443 range=1298
+batch fields       : RH-20261218-0002 | 2026-12-18T17:51:27.99+08:00 -> 2026-12-18T17:54:30.6741213+08:00 | Asia/Shanghai
+workload window    : durationS=45 warmupS=10 threads=8
+ddl offsets        : start=10146ms end=36573ms ddlInsideWorkloadWindow=true
+impact headline    : drop=45 base=1645 trough=904.19 recovered=false recoverySeconds=null
+series points      : 44
+last 10 qps        : 36015:1022.0883534136547  37025:988.1188118811881  38017:1660.282258064516  39023:1564.6123260437375  40011:1455.4655870445345  41019:1520.8333333333333  42016:1487.4623871614845  43013:1441.3239719157473  44011:1524.0480961923847  45026:1296.5517241379312
+points after ddlEnd: 9; max qps after ddlEnd= 1660.282258064516
+statement[0]       : algo=INPLACE_REBUILD judge=AVAILABLE stages=22 rebuilt=YES elapsed=26418ms
+measurementContext : {"measuredAt":"2026-12-18T17:54:30.6762765+08:00","zoneId":"Asia/Shanghai","batchId":"RH-20261218-0002","parentRunCode":null,"repeatIndex":null,"repeatCount":3,"notice":"本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并。"}
+==========================================
+
+DONE runCode=RH-20261218-0002 status=SUCCEEDED artifacts in <repo-root>\e2e-evidence\vs9-final

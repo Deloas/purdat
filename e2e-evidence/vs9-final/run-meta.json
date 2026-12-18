@@ -1,0 +1,38 @@
+{
+  "runCode": "RH-20261218-0002",
+  "base": "http://localhost:18080",
+  "requestFile": "<repo-root>\\e2e-evidence\\vs9-final\\request-repeat3-45s.json",
+  "requestBody": {
+    "sql": "ALTER TABLE exp3.orders FORCE",
+    "title": "VS-9 定稿录制批次：20s 窗口经 RH-20261218-0001 实测截断污染（recovery=null/跌幅98.8%为空闲底噪），按预授权放宽至 durationS=45 / warmupS=10，repeat=3",
+    "seed": 42,
+    "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+    "cloneMethod": null,
+    "repeat": 3,
+    "scenario": {
+      "type": "QPS_IMPACT",
+      "targetSchema": "exp3",
+      "targetTable": "orders",
+      "workload": {
+        "source": "SYSBENCH",
+        "script": "orders_read_write",
+        "threads": 8,
+        "durationS": 45,
+        "warmupS": 10,
+        "reportIntervalS": 1,
+        "seed": 42
+      }
+    }
+  },
+  "finalStatus": "SUCCEEDED",
+  "errorCode": null,
+  "errorMessage": null,
+  "wallSec": 183.1,
+  "pollCount": 91,
+  "finishedAt": "2026-12-18T09:54:30.969Z",
+  "childStatus": {
+    "RH-20261218-0002-R1": "SUCCEEDED",
+    "RH-20261218-0002-R2": "SUCCEEDED",
+    "RH-20261218-0002-R3": "SUCCEEDED"
+  }
+}

@@ -1,0 +1,792 @@
+{
+  "runCode": "RH-20261218-0002",
+  "generatedAt": "2026-12-18T10:05:32.732862+00:00",
+  "passCount": 81,
+  "totalCount": 81,
+  "consoleErrors": [],
+  "rows": [
+    {
+      "item": "运行终态",
+      "jsonPath": "status",
+      "jsonValue": "SUCCEEDED",
+      "uiSource": "01-hero",
+      "uiExcerpt": "REHEARSAL REPORT · RH-20261218-0002 SUCCEEDED 「orders」表 FORCE 重建 DDL 已执行（客户端耗时 26418 ms）。QPS 从 1645 掉到 904.19（-45%），恢复用了 >8.5（观察窗结束仍未达到恢复判据） 秒。 测量时刻 2026/12/",
+      "match": "PASS",
+      "matchedToken": "SUCCEEDED"
+    },
+    {
+      "item": "measurementContext.measuredAt 带偏移",
+      "jsonPath": "report.measurementContext.measuredAt",
+      "jsonValue": "2026-12-18T17:54:30.6762765+08:00",
+      "uiSource": "02-comparability .cmp-item",
+      "uiExcerpt": "MEASUREMENT SCOPE / 测量时刻与可比性 测量时刻 2026/12/18 17:54:30（+08:00 · Asia/Shanghai） 批次标识（父 runCode） RH-20261218-0002 批次归属 重复测量批次父报告 · 共 3 轮 可比性边界 · 本结果仅在本次批次内可比 本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并。",
+      "match": "PASS",
+      "matchedToken": "2026-12-18T17:54:30.6762765+08:00"
+    },
+    {
+      "item": "测量时刻本地值上屏",
+      "jsonPath": "measurementContext.measuredAt(转换 Asia/Shanghai)",
+      "jsonValue": "2026/12/18 17:54:30",
+      "uiSource": ".cmp-scope 第 1 格",
+      "uiExcerpt": "MEASUREMENT SCOPE / 测量时刻与可比性 测量时刻 2026/12/18 17:54:30（+08:00 · Asia/Shanghai） 批次标识（父 runCode） RH-20261218-0002 批次归属 重复测量批次父报告 · 共 3 轮 可比性边界 · 本结果仅在本次批次内可比 本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并。",
+      "match": "PASS",
+      "matchedToken": "2026/12/18 17:54:30"
+    },
+    {
+      "item": "时区标识上屏",
+      "jsonPath": "measurementContext.zoneId",
+      "jsonValue": "Asia/Shanghai",
+      "uiSource": ".cmp-scope 第 1 格后缀",
+      "uiExcerpt": "MEASUREMENT SCOPE / 测量时刻与可比性 测量时刻 2026/12/18 17:54:30（+08:00 · Asia/Shanghai） 批次标识（父 runCode） RH-20261218-0002 批次归属 重复测量批次父报告 · 共 3 轮 可比性边界 · 本结果仅在本次批次内可比 本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并。",
+      "match": "PASS",
+      "matchedToken": "Asia/Shanghai"
+    },
+    {
+      "item": "批次标识=父 runCode",
+      "jsonPath": "measurementContext.batchId",
+      "jsonValue": "RH-20261218-0002",
+      "uiSource": ".cmp-scope 第 2 格 + RepeatSummary 批次条",
+      "uiExcerpt": "MEASUREMENT SCOPE / 测量时刻与可比性 测量时刻 2026/12/18 17:54:30（+08:00 · Asia/Shanghai） 批次标识（父 runCode） RH-20261218-0002 批次归属 重复测量批次父报告 · 共 3 轮 可比性边界 · 本结果仅在本次批次内可比 本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并。 {\"scope\":",
+      "match": "PASS",
+      "matchedToken": "RH-20261218-0002"
+    },
+    {
+      "item": "父报告 parentRunCode 为空",
+      "jsonPath": "measurementContext.parentRunCode",
+      "jsonValue": null,
+      "uiSource": "父报告不应出现「第 i/n 轮子 run」",
+      "uiExcerpt": "MEASUREMENT SCOPE / 测量时刻与可比性 测量时刻 2026/12/18 17:54:30（+08:00 · Asia/Shanghai） 批次标识（父 runCode） RH-20261218-0002 批次归属 重复测量批次父报告 · 共 3 轮 可比性边界 · 本结果仅在本次批次内可比 本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并。",
+      "match": "PASS",
+      "matchedToken": null
+    },
+    {
+      "item": "repeatCount=3",
+      "jsonPath": "measurementContext.repeatCount",
+      "jsonValue": 3,
+      "uiSource": ".cmp-scope 批次归属「共 3 轮」",
+      "uiExcerpt": "MEASUREMENT SCOPE / 测量时刻与可比性 测量时刻 2026/12/18 17:54:30（+08:00 · Asia/Shanghai） 批次标识（父 runCode） RH-20261218-0002 批次归属 重复测量批次父报告 · 共 3 轮 可比性边界 · 本结果仅在本次批次内可比 本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并。",
+      "match": "PASS",
+      "matchedToken": 3
+    },
+    {
+      "item": "批次内可比声明（后端文案）",
+      "jsonPath": "measurementContext.notice",
+      "jsonValue": "本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到",
+      "uiSource": ".cmp-scope__notice 标题+正文",
+      "uiExcerpt": "MEASUREMENT SCOPE / 测量时刻与可比性 测量时刻 2026/12/18 17:54:30（+08:00 · Asia/Shanghai） 批次标识（父 runCode） RH-20261218-0002 批次归属 重复测量批次父报告 · 共 3 轮 可比性边界 · 本结果仅在本次批次内可比 本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并。",
+      "match": "PASS",
+      "matchedToken": "本结果仅在本次批次内可比"
+    },
+    {
+      "item": "Markdown 含测量时刻与可比性节",
+      "jsonPath": "report.markdown",
+      "jsonValue": "36899 chars",
+      "uiSource": "MarkdownRenderer appendMeasurementContext",
+      "uiExcerpt": "# 数据库变更预演报告 RH-20261218-0002 - 编排状态：**SUCCEEDED** 结论级别：**MEASURED** 判决可用性：**AVAILABLE** - 生成时间：2026-12-18T09:51:28.010 ## 测量时刻与可比性 - 测量时刻：**2026-12-18T17:54:30.6762765+08:00**（时区 Asia/Shanghai） - 批次标识：**RH-20261218-0002**（重复测量父报告，共 3 轮） > 本结果仅在本次批次内可比：同一批次内各轮共",
+      "match": "PASS",
+      "matchedToken": "测量时刻与可比性"
+    },
+    {
+      "item": "repeat 块存在",
+      "jsonPath": "report.repeatMeasurement",
+      "jsonValue": "requested=3",
+      "uiSource": "#sec-repeat",
+      "uiExcerpt": "{\"scope\": \"批次标识（父 runCode）\\nRH-20261218-0002\\n批次测量窗口\\n2026/12/18 17:51:27（+08:00 · Asia/Shanghai） → 2026/12/18 17:54:30（+08:00 · Asia/Shanghai）\\n时区\\nAsia/Shanghai\\n\\n本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并",
+      "match": "PASS",
+      "matchedToken": "3"
+    },
+    {
+      "item": "请求/完成/样本=3",
+      "jsonPath": "requestedRepeats/completedRepeats/sampleCount",
+      "jsonValue": "3/3/3",
+      "uiSource": ".repeat__meta dgrid",
+      "uiExcerpt": "{\"scope\": \"批次标识（父 runCode）\\nRH-20261218-0002\\n批次测量窗口\\n2026/12/18 17:51:27（+08:00 · Asia/Shanghai） → 2026/12/18 17:54:30（+08:00 · Asia/Shanghai）\\n时区\\nAsia/Shanghai\\n\\n本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并",
+      "match": "PASS",
+      "matchedToken": "3/3/3"
+    },
+    {
+      "item": "可比性状态",
+      "jsonPath": "comparabilityStatus",
+      "jsonValue": "COMPARABLE",
+      "uiSource": ".repeat__meta 跨轮指纹药丸",
+      "uiExcerpt": "{\"scope\": \"批次标识（父 runCode）\\nRH-20261218-0002\\n批次测量窗口\\n2026/12/18 17:51:27（+08:00 · Asia/Shanghai） → 2026/12/18 17:54:30（+08:00 · Asia/Shanghai）\\n时区\\nAsia/Shanghai\\n\\n本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并",
+      "match": "PASS",
+      "matchedToken": "COMPARABLE"
+    },
+    {
+      "item": "批次条 batchId",
+      "jsonPath": "repeatMeasurement.batchId",
+      "jsonValue": "RH-20261218-0002",
+      "uiSource": ".repeat__scope-grid 第 1 格",
+      "uiExcerpt": "{\"scope\": \"批次标识（父 runCode）\\nRH-20261218-0002\\n批次测量窗口\\n2026/12/18 17:51:27（+08:00 · Asia/Shanghai） → 2026/12/18 17:54:30（+08:00 · Asia/Shanghai）\\n时区\\nAsia/Shanghai\\n\\n本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并",
+      "match": "PASS",
+      "matchedToken": "RH-20261218-0002"
+    },
+    {
+      "item": "批次窗口起止上屏",
+      "jsonPath": "batchStartedAt/batchFinishedAt",
+      "jsonValue": "2026-12-18T17:51:27.99+08:00 -> 2026-12-18T17:54:30.6741213+08:00",
+      "uiSource": ".repeat__scope-grid 第 2 格",
+      "uiExcerpt": "{\"scope\": \"批次标识（父 runCode）\\nRH-20261218-0002\\n批次测量窗口\\n2026/12/18 17:51:27（+08:00 · Asia/Shanghai） → 2026/12/18 17:54:30（+08:00 · Asia/Shanghai）\\n时区\\nAsia/Shanghai\\n\\n本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并",
+      "match": "PASS",
+      "matchedToken": "window rendered"
+    },
+    {
+      "item": "批次时区上屏",
+      "jsonPath": "repeatMeasurement.zoneId",
+      "jsonValue": "Asia/Shanghai",
+      "uiSource": ".repeat__scope-grid 第 3 格",
+      "uiExcerpt": "{\"scope\": \"批次标识（父 runCode）\\nRH-20261218-0002\\n批次测量窗口\\n2026/12/18 17:51:27（+08:00 · Asia/Shanghai） → 2026/12/18 17:54:30（+08:00 · Asia/Shanghai）\\n时区\\nAsia/Shanghai\\n\\n本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并",
+      "match": "PASS",
+      "matchedToken": "Asia/Shanghai"
+    },
+    {
+      "item": "批次声明上屏",
+      "jsonPath": "repeatMeasurement.comparabilityNotice",
+      "jsonValue": "本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负",
+      "uiSource": ".repeat__scope-notice",
+      "uiExcerpt": "{\"scope\": \"批次标识（父 runCode）\\nRH-20261218-0002\\n批次测量窗口\\n2026/12/18 17:51:27（+08:00 · Asia/Shanghai） → 2026/12/18 17:54:30（+08:00 · Asia/Shanghai）\\n时区\\nAsia/Shanghai\\n\\n本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并",
+      "match": "PASS",
+      "matchedToken": "notice"
+    },
+    {
+      "item": "原始观测行数=3",
+      "jsonPath": "repeatMeasurement.attempts.length",
+      "jsonValue": 3,
+      "uiSource": ".repeat__block 第 1 张表 tbody tr",
+      "uiExcerpt": "{\"scope\": \"批次标识（父 runCode）\\nRH-20261218-0002\\n批次测量窗口\\n2026/12/18 17:51:27（+08:00 · Asia/Shanghai） → 2026/12/18 17:54:30（+08:00 · Asia/Shanghai）\\n时区\\nAsia/Shanghai\\n\\n本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并",
+      "match": "PASS",
+      "matchedToken": "3"
+    },
+    {
+      "item": "原始行 RH-20261218-0002-R1",
+      "jsonPath": "attempts[].runCode/status",
+      "jsonValue": "RH-20261218-0002-R1/SUCCEEDED",
+      "uiSource": "原始观测表前 3 列",
+      "uiExcerpt": "{\"scope\": \"批次标识（父 runCode）\\nRH-20261218-0002\\n批次测量窗口\\n2026/12/18 17:51:27（+08:00 · Asia/Shanghai） → 2026/12/18 17:54:30（+08:00 · Asia/Shanghai）\\n时区\\nAsia/Shanghai\\n\\n本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并",
+      "match": "PASS",
+      "matchedToken": "RH-20261218-0002-R1"
+    },
+    {
+      "item": "测量时刻 RH-20261218-0002-R1",
+      "jsonPath": "attempts[].measuredAt",
+      "jsonValue": "2026-12-18T17:52:28.3061713+08:00",
+      "uiSource": "原始观测表「测量时刻」列",
+      "uiExcerpt": "{\"scope\": \"批次标识（父 runCode）\\nRH-20261218-0002\\n批次测量窗口\\n2026/12/18 17:51:27（+08:00 · Asia/Shanghai） → 2026/12/18 17:54:30（+08:00 · Asia/Shanghai）\\n时区\\nAsia/Shanghai\\n\\n本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并",
+      "match": "PASS",
+      "matchedToken": "2026/12/18 17:52:28"
+    },
+    {
+      "item": "原始行 RH-20261218-0002-R2",
+      "jsonPath": "attempts[].runCode/status",
+      "jsonValue": "RH-20261218-0002-R2/SUCCEEDED",
+      "uiSource": "原始观测表前 3 列",
+      "uiExcerpt": "{\"scope\": \"批次标识（父 runCode）\\nRH-20261218-0002\\n批次测量窗口\\n2026/12/18 17:51:27（+08:00 · Asia/Shanghai） → 2026/12/18 17:54:30（+08:00 · Asia/Shanghai）\\n时区\\nAsia/Shanghai\\n\\n本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并",
+      "match": "PASS",
+      "matchedToken": "RH-20261218-0002-R2"
+    },
+    {
+      "item": "测量时刻 RH-20261218-0002-R2",
+      "jsonPath": "attempts[].measuredAt",
+      "jsonValue": "2026-12-18T17:53:29.8339115+08:00",
+      "uiSource": "原始观测表「测量时刻」列",
+      "uiExcerpt": "{\"scope\": \"批次标识（父 runCode）\\nRH-20261218-0002\\n批次测量窗口\\n2026/12/18 17:51:27（+08:00 · Asia/Shanghai） → 2026/12/18 17:54:30（+08:00 · Asia/Shanghai）\\n时区\\nAsia/Shanghai\\n\\n本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并",
+      "match": "PASS",
+      "matchedToken": "2026/12/18 17:53:29"
+    },
+    {
+      "item": "原始行 RH-20261218-0002-R3",
+      "jsonPath": "attempts[].runCode/status",
+      "jsonValue": "RH-20261218-0002-R3/SUCCEEDED",
+      "uiSource": "原始观测表前 3 列",
+      "uiExcerpt": "{\"scope\": \"批次标识（父 runCode）\\nRH-20261218-0002\\n批次测量窗口\\n2026/12/18 17:51:27（+08:00 · Asia/Shanghai） → 2026/12/18 17:54:30（+08:00 · Asia/Shanghai）\\n时区\\nAsia/Shanghai\\n\\n本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并",
+      "match": "PASS",
+      "matchedToken": "RH-20261218-0002-R3"
+    },
+    {
+      "item": "测量时刻 RH-20261218-0002-R3",
+      "jsonPath": "attempts[].measuredAt",
+      "jsonValue": "2026-12-18T17:54:30.6734069+08:00",
+      "uiSource": "原始观测表「测量时刻」列",
+      "uiExcerpt": "{\"scope\": \"批次标识（父 runCode）\\nRH-20261218-0002\\n批次测量窗口\\n2026/12/18 17:51:27（+08:00 · Asia/Shanghai） → 2026/12/18 17:54:30（+08:00 · Asia/Shanghai）\\n时区\\nAsia/Shanghai\\n\\n本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并",
+      "match": "PASS",
+      "matchedToken": "2026/12/18 17:54:30"
+    },
+    {
+      "item": "stats.dropPct 后端值=独立复算",
+      "jsonPath": "stats.dropPct",
+      "jsonValue": {
+        "n": 3,
+        "median": 47.3,
+        "min": 45.0,
+        "max": 51.5,
+        "range": 6.5
+      },
+      "uiSource": "verify-repeat-stats 口径",
+      "uiExcerpt": "{\"metric\": \"dropPct\" \"n\": 3 \"median\": 47.3 \"min\": 45 \"max\": 51.5 \"range\": 6.5 \"sampleStddev\": 3.296 \"dispersionAssessed\": true \"note\": null}",
+      "match": "PASS",
+      "matchedToken": "MATCH"
+    },
+    {
+      "item": "stats.dropPct 中位数/极差上屏",
+      "jsonPath": "stats.dropPct.median/range",
+      "jsonValue": "median=47.3 range=6.5",
+      "uiSource": "汇总统计表单元格",
+      "uiExcerpt": "{\"scope\": \"批次标识（父 runCode）\\nRH-20261218-0002\\n批次测量窗口\\n2026/12/18 17:51:27（+08:00 · Asia/Shanghai） → 2026/12/18 17:54:30（+08:00 · Asia/Shanghai）\\n时区\\nAsia/Shanghai\\n\\n本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并",
+      "match": "PASS",
+      "matchedToken": "47.3/6.5"
+    },
+    {
+      "item": "stats.baselineQps 后端值=独立复算",
+      "jsonPath": "stats.baselineQps",
+      "jsonValue": {
+        "n": 3,
+        "median": 1645.0,
+        "min": 1575.73,
+        "max": 1654.93,
+        "range": 79.2
+      },
+      "uiSource": "verify-repeat-stats 口径",
+      "uiExcerpt": "{\"metric\": \"baselineQps\" \"n\": 3 \"median\": 1645 \"min\": 1575.73 \"max\": 1654.93 \"range\": 79.2 \"sampleStddev\": 43.1462 \"dispersionAssessed\": true \"note\": null}",
+      "match": "PASS",
+      "matchedToken": "MATCH"
+    },
+    {
+      "item": "stats.baselineQps 中位数/极差上屏",
+      "jsonPath": "stats.baselineQps.median/range",
+      "jsonValue": "median=1645.00 range=79.20",
+      "uiSource": "汇总统计表单元格",
+      "uiExcerpt": "{\"scope\": \"批次标识（父 runCode）\\nRH-20261218-0002\\n批次测量窗口\\n2026/12/18 17:51:27（+08:00 · Asia/Shanghai） → 2026/12/18 17:54:30（+08:00 · Asia/Shanghai）\\n时区\\nAsia/Shanghai\\n\\n本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并",
+      "match": "PASS",
+      "matchedToken": "1645.00/79.20"
+    },
+    {
+      "item": "stats.troughQps 后端值=独立复算",
+      "jsonPath": "stats.troughQps",
+      "jsonValue": {
+        "n": 3,
+        "median": 871.98,
+        "min": 764.29,
+        "max": 904.19,
+        "range": 139.9
+      },
+      "uiSource": "verify-repeat-stats 口径",
+      "uiExcerpt": "{\"metric\": \"troughQps\" \"n\": 3 \"median\": 871.98 \"min\": 764.29 \"max\": 904.19 \"range\": 139.9 \"sampleStddev\": 73.2651 \"dispersionAssessed\": true \"note\": null}",
+      "match": "PASS",
+      "matchedToken": "MATCH"
+    },
+    {
+      "item": "stats.troughQps 中位数/极差上屏",
+      "jsonPath": "stats.troughQps.median/range",
+      "jsonValue": "median=871.98 range=139.90",
+      "uiSource": "汇总统计表单元格",
+      "uiExcerpt": "{\"scope\": \"批次标识（父 runCode）\\nRH-20261218-0002\\n批次测量窗口\\n2026/12/18 17:51:27（+08:00 · Asia/Shanghai） → 2026/12/18 17:54:30（+08:00 · Asia/Shanghai）\\n时区\\nAsia/Shanghai\\n\\n本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并",
+      "match": "PASS",
+      "matchedToken": "871.98/139.90"
+    },
+    {
+      "item": "stats.recoverySeconds 后端值=独立复算",
+      "jsonPath": "stats.recoverySeconds",
+      "jsonValue": {
+        "n": 2,
+        "median": 1.8,
+        "min": 1.8,
+        "max": 1.8,
+        "range": null
+      },
+      "uiSource": "verify-repeat-stats 口径",
+      "uiExcerpt": "{\"metric\": \"recoverySeconds\" \"n\": 2 \"median\": 1.8 \"min\": 1.8 \"max\": 1.8 \"range\": null \"sampleStddev\": null \"dispersionAssessed\": false \"note\": \"有效样本 n=2 < 3，按协议不输出离散度（极差/标准差）结论；中位数与区间仍为真实汇总\"}",
+      "match": "PASS",
+      "matchedToken": "MATCH"
+    },
+    {
+      "item": "stats.recoverySeconds 中位数/极差上屏",
+      "jsonPath": "stats.recoverySeconds.median/range",
+      "jsonValue": "median=1.8 range=None",
+      "uiSource": "汇总统计表单元格",
+      "uiExcerpt": "{\"scope\": \"批次标识（父 runCode）\\nRH-20261218-0002\\n批次测量窗口\\n2026/12/18 17:51:27（+08:00 · Asia/Shanghai） → 2026/12/18 17:54:30（+08:00 · Asia/Shanghai）\\n时区\\nAsia/Shanghai\\n\\n本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并",
+      "match": "PASS",
+      "matchedToken": "1.8/None"
+    },
+    {
+      "item": "stats.ddlWaitedClientMs 后端值=独立复算",
+      "jsonPath": "stats.ddlWaitedClientMs",
+      "jsonValue": {
+        "n": 3,
+        "median": 26130.0,
+        "min": 26073.0,
+        "max": 26418.0,
+        "range": 345.0
+      },
+      "uiSource": "verify-repeat-stats 口径",
+      "uiExcerpt": "{\"metric\": \"ddlWaitedClientMs\" \"n\": 3 \"median\": 26130 \"min\": 26073 \"max\": 26418 \"range\": 345 \"sampleStddev\": 184.9405 \"dispersionAssessed\": true \"note\": null}",
+      "match": "PASS",
+      "matchedToken": "MATCH"
+    },
+    {
+      "item": "stats.ddlWaitedClientMs 中位数/极差上屏",
+      "jsonPath": "stats.ddlWaitedClientMs.median/range",
+      "jsonValue": "median=26130 range=345",
+      "uiSource": "汇总统计表单元格",
+      "uiExcerpt": "{\"scope\": \"批次标识（父 runCode）\\nRH-20261218-0002\\n批次测量窗口\\n2026/12/18 17:51:27（+08:00 · Asia/Shanghai） → 2026/12/18 17:54:30（+08:00 · Asia/Shanghai）\\n时区\\nAsia/Shanghai\\n\\n本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并",
+      "match": "PASS",
+      "matchedToken": "26130/345"
+    },
+    {
+      "item": "stats.peakMdlPending 后端值=独立复算",
+      "jsonPath": "stats.peakMdlPending",
+      "jsonValue": {
+        "n": 3,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 2.0,
+        "range": 2.0
+      },
+      "uiSource": "verify-repeat-stats 口径",
+      "uiExcerpt": "{\"metric\": \"peakMdlPending\" \"n\": 3 \"median\": 0 \"min\": 0 \"max\": 2 \"range\": 2 \"sampleStddev\": 1.1547 \"dispersionAssessed\": true \"note\": null}",
+      "match": "PASS",
+      "matchedToken": "MATCH"
+    },
+    {
+      "item": "stats.peakMdlPending 中位数/极差上屏",
+      "jsonPath": "stats.peakMdlPending.median/range",
+      "jsonValue": "median=0 range=2",
+      "uiSource": "汇总统计表单元格",
+      "uiExcerpt": "{\"scope\": \"批次标识（父 runCode）\\nRH-20261218-0002\\n批次测量窗口\\n2026/12/18 17:51:27（+08:00 · Asia/Shanghai） → 2026/12/18 17:54:30（+08:00 · Asia/Shanghai）\\n时区\\nAsia/Shanghai\\n\\n本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并",
+      "match": "PASS",
+      "matchedToken": "0/2"
+    },
+    {
+      "item": "stats.peakLockWaits 后端值=独立复算",
+      "jsonPath": "stats.peakLockWaits",
+      "jsonValue": {
+        "n": 3,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "range": 0.0
+      },
+      "uiSource": "verify-repeat-stats 口径",
+      "uiExcerpt": "{\"metric\": \"peakLockWaits\" \"n\": 3 \"median\": 0 \"min\": 0 \"max\": 0 \"range\": 0 \"sampleStddev\": 0 \"dispersionAssessed\": true \"note\": null}",
+      "match": "PASS",
+      "matchedToken": "MATCH"
+    },
+    {
+      "item": "stats.peakLockWaits 中位数/极差上屏",
+      "jsonPath": "stats.peakLockWaits.median/range",
+      "jsonValue": "median=0 range=0",
+      "uiSource": "汇总统计表单元格",
+      "uiExcerpt": "{\"scope\": \"批次标识（父 runCode）\\nRH-20261218-0002\\n批次测量窗口\\n2026/12/18 17:51:27（+08:00 · Asia/Shanghai） → 2026/12/18 17:54:30（+08:00 · Asia/Shanghai）\\n时区\\nAsia/Shanghai\\n\\n本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并",
+      "match": "PASS",
+      "matchedToken": "0/0"
+    },
+    {
+      "item": "stats.statementElapsedClientMs 后端值=独立复算",
+      "jsonPath": "stats.statementElapsedClientMs",
+      "jsonValue": {
+        "n": 3,
+        "median": 26130.0,
+        "min": 26073.0,
+        "max": 26418.0,
+        "range": 345.0
+      },
+      "uiSource": "verify-repeat-stats 口径",
+      "uiExcerpt": "{\"metric\": \"statementElapsedClientMs\" \"n\": 3 \"median\": 26130 \"min\": 26073 \"max\": 26418 \"range\": 345 \"sampleStddev\": 184.9405 \"dispersionAssessed\": true \"note\": null}",
+      "match": "PASS",
+      "matchedToken": "MATCH"
+    },
+    {
+      "item": "stats.statementElapsedClientMs 中位数/极差上屏",
+      "jsonPath": "stats.statementElapsedClientMs.median/range",
+      "jsonValue": "median=26130 range=345",
+      "uiSource": "汇总统计表单元格",
+      "uiExcerpt": "{\"scope\": \"批次标识（父 runCode）\\nRH-20261218-0002\\n批次测量窗口\\n2026/12/18 17:51:27（+08:00 · Asia/Shanghai） → 2026/12/18 17:54:30（+08:00 · Asia/Shanghai）\\n时区\\nAsia/Shanghai\\n\\n本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并",
+      "match": "PASS",
+      "matchedToken": "26130/345"
+    },
+    {
+      "item": "stats.wallDurationMs 后端值=独立复算",
+      "jsonPath": "stats.wallDurationMs",
+      "jsonValue": {
+        "n": 3,
+        "median": 58902.0,
+        "min": 58145.0,
+        "max": 59443.0,
+        "range": 1298.0
+      },
+      "uiSource": "verify-repeat-stats 口径",
+      "uiExcerpt": "{\"metric\": \"wallDurationMs\" \"n\": 3 \"median\": 58902 \"min\": 58145 \"max\": 59443 \"range\": 1298 \"sampleStddev\": 651.9885 \"dispersionAssessed\": true \"note\": null}",
+      "match": "PASS",
+      "matchedToken": "MATCH"
+    },
+    {
+      "item": "stats.wallDurationMs 中位数/极差上屏",
+      "jsonPath": "stats.wallDurationMs.median/range",
+      "jsonValue": "median=58902 range=1298",
+      "uiSource": "汇总统计表单元格",
+      "uiExcerpt": "{\"scope\": \"批次标识（父 runCode）\\nRH-20261218-0002\\n批次测量窗口\\n2026/12/18 17:51:27（+08:00 · Asia/Shanghai） → 2026/12/18 17:54:30（+08:00 · Asia/Shanghai）\\n时区\\nAsia/Shanghai\\n\\n本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并",
+      "match": "PASS",
+      "matchedToken": "58902/1298"
+    },
+    {
+      "item": "QPS 跌幅",
+      "jsonPath": "workloadImpact.dropPct",
+      "jsonValue": 45,
+      "uiSource": "#sec-impact + hero",
+      "uiExcerpt": "04 / WORKLOAD IMPACT QPS 掉点、恢复曲线与 MDL 排队峰值 负载源 SYSBENCH · sysbench 1.0.17 负载镜像 / 脚本 severalnines/sysbench:latest orders_read_write 线程 / 时长 / 预热 8 线程 · 45 s · 预热 10 s · 间隔 1 s 目标表 / 规模 exp3.orders · 100000 行 · seed 42 DDL 偏移（相对负载起点） start 10.15 s / end 36.57 s ",
+      "match": "PASS",
+      "matchedToken": "45"
+    },
+    {
+      "item": "基线 QPS",
+      "jsonPath": "workloadImpact.baselineQps",
+      "jsonValue": 1645,
+      "uiSource": "#sec-impact",
+      "uiExcerpt": "04 / WORKLOAD IMPACT QPS 掉点、恢复曲线与 MDL 排队峰值 负载源 SYSBENCH · sysbench 1.0.17 负载镜像 / 脚本 severalnines/sysbench:latest orders_read_write 线程 / 时长 / 预热 8 线程 · 45 s · 预热 10 s · 间隔 1 s 目标表 / 规模 exp3.orders · 100000 行 · seed 42 DDL 偏移（相对负载起点） start 10.15 s / end 36.57 s ",
+      "match": "PASS",
+      "matchedToken": "1645.0"
+    },
+    {
+      "item": "谷底 QPS",
+      "jsonPath": "workloadImpact.troughQps",
+      "jsonValue": 904.19,
+      "uiSource": "曲线标注",
+      "uiExcerpt": "谷底 904.19 · -45.0%",
+      "match": "PASS",
+      "matchedToken": "904.19"
+    },
+    {
+      "item": "谷底标注逐字",
+      "jsonPath": "troughQps 格式化",
+      "jsonValue": "谷底 904.19",
+      "uiSource": "SVG .chart-anno--accent",
+      "uiExcerpt": "谷底 904.19 · -45.0%",
+      "match": "PASS",
+      "matchedToken": "谷底 904.19"
+    },
+    {
+      "item": "恢复秒数（R1 未检出，诚实 null）",
+      "jsonPath": "workloadImpact.recoverySeconds",
+      "jsonValue": null,
+      "uiSource": "#sec-impact 恢复指标/标注",
+      "uiExcerpt": "04 / WORKLOAD IMPACT QPS 掉点、恢复曲线与 MDL 排队峰值 负载源 SYSBENCH · sysbench 1.0.17 负载镜像 / 脚本 severalnines/sysbench:latest orders_read_write 线程 / 时长 / 预热 8 线程 · 45 s · 预热 10 s · 间隔 1 s 目标表 / 规模 exp3.orders · 100000 行 · seed 42 DDL 偏移（相对负载起点） start 10.15 s / end 36.57 s ",
+      "match": "PASS",
+      "matchedToken": "null->—/未"
+    },
+    {
+      "item": "DDL 客户端等待",
+      "jsonPath": "workloadImpact.ddlWaitedClientMs",
+      "jsonValue": 26418,
+      "uiSource": "语句卡/指标",
+      "uiExcerpt": "01 exp3.orders ALTER · 通用/其他变更 APPLIED 原始 SQL · RAWSQL 复制 ALTER TABLE exp3.orders FORCE 执行事实 APPLIED 客户端耗时 26.42 s 锁等待超时上限 30 s errno 无 SQLSTATE 无 重建判决 AVAILABLE 是否重建 是 · 表被重建 TABLE_ID 1075 → 1082 算法细分 INPLACE_REBUILD 判决纪律（H3）：TABLE_ID 变化只能表述为「表被重建了」；在缺少 stage",
+      "match": "PASS",
+      "matchedToken": "26418"
+    },
+    {
+      "item": "指纹完整",
+      "jsonPath": "workloadImpact.fingerprint.complete",
+      "jsonValue": true,
+      "uiSource": "#sec-environment",
+      "uiExcerpt": "附录 / ENVIRONMENT & INTEGRITY 环境指纹、克隆校验与报告产物 性能数字必须与六要素环境指纹同屏（AGENTS 规则 2）；缺字段时显式列出，不得声称“实测完整”。 MySQL 版本 8.0.46 · MySQL Community Server - GPL innodb_buffer_pool_size 512.00 MB innodb_flush_method fsync innodb_io_capacity 200 磁盘类型 / 取证 docker-desktop/WSL2 overl",
+      "match": "PASS",
+      "matchedToken": "True"
+    },
+    {
+      "item": "并发度=8",
+      "jsonPath": "fingerprint.concurrency",
+      "jsonValue": 8,
+      "uiSource": "#sec-environment + dgrid",
+      "uiExcerpt": "附录 / ENVIRONMENT & INTEGRITY 环境指纹、克隆校验与报告产物 性能数字必须与六要素环境指纹同屏（AGENTS 规则 2）；缺字段时显式列出，不得声称“实测完整”。 MySQL 版本 8.0.46 · MySQL Community Server - GPL innodb_buffer_pool_size 512.00 MB innodb_flush_method fsync innodb_io_capacity 200 磁盘类型 / 取证 docker-desktop/WSL2 overl",
+      "match": "PASS",
+      "matchedToken": "8"
+    },
+    {
+      "item": "算法 INPLACE_REBUILD",
+      "jsonPath": "statements[0].reconstruction.actualAlgorithm",
+      "jsonValue": "INPLACE_REBUILD",
+      "uiSource": "05-algo-stage 算法药丸",
+      "uiExcerpt": "重建判决 AVAILABLE 是否重建 是 · 表被重建 TABLE_ID 1075 → 1082 算法细分 INPLACE_REBUILD 判决纪律（H3）：TABLE_ID 变化只能表述为「表被重建了」；在缺少 stage 序列时，不得据此判定 COPY 或 INPLACE。算法结论只来自 stage 序列与下方探针返回的 errno、服务端 message。 01 exp3.orders ALTER · 通用/其他变更 APPLIED 原始 SQL · RAWSQL 复制 ALTER TABLE exp3.o",
+      "match": "PASS",
+      "matchedToken": "INPLACE_REBUILD"
+    },
+    {
+      "item": "判决 AVAILABLE",
+      "jsonPath": "reconstruction.judgementStatus",
+      "jsonValue": "AVAILABLE",
+      "uiSource": "算法块/语句卡",
+      "uiExcerpt": "重建判决 AVAILABLE 是否重建 是 · 表被重建 TABLE_ID 1075 → 1082 算法细分 INPLACE_REBUILD 判决纪律（H3）：TABLE_ID 变化只能表述为「表被重建了」；在缺少 stage 序列时，不得据此判定 COPY 或 INPLACE。算法结论只来自 stage 序列与下方探针返回的 errno、服务端 message。 01 exp3.orders ALTER · 通用/其他变更 APPLIED 原始 SQL · RAWSQL 复制 ALTER TABLE exp3.o",
+      "match": "PASS",
+      "matchedToken": "AVAILABLE"
+    },
+    {
+      "item": "stage 条数 DOM=JSON",
+      "jsonPath": "reconstruction.stageEvents.length",
+      "jsonValue": 22,
+      "uiSource": "details.stage-seq .stage-seq__item",
+      "uiExcerpt": "ui=22",
+      "match": "PASS",
+      "matchedToken": "json=22 ui=22"
+    },
+    {
+      "item": "stage #01",
+      "jsonPath": "stageEvents[0]",
+      "jsonValue": "stage/sql/altering table",
+      "uiSource": ".stage-seq__item[1]",
+      "uiExcerpt": "stage/sql/altering table",
+      "match": "PASS",
+      "matchedToken": "stage/sql/altering table"
+    },
+    {
+      "item": "stage #02",
+      "jsonPath": "stageEvents[1]",
+      "jsonValue": "stage/innodb/alter table (read PK and internal sort)",
+      "uiSource": ".stage-seq__item[2]",
+      "uiExcerpt": "stage/innodb/alter table (read PK and internal sort)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (read PK and internal sort)"
+    },
+    {
+      "item": "stage #03",
+      "jsonPath": "stageEvents[2]",
+      "jsonValue": "stage/innodb/alter table (read PK and internal sort)",
+      "uiSource": ".stage-seq__item[3]",
+      "uiExcerpt": "stage/innodb/alter table (read PK and internal sort)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (read PK and internal sort)"
+    },
+    {
+      "item": "stage #04",
+      "jsonPath": "stageEvents[3]",
+      "jsonValue": "stage/innodb/alter table (read PK and internal sort)",
+      "uiSource": ".stage-seq__item[4]",
+      "uiExcerpt": "stage/innodb/alter table (read PK and internal sort)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (read PK and internal sort)"
+    },
+    {
+      "item": "stage #05",
+      "jsonPath": "stageEvents[4]",
+      "jsonValue": "stage/innodb/alter table (read PK and internal sort)",
+      "uiSource": ".stage-seq__item[5]",
+      "uiExcerpt": "stage/innodb/alter table (read PK and internal sort)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (read PK and internal sort)"
+    },
+    {
+      "item": "stage #06",
+      "jsonPath": "stageEvents[5]",
+      "jsonValue": "stage/innodb/alter table (merge sort)",
+      "uiSource": ".stage-seq__item[6]",
+      "uiExcerpt": "stage/innodb/alter table (merge sort)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (merge sort)"
+    },
+    {
+      "item": "stage #07",
+      "jsonPath": "stageEvents[6]",
+      "jsonValue": "stage/innodb/alter table (merge sort)",
+      "uiSource": ".stage-seq__item[7]",
+      "uiExcerpt": "stage/innodb/alter table (merge sort)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (merge sort)"
+    },
+    {
+      "item": "stage #08",
+      "jsonPath": "stageEvents[7]",
+      "jsonValue": "stage/innodb/alter table (insert)",
+      "uiSource": ".stage-seq__item[8]",
+      "uiExcerpt": "stage/innodb/alter table (insert)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (insert)"
+    },
+    {
+      "item": "stage #09",
+      "jsonPath": "stageEvents[8]",
+      "jsonValue": "stage/innodb/alter table (insert)",
+      "uiSource": ".stage-seq__item[9]",
+      "uiExcerpt": "stage/innodb/alter table (insert)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (insert)"
+    },
+    {
+      "item": "stage #10",
+      "jsonPath": "stageEvents[9]",
+      "jsonValue": "stage/innodb/alter table (end)",
+      "uiSource": ".stage-seq__item[10]",
+      "uiExcerpt": "stage/innodb/alter table (end)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (end)"
+    },
+    {
+      "item": "stage #11",
+      "jsonPath": "stageEvents[10]",
+      "jsonValue": "stage/innodb/alter table (read PK and internal sort)",
+      "uiSource": ".stage-seq__item[11]",
+      "uiExcerpt": "stage/innodb/alter table (read PK and internal sort)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (read PK and internal sort)"
+    },
+    {
+      "item": "stage #12",
+      "jsonPath": "stageEvents[11]",
+      "jsonValue": "stage/innodb/alter table (merge sort)",
+      "uiSource": ".stage-seq__item[12]",
+      "uiExcerpt": "stage/innodb/alter table (merge sort)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (merge sort)"
+    },
+    {
+      "item": "stage #13",
+      "jsonPath": "stageEvents[12]",
+      "jsonValue": "stage/innodb/alter table (insert)",
+      "uiSource": ".stage-seq__item[13]",
+      "uiExcerpt": "stage/innodb/alter table (insert)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (insert)"
+    },
+    {
+      "item": "stage #14",
+      "jsonPath": "stageEvents[13]",
+      "jsonValue": "stage/innodb/alter table (end)",
+      "uiSource": ".stage-seq__item[14]",
+      "uiExcerpt": "stage/innodb/alter table (end)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (end)"
+    },
+    {
+      "item": "stage #15",
+      "jsonPath": "stageEvents[14]",
+      "jsonValue": "stage/innodb/alter table (end)",
+      "uiSource": ".stage-seq__item[15]",
+      "uiExcerpt": "stage/innodb/alter table (end)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (end)"
+    },
+    {
+      "item": "stage #16",
+      "jsonPath": "stageEvents[15]",
+      "jsonValue": "stage/innodb/alter table (end)",
+      "uiSource": ".stage-seq__item[16]",
+      "uiExcerpt": "stage/innodb/alter table (end)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (end)"
+    },
+    {
+      "item": "stage #17",
+      "jsonPath": "stageEvents[16]",
+      "jsonValue": "stage/innodb/alter table (end)",
+      "uiSource": ".stage-seq__item[17]",
+      "uiExcerpt": "stage/innodb/alter table (end)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (end)"
+    },
+    {
+      "item": "stage #18",
+      "jsonPath": "stageEvents[17]",
+      "jsonValue": "stage/innodb/alter table (log apply table)",
+      "uiSource": ".stage-seq__item[18]",
+      "uiExcerpt": "stage/innodb/alter table (log apply table)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (log apply table)"
+    },
+    {
+      "item": "stage #19",
+      "jsonPath": "stageEvents[18]",
+      "jsonValue": "stage/sql/altering table",
+      "uiSource": ".stage-seq__item[19]",
+      "uiExcerpt": "stage/sql/altering table",
+      "match": "PASS",
+      "matchedToken": "stage/sql/altering table"
+    },
+    {
+      "item": "stage #20",
+      "jsonPath": "stageEvents[19]",
+      "jsonValue": "stage/sql/committing alter table to storage engine",
+      "uiSource": ".stage-seq__item[20]",
+      "uiExcerpt": "stage/sql/committing alter table to storage engine",
+      "match": "PASS",
+      "matchedToken": "stage/sql/committing alter table to storage engine"
+    },
+    {
+      "item": "stage #21",
+      "jsonPath": "stageEvents[20]",
+      "jsonValue": "stage/innodb/alter table (end)",
+      "uiSource": ".stage-seq__item[21]",
+      "uiExcerpt": "stage/innodb/alter table (end)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (end)"
+    },
+    {
+      "item": "stage #22",
+      "jsonPath": "stageEvents[21]",
+      "jsonValue": "stage/innodb/alter table (log apply table)",
+      "uiSource": ".stage-seq__item[22]",
+      "uiExcerpt": "stage/innodb/alter table (log apply table)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (log apply table)"
+    },
+    {
+      "item": "stage 逐条同序一致",
+      "jsonPath": "reconstruction.stageEvents",
+      "jsonValue": "22 条",
+      "uiSource": "facts.stageSequence.items",
+      "uiExcerpt": "ALL_22_MATCH",
+      "match": "PASS",
+      "matchedToken": "ALL_MATCH"
+    },
+    {
+      "item": "视频要素 comparability",
+      "jsonPath": "shots/02-comparability.png",
+      "jsonValue": "测量时刻（含时区）+ 批次父 runCode + 批次内可比声明",
+      "uiSource": "视频时间线 + .cmp-scope",
+      "uiExcerpt": "shot_exists=True",
+      "match": "PASS",
+      "matchedToken": "02-comparability.png"
+    },
+    {
+      "item": "视频要素 qps_curve",
+      "jsonPath": "shots/03-impact-curve.png",
+      "jsonValue": "QPS 掉点曲线 + 谷底/跌幅/恢复标注",
+      "uiSource": "视频时间线 + #sec-impact .chart-svg",
+      "uiExcerpt": "shot_exists=True",
+      "match": "PASS",
+      "matchedToken": "03-impact-curve.png"
+    },
+    {
+      "item": "视频要素 inplace_rebuild",
+      "jsonPath": "shots/05-algo-stage.png",
+      "jsonValue": "INPLACE_REBUILD 药丸与展开 stage 序列同框",
+      "uiSource": "视频时间线 + #sec-statements .statement",
+      "uiExcerpt": "shot_exists=True",
+      "match": "PASS",
+      "matchedToken": "05-algo-stage.png"
+    },
+    {
+      "item": "视频要素 stage_evidence",
+      "jsonPath": "shots/07-stage-full.png",
+      "jsonValue": "全部 stage 条目元素截图（条数绑 JSON）",
+      "uiSource": "视频时间线 + details.stage-seq .stage-seq__item",
+      "uiExcerpt": "shot_exists=True",
+      "match": "PASS",
+      "matchedToken": "07-stage-full.png"
+    },
+    {
+      "item": "视频要素 repeat_summary",
+      "jsonPath": "shots/10-repeat-stats.png",
+      "jsonValue": "三次重复：原始观测 + 中位数/最小/最大/极差",
+      "uiSource": "视频时间线 + #sec-repeat .repeat__block",
+      "uiExcerpt": "shot_exists=True",
+      "match": "PASS",
+      "matchedToken": "10-repeat-stats.png"
+    },
+    {
+      "item": "片长目标约 150s（135-180s 可接受）",
+      "jsonPath": "timeline.__end__.atSec",
+      "jsonValue": 144.37,
+      "uiSource": "videos/vs9-final-repeat3-1440.webm",
+      "uiExcerpt": "144.37",
+      "match": "PASS",
+      "matchedToken": "144.37"
+    }
+  ]
+}

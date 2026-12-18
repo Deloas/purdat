@@ -1,0 +1,52 @@
+﻿
+[start-demo] ==> Checking Docker ...
+[start-demo] OK: Docker Engine 29.9.2
+
+[start-demo] ==> Checking JDK >= 21 ...
+[start-demo] OK: Java 21 (C:\Program Files\Java\jdk-21.0.10\bin\java.exe)
+[start-demo] OK: Maven: C:\Tools\apache-maven-3.9.14\bin\mvn.cmd
+
+[start-demo] ==> Ensuring slice-src container (port 13306, 100k rows) ...
+slice-src missing; running setup-source.ps1 (creates volumes + container + 100k rows) ...
+[setup-source] creating volumes slice-src-data, slice-clone-stage ...
+[setup-source] starting slice-src on port 13306 ...
+[setup-source] waiting for MySQL ready ...
+[setup-source] MySQL is alive
+[setup-source] loading schema + fill procedure ...
+ver	bp	datadir
+8.0.46	536870912	/var/lib/mysql/
+[setup-source] filling 100000 rows ...
+Table	Op	Msg_type	Msg_text
+exp3.orders	analyze	status	OK
+orders_rows
+100000
+[setup-source] done.
+[start-demo] OK: slice-src created and filled
+
+[start-demo] ==> Ensuring rehearsal-meta container (port 13307) ...
+rehearsal-meta missing; creating with README section 1.2 docker run ...
+[start-demo] OK: rehearsal-meta alive (Flyway migrates rehearsal schema on backend first start)
+
+[start-demo] ==> Ensuring named volumes (clone stage + warm template) ...
+[start-demo] OK: slice-clone-stage ready
+[start-demo] OK: rh-warm-datadir exists (app validates its marker on first LOGICAL run)
+
+[start-demo] ==> Checking backend on port 18080 ...
+Launching: C:\Tools\apache-maven-3.9.14\bin\mvn.cmd -o spring-boot:run
+Working dir: <repo-root>
+stdout -> <repo-root>\logs\start-demo\backend-20261218-174040.out.log
+stderr -> <repo-root>\logs\start-demo\backend-20261218-174040.err.log
+Maven launcher pid = 22392; waiting for http://localhost:18080/api/target (up to 240s) ...
+...
+[start-demo] OK: Backend is up (pid 22392)
+[start-demo] OK: Target source reachable, MySQL version: 8.0.46
+
+============================================================
+ DB Rehearsal is ready.
+ Open in your browser: http://localhost:18080/
+ Report page pattern:  http://localhost:18080/runs/<runCode>
+ Logs / transcript:    <repo-root>\logs\start-demo
+ Stop backend:         stop the java process listening on 18080
+============================================================
+
+[start-demo] OK: Browser launch requested.

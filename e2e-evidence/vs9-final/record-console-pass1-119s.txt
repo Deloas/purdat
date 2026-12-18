@@ -1,0 +1,15 @@
+﻿[   4.6s] 01-hero 报告 hero（父报告正文=R1 真实报告 + repeatMeasurement 汇总）
+[   8.9s] 02-comparability 测量时刻含时区 + 批次父 runCode + 仅批次内可比声明
+[  21.6s] 03-impact-curve 曲线标注 ['谷底 904.19 · −45.0%']
+[  37.7s] 04-statement 语句级结论
+[  44.2s] 05-algo-stage INPLACE_REBUILD 与展开序列同框；DOM stage 条数=22
+[  56.6s] 06-stage-mid stage 序列中段
+[  66.8s] 07-stage-tail stage 尾部 + 全条目元素截图 07-stage-full.png
+[  78.4s] 08-repeat-top 批次身份条 + 可比性声明 + 计数
+[  88.7s] 09-repeat-attempts 三轮原始观测（含每轮测量时刻）
+[  99.1s] 10-repeat-stats 汇总统计：中位数/最小/最大/极差/标准差
+[ 112.8s] 11-environment 环境指纹六要素 + sql_mode
+VIDEO=<repo-root>\e2e-evidence\vs9-final\videos\vs9-final-repeat3-1440.webm (8992240 B)
+CHECKLIST 80/81 PASS -> CHECKLIST.md
+WINDOW VERDICT: USABLE_WITH_CAVEATS
+TOTAL_SEC=118.8

@@ -1,0 +1,19 @@
+{
+  "base": "http://localhost:18080",
+  "at": "2026-12-18T10:02:32.178707+00:00",
+  "entry": {
+    "title": "新建预演 · DB Rehearsal",
+    "hasSqlInput": true
+  },
+  "legacyComparability": {
+    "text": "MEASUREMENT SCOPE / 测量时刻与可比性\n\n旧版报告（VS-9 之前）· 时区与批次字段按兜底口径展示\n\n测量时刻\n2026/12/17 12:27:54\n（原始时间戳未记录 UTC 偏移，按字面值展示）\n批次标识（父 runCode）\nRH-20261217-0020\n批次归属\n单次运行 · 批次即其自身 runCode\n\n可比性边界 · 本结果仅在本次批次内可比\n\n本结果为单次测量，仅在本次运行所属批次（其自身 runCode）内可比；不与其他时段、其他批次的运行直接比较或合并。",
+    "legacyBadge": true,
+    "items": [
+      "测量时刻\n2026/12/17 12:27:54\n（原始时间戳未记录 UTC 偏移，按字面值展示）",
+      "批次标识（父 runCode）\nRH-20261217-0020",
+      "批次归属\n单次运行 · 批次即其自身 runCode"
+    ],
+    "title": "可比性边界 · 本结果仅在本次批次内可比"
+  },
+  "consoleErrors": []
+}

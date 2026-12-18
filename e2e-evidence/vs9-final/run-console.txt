@@ -1,0 +1,65 @@
+﻿[2026-12-18T09:45:43.773Z] POST http://localhost:18080/api/runs  req=<repo-root>\e2e-evidence\vs9-final\request-repeat3-20s.json
+{
+  "sql": "ALTER TABLE exp3.orders FORCE",
+  "title": "VS-9 定稿录制测量：repeat=3 / durationS=20 / warmupS=10（真实测量，结果不挑选）",
+  "seed": 42,
+  "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+  "cloneMethod": null,
+  "repeat": 3,
+  "scenario": {
+    "type": "QPS_IMPACT",
+    "targetSchema": "exp3",
+    "targetTable": "orders",
+    "workload": {
+      "source": "SYSBENCH",
+      "script": "orders_read_write",
+      "threads": 8,
+      "durationS": 20,
+      "warmupS": 10,
+      "reportIntervalS": 1,
+      "seed": 42
+    }
+  }
+}
+[2026-12-18T09:45:43.924Z] accepted runCode=RH-20261218-0001
+[+10s] poll#5 status=RUNNING stage=第 1/3 轮 · 顺序执行 1 条
+[+20s] poll#10 status=RUNNING stage=第 1/3 轮 · 顺序执行 1 条
+[+30s] poll#15 status=RUNNING stage=第 1/3 轮 · 顺序执行 1 条
+[+40s] poll#20 status=RUNNING stage=第 1/3 轮 · 顺序执行 1 条
+[+51s] poll#25 status=CLONING stage=第 2/3 轮 · 起临时实例
+[+61s] poll#30 status=RUNNING stage=第 2/3 轮 · 顺序执行 1 条
+[+71s] poll#35 status=RUNNING stage=第 2/3 轮 · 顺序执行 1 条
+[+81s] poll#40 status=RUNNING stage=第 2/3 轮 · 顺序执行 1 条
+[+91s] poll#45 status=AGGREGATING stage=第 2/3 轮 · 生成报告
+[+101s] poll#50 status=RUNNING stage=第 3/3 轮 · 顺序执行 1 条
+[+111s] poll#55 status=RUNNING stage=第 3/3 轮 · 顺序执行 1 条
+[+121s] poll#60 status=RUNNING stage=第 3/3 轮 · 顺序执行 1 条
+[+131s] poll#65 status=RUNNING stage=第 3/3 轮 · 顺序执行 1 条
+[+137s] poll#68 status=SUCCEEDED stage=第 3/3 轮 · 生成报告
+saved parent -> <repo-root>\e2e-evidence\vs9-final\RH-20261218-0001.json (137.0s)
+saved child  -> RH-20261218-0001-R1.json status=SUCCEEDED
+saved child  -> RH-20261218-0001-R2.json status=SUCCEEDED
+saved child  -> RH-20261218-0001-R3.json status=SUCCEEDED
+
+===== VS-9 诊断（全部取自落盘 JSON） =====
+parent status      : SUCCEEDED 
+repeat             : req=3 done=3 n=3 COMPARABLE 
+  RH-20261218-0001-R1 SUCCEEDED wall=44749ms drop=98.7 base=1587.41 trough=19.9 rec=undefined waited=21005
+  RH-20261218-0001-R2 SUCCEEDED wall=43213ms drop=98.8 base=1670.3 trough=19.86 rec=undefined waited=20506
+  RH-20261218-0001-R3 SUCCEEDED wall=42969ms drop=98.8 base=1609.09 trough=19.76 rec=undefined waited=20837
+  stat dropPct                median=98.8 min=98.7 max=98.8 range=0.1
+  stat troughQps              median=19.86 min=19.76 max=19.9 range=0.14
+  stat ddlWaitedClientMs      median=20837 min=20506 max=21005 range=499
+  stat wallDurationMs         median=43213 min=42969 max=44749 range=1780
+batch fields       : RH-20261218-0001 | 2026-12-18T17:45:43.915+08:00 -> 2026-12-18T17:48:00.478827+08:00 | Asia/Shanghai
+workload window    : durationS=20 warmupS=10 threads=8
+ddl offsets        : start=10136ms end=31147ms ddlInsideWorkloadWindow=false
+impact headline    : drop=98.7 base=1587.41 trough=19.9 recovered=false recoverySeconds=null
+series points      : 30
+last 10 qps        : 22023:19.900497512437813  23019:20.080321285140563  24027:20.833333333333332  25022:21.105527638190956  26019:20.060180541624874  27017:20.04008016032064  28022:19.900497512437813  29019:20.060180541624874  30015:20.080321285140563  31016:19.980019980019982
+points after ddlEnd: 0; max qps after ddlEnd= null
+statement[0]       : algo=INPLACE_REBUILD judge=AVAILABLE stages=30 rebuilt=YES elapsed=21005ms
+measurementContext : {"measuredAt":"2026-12-18T17:48:00.4826926+08:00","zoneId":"Asia/Shanghai","batchId":"RH-20261218-0001","parentRunCode":null,"repeatIndex":null,"repeatCount":3,"notice":"本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，不得直接比较或合并。"}
+==========================================
+
+DONE runCode=RH-20261218-0001 status=SUCCEEDED artifacts in <repo-root>\e2e-evidence\vs9-final

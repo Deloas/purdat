@@ -12,7 +12,8 @@
 import { computed } from 'vue'
 import type { RepeatMeasurement, RepeatAttempt, RepeatMetricStat } from '../types'
 import StatusPill from './StatusPill.vue'
-import { fmt1, fmt2, fmtInt, fmtMs } from '../lib/format'
+import Icon from './Icon.vue'
+import { fmt1, fmt2, fmtInt, fmtMs, fmtMeasuredAt } from '../lib/format'
 
 const props = defineProps<{ rm: RepeatMeasurement }>()
 
@@ -99,6 +100,32 @@ function shortHash(h: string | null | undefined): string {
 
 <template>
   <div class="repeat">
+    <!-- VS-9 批次身份与测量窗口：三次重复锚定为同一批次内的连续测量 -->
+    <div class="repeat__scope">
+      <dl class="repeat__scope-grid">
+        <div>
+          <dt>批次标识（父 runCode）</dt>
+          <dd class="mono break-anywhere">{{ rm.batchId ?? '—' }}</dd>
+        </div>
+        <div>
+          <dt>批次测量窗口</dt>
+          <dd class="num">
+            {{ fmtMeasuredAt(rm.batchStartedAt, rm.zoneId) }}
+            <span class="repeat__scope-arrow">→</span>
+            {{ fmtMeasuredAt(rm.batchFinishedAt, rm.zoneId) }}
+          </dd>
+        </div>
+        <div>
+          <dt>时区</dt>
+          <dd>{{ rm.zoneId ?? '未记录' }}</dd>
+        </div>
+      </dl>
+      <div v-if="rm.comparabilityNotice" class="callout callout--warn repeat__scope-notice">
+        <Icon name="info" />
+        <p>{{ rm.comparabilityNotice }}</p>
+      </div>
+    </div>
+
     <!-- 顶层计数与可比性 -->
     <div class="repeat__meta">
       <dl class="dgrid dgrid--4 dgrid--quiet">
@@ -147,6 +174,7 @@ function shortHash(h: string | null | undefined): string {
               <th scope="col">轮次</th>
               <th scope="col">子 run</th>
               <th scope="col">状态</th>
+              <th scope="col">测量时刻</th>
               <th v-for="col in RAW_COLUMNS" :key="col.key" scope="col" class="is-num">{{ col.label }}</th>
               <th scope="col">克隆方式</th>
               <th scope="col">报告指纹</th>
@@ -165,6 +193,7 @@ function shortHash(h: string | null | undefined): string {
                 </StatusPill>
                 <span v-if="a.errorCode" class="repeat__errcode mono">{{ a.errorCode }}</span>
               </td>
+              <td class="repeat__time tnum">{{ fmtMeasuredAt(a.measuredAt) }}</td>
               <td v-for="col in RAW_COLUMNS" :key="col.key" class="is-num tnum">
                 {{ fmtByKind(attemptMetric(a, col.key), col.kind) }}
               </td>
@@ -221,6 +250,58 @@ function shortHash(h: string | null | undefined): string {
 <style scoped>
 .repeat__meta {
   margin-bottom: 18px;
+}
+
+/* VS-9 批次身份条 */
+.repeat__scope {
+  margin: 0 0 18px;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--rule);
+  border-left: 3px solid #c9a24b;
+  border-radius: var(--r-md);
+  background: var(--paper-raised);
+}
+
+.repeat__scope-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(0, 0.5fr);
+  gap: 10px 24px;
+  margin: 0 0 10px;
+}
+
+.repeat__scope-grid dt {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+  margin-bottom: 3px;
+}
+
+.repeat__scope-grid dd {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.repeat__scope-arrow {
+  color: var(--ink-4);
+  margin: 0 4px;
+}
+
+.repeat__scope-notice {
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.repeat__time {
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+@media (max-width: 900px) {
+  .repeat__scope-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .repeat__callout {

@@ -1,0 +1,30 @@
+﻿
+[start-demo] ==> Checking Docker ...
+[start-demo] OK: Docker Engine 29.9.2
+
+[start-demo] ==> Checking JDK >= 21 ...
+[start-demo] OK: Java 21 (C:\Program Files\Java\jdk-21.0.10\bin\java.exe)
+[start-demo] OK: Maven: C:\Tools\apache-maven-3.9.14\bin\mvn.cmd
+
+[start-demo] ==> Ensuring slice-src container (port 13306, 100k rows) ...
+[start-demo] OK: slice-src running; exp3.orders rows = 100000
+
+[start-demo] ==> Ensuring rehearsal-meta container (port 13307) ...
+[start-demo] OK: rehearsal-meta alive (Flyway migrates rehearsal schema on backend first start)
+
+[start-demo] ==> Ensuring named volumes (clone stage + warm template) ...
+[start-demo] OK: slice-clone-stage ready
+[start-demo] OK: rh-warm-datadir exists (app validates its marker on first LOGICAL run)
+
+[start-demo] ==> Checking backend on port 18080 ...
+[start-demo] OK: Backend already serving http://localhost:18080/api/target; reusing it.
+[start-demo] OK: Target source reachable, MySQL version: 8.0.46
+
+============================================================
+ DB Rehearsal is ready.
+ Open in your browser: http://localhost:18080/
+ Report page pattern:  http://localhost:18080/runs/<runCode>
+ Logs / transcript:    <repo-root>\logs\start-demo
+ Stop backend:         stop the java process listening on 18080
+============================================================
+

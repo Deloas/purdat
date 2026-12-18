@@ -1,0 +1,22 @@
+{
+  "sql": "ALTER TABLE exp3.orders FORCE",
+  "title": "VS-9 定稿录制测量：repeat=3 / durationS=20 / warmupS=10（真实测量，结果不挑选）",
+  "seed": 42,
+  "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+  "cloneMethod": null,
+  "repeat": 3,
+  "scenario": {
+    "type": "QPS_IMPACT",
+    "targetSchema": "exp3",
+    "targetTable": "orders",
+    "workload": {
+      "source": "SYSBENCH",
+      "script": "orders_read_write",
+      "threads": 8,
+      "durationS": 20,
+      "warmupS": 10,
+      "reportIntervalS": 1,
+      "seed": 42
+    }
+  }
+}

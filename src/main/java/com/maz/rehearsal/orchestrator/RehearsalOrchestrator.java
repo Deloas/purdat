@@ -217,6 +217,14 @@ public class RehearsalOrchestrator {
         return code != null && ATTEMPT_CODE_SUFFIX.matcher(code).find();
     }
 
+    /** VS-9：子轮 runCode（RH-...-0020-R1）→ 父批次标识（RH-...-0020）；非子轮返回 null。 */
+    static String parentCodeOfAttempt(String code, int attemptCount) {
+        if (attemptCount <= 1 || code == null || !ATTEMPT_CODE_SUFFIX.matcher(code).find()) {
+            return null;
+        }
+        return ATTEMPT_CODE_SUFFIX.matcher(code).replaceFirst("");
+    }
+
     // ---------------- 异步执行状态机 ----------------
 
     /** 单轮执行结果：report 非 null 表示该轮业务成功（DDL 失败也算业务结果，run 仍 SUCCEEDED）。 */
@@ -260,7 +268,9 @@ public class RehearsalOrchestrator {
                 AttemptOutcome outcome = executeAttempt(progress, i, repeat,
                         attemptCode, attemptRunId, orderId, sqlMode, seed, declaredHash,
                         requestedCloneMethod, scenario);
-                observations.add(toObservation(i, attemptCode, outcome));
+                // VS-9：轮次完成时刻在编排层采集（带时区偏移），作为该轮测量时刻写入批次块
+                String attemptMeasuredAt = Report.MeasurementContext.nowIso();
+                observations.add(toObservation(i, attemptCode, outcome, attemptMeasuredAt));
                 if (outcome.report() != null) {
                     successfulReports.add(outcome.report());
                 } else {
@@ -268,7 +278,10 @@ public class RehearsalOrchestrator {
                 }
             }
 
-            Report.RepeatMeasurement measurement = repeatAggregator.aggregate(repeat, observations);
+            String groupStartedAtIso = Report.MeasurementContext.epochIso(groupStart);
+            String groupFinishedAtIso = Report.MeasurementContext.nowIso();
+            Report.RepeatMeasurement measurement = repeatAggregator.aggregate(repeat, observations,
+                    parentCode, groupStartedAtIso, groupFinishedAtIso);
             long groupMs = System.currentTimeMillis() - groupStart;
 
             if (successfulReports.isEmpty()) {
@@ -320,7 +333,8 @@ public class RehearsalOrchestrator {
 
     /** 从单轮结果提取汇总输入；所有数值均来自该轮真实 Report。 */
     private RepeatAggregator.Observation toObservation(int index, String attemptCode,
-                                                       AttemptOutcome outcome) {
+                                                       AttemptOutcome outcome,
+                                                       String measuredAtIso) {
         Map<String, BigDecimal> metrics = new LinkedHashMap<>();
         Map<String, String> fingerprint = new LinkedHashMap<>();
         String hash = null;
@@ -384,7 +398,8 @@ public class RehearsalOrchestrator {
         putMetric(metrics, RepeatAggregator.WALL_DURATION_MS,
                 outcome.wallDurationMs() <= 0 ? null : BigDecimal.valueOf(outcome.wallDurationMs()));
         return new RepeatAggregator.Observation(index, attemptCode, outcome.status(),
-                outcome.errorCode(), outcome.wallDurationMs(), metrics, hash, cloneMethod, fingerprint);
+                outcome.errorCode(), outcome.wallDurationMs(), metrics, hash, cloneMethod, fingerprint,
+                measuredAtIso);
     }
 
     private static void putMetric(Map<String, BigDecimal> metrics, String key, BigDecimal value) {
@@ -776,6 +791,8 @@ public class RehearsalOrchestrator {
                     ? persisted.createdAt().toString() : java.time.Instant.now().toString();
 
             List<Report.StageTrackPoint> track = new ArrayList<>(progress.stages());
+            // VS-9：repeat>1 时本子轮的批次标识=父 runCode（去掉 -Rk 后缀），单次运行为 null
+            String parentBatchCode = parentCodeOfAttempt(runCode, attemptCount);
             ReportAssembler.AssemblyContext ctx = new ReportAssembler.AssemblyContext(
                     runCode, "SUCCEEDED", createdAtIso, "PASTE", "paste", target.name(),
                     declaredHash, baseline.hash(), sqlMode, seed,
@@ -784,7 +801,8 @@ public class RehearsalOrchestrator {
                     "docker-desktop/WSL2 overlayfs, 未独立标定",
                     handle, drift, driftNote, execs, track, plannedDrafts(planned),
                     props.execution().lockWaitTimeoutS(), precheckSnapshot, mdlEvidence,
-                    workloadEvidence);
+                    workloadEvidence, parentBatchCode,
+                    attemptCount > 1 ? attemptIndex : null, attemptCount);
 
             long agg0 = System.nanoTime();
             Report report = assembler.assemble(ctx);

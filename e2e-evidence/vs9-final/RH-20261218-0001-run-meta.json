@@ -1,0 +1,38 @@
+{
+  "runCode": "RH-20261218-0001",
+  "base": "http://localhost:18080",
+  "requestFile": "<repo-root>\\e2e-evidence\\vs9-final\\request-repeat3-20s.json",
+  "requestBody": {
+    "sql": "ALTER TABLE exp3.orders FORCE",
+    "title": "VS-9 定稿录制测量：repeat=3 / durationS=20 / warmupS=10（真实测量，结果不挑选）",
+    "seed": 42,
+    "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+    "cloneMethod": null,
+    "repeat": 3,
+    "scenario": {
+      "type": "QPS_IMPACT",
+      "targetSchema": "exp3",
+      "targetTable": "orders",
+      "workload": {
+        "source": "SYSBENCH",
+        "script": "orders_read_write",
+        "threads": 8,
+        "durationS": 20,
+        "warmupS": 10,
+        "reportIntervalS": 1,
+        "seed": 42
+      }
+    }
+  },
+  "finalStatus": "SUCCEEDED",
+  "errorCode": null,
+  "errorMessage": null,
+  "wallSec": 137,
+  "pollCount": 68,
+  "finishedAt": "2026-12-18T09:48:00.864Z",
+  "childStatus": {
+    "RH-20261218-0001-R1": "SUCCEEDED",
+    "RH-20261218-0001-R2": "SUCCEEDED",
+    "RH-20261218-0001-R3": "SUCCEEDED"
+  }
+}
