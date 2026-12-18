@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
     "build:only": "vite build",
+    "test": "node --test tests/statusTone.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

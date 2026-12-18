@@ -33,7 +33,9 @@ public record Report(
         LongTrxPrecheck longTransactionPrecheck,
         MdlScenario mdlScenario,
         // VS-3：QPS_IMPACT 场景的负载影响测量（非该场景为 null）
-        WorkloadImpact workloadImpact
+        WorkloadImpact workloadImpact,
+        // VS-8：同一 ChangeSet 的独立克隆重复测量汇总；repeat=1 也带 n=1 块，旧 run 反序列化为 null
+        RepeatMeasurement repeatMeasurement
 ) {
 
     public record ChangeSetSection(
@@ -215,4 +217,48 @@ public record Report(
     public record SysbenchInterval(
             int second, Integer threads, BigDecimal tps, BigDecimal qps,
             BigDecimal latencyP99Ms, BigDecimal errorsPerSec) {}
+
+    /**
+     * VS-8 重复测量协议块。每一轮都是独立一次性克隆、DDL 在该克隆上只执行一次；
+     * {@link #attempts} 逐轮保留真实观测（审计入口），{@link #stats} 仅在指纹跨轮可比时计算。
+     * 汇总值是计算统计量，任何字段都不得表述为某一次实测。
+     */
+    public record RepeatMeasurement(
+            int requestedRepeats,
+            int completedRepeats,
+            int sampleCount,
+            // COMPARABLE：跨轮指纹一致可汇总；INCOMPARABLE：版本/参数漂移，stats 必须为 null
+            String comparabilityStatus,
+            List<String> incomparableReasons,
+            String statisticBasis,
+            List<RepeatAttempt> attempts,
+            // key 为 RepeatAggregator 的指标键（dropPct/baselineQps/...）；不可比或无有效样本时为 null
+            java.util.Map<String, MetricStat> stats) {}
+
+    /** 单轮（独立子 run）的真实观测摘要；metrics 只放该轮 Report 中实际存在的数值。 */
+    public record RepeatAttempt(
+            int index,
+            String runCode,
+            String status,
+            String errorCode,
+            Long wallDurationMs,
+            java.util.Map<String, BigDecimal> metrics,
+            String fingerprintSha256,
+            String cloneMethod,
+            java.util.Map<String, String> fingerprint) {}
+
+    /**
+     * 同一指标跨轮的描述统计。n&lt;3 时 {@link #dispersionAssessed}=false 且
+     * range/sampleStddev 为 null（样本不足，不输出离散度结论）；median/min/max 仍如实给出。
+     */
+    public record MetricStat(
+            String metric,
+            int n,
+            BigDecimal median,
+            BigDecimal min,
+            BigDecimal max,
+            BigDecimal range,
+            BigDecimal sampleStddev,
+            boolean dispersionAssessed,
+            String note) {}
 }

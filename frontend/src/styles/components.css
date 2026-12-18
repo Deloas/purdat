@@ -1598,6 +1598,13 @@
   background: var(--fail);
 }
 
+/* VS-8：实测负结果（如 errno 1845「不支持 INSTANT」）是确定事实而非未知，
+   用中性实心点；虚线空心只保留给真正未采集的探针。 */
+.chain__item--off::before {
+  border-color: var(--ink-3);
+  background: var(--ink-3);
+}
+
 .chain__item--unknown::before {
   border-style: dashed;
   border-color: var(--unknown);

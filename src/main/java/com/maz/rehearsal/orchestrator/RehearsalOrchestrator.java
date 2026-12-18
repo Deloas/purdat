@@ -31,6 +31,7 @@ import com.maz.rehearsal.metrics.EvidenceCollector;
 import com.maz.rehearsal.metrics.H1TableIdAggregator;
 import com.maz.rehearsal.metrics.StageEventSequence;
 import com.maz.rehearsal.metrics.StageEvidenceWatcher;
+import com.maz.rehearsal.report.RepeatAggregator;
 import com.maz.rehearsal.report.Report;
 import com.maz.rehearsal.report.ReportAssembler;
 import com.maz.rehearsal.report.ReversibilityClassifier;
@@ -54,11 +55,13 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
+import java.util.regex.Pattern;
 
 /**
  * VS-1 唯一编排：粘贴 ChangeSet → 元数据落库(QUEUED) → 单飞 GET_LOCK →
@@ -90,6 +93,12 @@ public class RehearsalOrchestrator {
     private final LongTransactionPrecheck longTrxPrecheck;
     private final MdlLockScenario mdlLockScenario;
     private final WorkloadRunner workloadRunner;
+    private final RepeatAggregator repeatAggregator;
+
+    /** 子轮 runCode 后缀（父码-R1）；最近运行列表与编号计数都要排除这些内部轮次。 */
+    private static final Pattern ATTEMPT_CODE_SUFFIX = Pattern.compile("-R\\d+$");
+    /** 重复测量允许的最大轮数，防止误填导致超长串行占用。 */
+    private static final int MAX_REPEAT = 5;
 
     public RehearsalOrchestrator(AppProperties props, MetaStore store,
                                  DataSource metaDataSource, PasteChangeAdapter pasteAdapter,
@@ -102,7 +111,8 @@ public class RehearsalOrchestrator {
                                  @Qualifier("rehearsalWorker") ExecutorService worker,
                                  LongTransactionPrecheck longTrxPrecheck,
                                  MdlLockScenario mdlLockScenario,
-                                 WorkloadRunner workloadRunner) {
+                                 WorkloadRunner workloadRunner,
+                                 RepeatAggregator repeatAggregator) {
         this.props = props;
         this.store = store;
         this.metaDataSource = metaDataSource;
@@ -121,6 +131,7 @@ public class RehearsalOrchestrator {
         this.longTrxPrecheck = longTrxPrecheck;
         this.mdlLockScenario = mdlLockScenario;
         this.workloadRunner = workloadRunner;
+        this.repeatAggregator = repeatAggregator;
     }
 
     // ---------------- 提交（同步解析 + 落库 + 入队） ----------------
@@ -129,6 +140,8 @@ public class RehearsalOrchestrator {
         if (req == null || req.sql() == null || req.sql().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "sql 不能为空");
         }
+        // 入参范围校验必须先于任何 change_order/run 落库，否则非法 repeat 会留下 QUEUED 孤儿行。
+        final int repeat = normalizeRepeat(req.repeat());
         ExtractedScript extracted = pasteAdapter.extract(SourceRef.paste(req.sql()));
         if (extracted.statements().isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
@@ -178,19 +191,217 @@ public class RehearsalOrchestrator {
         String requestedCloneMethod = (req.cloneMethod() == null || req.cloneMethod().isBlank())
                 ? null : req.cloneMethod().trim();
         ApiDtos.ScenarioRequest scenario = req.scenario();
-        worker.submit(() -> executeRun(runCode, runId, orderId, effectiveSqlMode, seed,
-                req.declaredSchemaHash(), requestedCloneMethod, scenario));
+        worker.submit(() -> executeGroup(runCode, runId, orderId, effectiveSqlMode, seed,
+                req.declaredSchemaHash(), requestedCloneMethod, scenario, repeat));
         return runCode;
+    }
+
+    /** null 默认 3；快速模式显式传 1；越界 400，不静默截断用户意图。 */
+    static int normalizeRepeat(Integer requested) {
+        if (requested == null) {
+            return 3;
+        }
+        if (requested < 1 || requested > MAX_REPEAT) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "repeat 必须在 1.." + MAX_REPEAT + " 之间（默认 3，repeat=1 为快速模式）");
+        }
+        return requested;
+    }
+
+    /** 子轮 runCode（父码-R1）；父码本身与历史普通 run 不匹配此后缀。 */
+    static String attemptRunCode(String parentCode, int index) {
+        return parentCode + "-R" + index;
+    }
+
+    public static boolean isAttemptRunCode(String code) {
+        return code != null && ATTEMPT_CODE_SUFFIX.matcher(code).find();
     }
 
     // ---------------- 异步执行状态机 ----------------
 
-    private void executeRun(String runCode, long runId, long orderId,
+    /** 单轮执行结果：report 非 null 表示该轮业务成功（DDL 失败也算业务结果，run 仍 SUCCEEDED）。 */
+    private record AttemptOutcome(Report report, String status, String errorCode,
+                                  String errorMessage, long wallDurationMs) {}
+
+    /**
+     * 重复测量编排：父 run 持有单飞锁并串行跑 N 个独立克隆子 run。
+     * repeat=1 时唯一一轮直接复用父 runCode/runId（不产生 -R1 子行），行为与历史单次模式一致。
+     */
+    private void executeGroup(String parentCode, long parentRunId, long orderId,
+                              String sqlMode, long seed, String declaredHash,
+                              String requestedCloneMethod, ApiDtos.ScenarioRequest scenario,
+                              int repeat) {
+        RunRegistry.Progress progress = registry.get(parentCode);
+        long groupStart = System.currentTimeMillis();
+        Connection lockConn = null;
+        List<RepeatAggregator.Observation> observations = new ArrayList<>();
+        List<Report> successfulReports = new ArrayList<>();
+        AttemptOutcome lastFailure = null;
+        try {
+            // ---- 单飞：JVM 内单线程 executor 已串行；GET_LOCK 防多实例/遗留进程。整组只获取一次 ----
+            lockConn = metaDataSource.getConnection();
+            if (!acquireBenchLock(lockConn, progress, parentCode)) {
+                throw new OrchestratorFailure("LOCK_BUSY", "等待本机基准单飞锁超时（"
+                        + props.benchLockName() + "）");
+            }
+            store.updateStatus(parentRunId, "RUNNING", null, null);
+
+            for (int i = 1; i <= repeat; i++) {
+                String attemptCode = repeat == 1 ? parentCode : attemptRunCode(parentCode, i);
+                long attemptRunId;
+                if (repeat == 1) {
+                    attemptRunId = parentRunId;
+                } else {
+                    attemptRunId = store.insertRun(attemptCode, orderId, "FULL", "QUEUED",
+                            seed, sqlMode, props.execution().hardTimeoutS());
+                }
+                log.info("[group {}] 重复测量 {}/{} 开始 attemptRun={}",
+                        parentCode, i, repeat, attemptCode);
+                AttemptOutcome outcome = executeAttempt(progress, i, repeat,
+                        attemptCode, attemptRunId, orderId, sqlMode, seed, declaredHash,
+                        requestedCloneMethod, scenario);
+                observations.add(toObservation(i, attemptCode, outcome));
+                if (outcome.report() != null) {
+                    successfulReports.add(outcome.report());
+                } else {
+                    lastFailure = outcome;
+                }
+            }
+
+            Report.RepeatMeasurement measurement = repeatAggregator.aggregate(repeat, observations);
+            long groupMs = System.currentTimeMillis() - groupStart;
+
+            if (successfulReports.isEmpty()) {
+                String code = lastFailure == null ? "ALL_ATTEMPTS_FAILED" : lastFailure.errorCode();
+                String message = lastFailure == null ? "所有重复轮次均失败" : lastFailure.errorMessage();
+                store.completeRun(parentRunId, "FAILED", groupMs, null, null, null, code, message);
+                progress.status("FAILED");
+                progress.errorCode(code);
+                progress.errorMessage(message);
+                log.error("[group {}] 全部 {} 轮失败 code={} groupMs={}", parentCode, repeat, code, groupMs);
+                return;
+            }
+
+            // 父报告正文固定采用第 1 个成功轮的完整 Report（真实单次观测），
+            // 汇总块单独挂在 repeatMeasurement；绝不用中位数拼造一份“实测报告”。
+            Report representative = successfulReports.get(0);
+            Report parentReport = assembler.attachRepeatMeasurement(
+                    representative, parentCode, measurement);
+            store.completeRun(parentRunId, "SUCCEEDED", groupMs,
+                    parentReport.fingerprint().sha256(),
+                    Json.toJson(parentReport), parentReport.markdown(), null, null);
+            progress.report(parentReport);
+            progress.status("SUCCEEDED");
+            log.info("[group {}] repeat={} completed={} comparable={} n={} groupMs={}",
+                    parentCode, repeat, measurement.completedRepeats(),
+                    measurement.comparabilityStatus(), measurement.sampleCount(), groupMs);
+        } catch (Exception e) {
+            String code = (e instanceof OrchestratorFailure of ? of.code() : "ORCHESTRATION_FAILED");
+            String message = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+            log.error("[group {}] 编排失败 code={}", parentCode, code, e);
+            long groupMs = System.currentTimeMillis() - groupStart;
+            try {
+                store.completeRun(parentRunId, "FAILED", groupMs, null, null, null, code, message);
+            } catch (Exception persistError) {
+                log.error("[group {}] 失败状态落库再失败", parentCode, persistError);
+            }
+            progress.status("FAILED");
+            progress.errorCode(code);
+            progress.errorMessage(message);
+        } finally {
+            if (lockConn != null) {
+                try (Statement st = lockConn.createStatement()) {
+                    st.execute("SELECT RELEASE_LOCK('" + props.benchLockName() + "')");
+                } catch (Exception ignored) { }
+                try { lockConn.close(); } catch (Exception ignored) { }
+            }
+        }
+    }
+
+    /** 从单轮结果提取汇总输入；所有数值均来自该轮真实 Report。 */
+    private RepeatAggregator.Observation toObservation(int index, String attemptCode,
+                                                       AttemptOutcome outcome) {
+        Map<String, BigDecimal> metrics = new LinkedHashMap<>();
+        Map<String, String> fingerprint = new LinkedHashMap<>();
+        String hash = null;
+        String cloneMethod = null;
+        Report r = outcome.report();
+        if (r != null) {
+            if (r.workloadImpact() != null) {
+                Report.WorkloadImpact w = r.workloadImpact();
+                putMetric(metrics, RepeatAggregator.DROP_PCT, w.dropPct());
+                putMetric(metrics, RepeatAggregator.BASELINE_QPS, w.baselineQps());
+                putMetric(metrics, RepeatAggregator.TROUGH_QPS, w.troughQps());
+                putMetric(metrics, RepeatAggregator.RECOVERY_SECONDS, w.recoverySeconds());
+                putMetric(metrics, RepeatAggregator.DDL_WAITED_MS, w.ddlWaitedClientMs() == null
+                        ? null : BigDecimal.valueOf(w.ddlWaitedClientMs()));
+                putMetric(metrics, RepeatAggregator.PEAK_MDL_PENDING, w.peakMdlPending() == null
+                        ? null : BigDecimal.valueOf(w.peakMdlPending()));
+                putMetric(metrics, RepeatAggregator.PEAK_LOCK_WAITS, w.peakLockWaits() == null
+                        ? null : BigDecimal.valueOf(w.peakLockWaits()));
+                if (w.fingerprint() != null) {
+                    Report.WorkloadFingerprint f = w.fingerprint();
+                    fingerprint.put("mysqlVersion", f.mysqlVersion());
+                    fingerprint.put("bufferPoolBytes",
+                            f.bufferPoolBytes() == null ? null : String.valueOf(f.bufferPoolBytes()));
+                    fingerprint.put("flushMethod", f.flushMethod());
+                    fingerprint.put("ioCapacity",
+                            f.ioCapacity() == null ? null : String.valueOf(f.ioCapacity()));
+                    fingerprint.put("disk", f.disk());
+                    fingerprint.put("concurrency",
+                            f.concurrency() == null ? null : String.valueOf(f.concurrency()));
+                }
+            }
+            if (r.statements() != null) {
+                r.statements().stream()
+                        .filter(s -> s.execution() != null && s.execution().elapsedClientMs() != null)
+                        .findFirst()
+                        .ifPresent(s -> metrics.put(RepeatAggregator.STATEMENT_ELAPSED_MS,
+                                BigDecimal.valueOf(s.execution().elapsedClientMs())));
+            }
+            if (r.environment() != null) {
+                Report.Environment env = r.environment();
+                // 无 workload 指纹时用环境六要素兜底，仍能捕获版本/参数漂移
+                fingerprint.putIfAbsent("mysqlVersion", env.mysqlVersion());
+                fingerprint.putIfAbsent("bufferPoolBytes", String.valueOf(env.bufferPoolBytes()));
+                fingerprint.putIfAbsent("flushMethod", env.flushMethod());
+                fingerprint.putIfAbsent("ioCapacity",
+                        env.ioCapacity() == null ? null : String.valueOf(env.ioCapacity()));
+                fingerprint.putIfAbsent("disk", env.disk());
+                cloneMethod = env.cloneMethod();
+            }
+            if (r.changeSet() != null) {
+                fingerprint.put("seed", String.valueOf(r.changeSet().seed()));
+                fingerprint.put("sqlMode", r.changeSet().sqlMode());
+            }
+            if (r.fingerprint() != null) {
+                hash = r.fingerprint().sha256();
+            }
+            if (cloneMethod == null && r.cloneSection() != null) {
+                cloneMethod = r.cloneSection().actualMethod();
+            }
+        }
+        putMetric(metrics, RepeatAggregator.WALL_DURATION_MS,
+                outcome.wallDurationMs() <= 0 ? null : BigDecimal.valueOf(outcome.wallDurationMs()));
+        return new RepeatAggregator.Observation(index, attemptCode, outcome.status(),
+                outcome.errorCode(), outcome.wallDurationMs(), metrics, hash, cloneMethod, fingerprint);
+    }
+
+    private static void putMetric(Map<String, BigDecimal> metrics, String key, BigDecimal value) {
+        if (value != null) {
+            metrics.put(key, value);
+        }
+    }
+
+    private static String roundLabel(int index, int total, String label) {
+        return total > 1 ? "第 " + index + "/" + total + " 轮 · " + label : label;
+    }
+
+    private AttemptOutcome executeAttempt(RunRegistry.Progress progress, int attemptIndex,
+                            int attemptCount, String runCode, long runId, long orderId,
                             String sqlMode, long seed, String declaredHash,
                             String requestedCloneMethod, ApiDtos.ScenarioRequest scenario) {
-        RunRegistry.Progress progress = registry.get(runCode);
         long wallStart = System.currentTimeMillis();
-        Connection lockConn = null;
         CloneHandle handle = null;
         Connection cloneConn = null;
         // VS-7 修复：stage 旁路轮询专用连接（独立于 DDL 会话，DDL 期间高频读 p_s）
@@ -199,18 +410,13 @@ public class RehearsalOrchestrator {
         WorkloadRunner.Prepared wlPrepared = null;
         WorkloadRunner.Measurement wlMeasurement = null;
         WorkloadEvidence workloadEvidence = null;
+        // 每轮独立轨道：清掉上一轮残留在共享 Progress 里的阶段点
+        progress.resetStages();
 
         try {
-            // ---- 单飞：JVM 内单线程 executor 已串行；GET_LOCK 防多实例/遗留进程 ----
-            lockConn = metaDataSource.getConnection();
-            if (!acquireBenchLock(lockConn, progress, runCode)) {
-                throw new OrchestratorFailure("LOCK_BUSY", "等待本机基准单飞锁超时（"
-                        + props.benchLockName() + "）");
-            }
-
             // ---- S1 PREFLIGHT：源环境 + 基线 hash + baseline_snapshot ----
             progress.status("PREFLIGHT");
-            progress.currentStage("连接源实例并抓取基线");
+            progress.currentStage(roundLabel(attemptIndex, attemptCount, "连接源实例并抓取基线"));
             store.updateStatus(runId, "PREFLIGHT", null, null);
 
             TargetRef target = targetProbe.targetRef();
@@ -250,7 +456,8 @@ public class RehearsalOrchestrator {
 
             // ---- S3 CLONING：一次性容器 + 逻辑克隆 + 校验（计时在 provisioner 内） ----
             progress.status("CLONING");
-            progress.stageStart("START_CONTAINER", "起临时实例");
+            progress.stageStart("START_CONTAINER",
+                    roundLabel(attemptIndex, attemptCount, "起临时实例"));
             store.updateStatus(runId, "CLONING", null, null);
 
             AppProperties.Clone cc = props.cloneConfig();
@@ -387,7 +594,8 @@ public class RehearsalOrchestrator {
 
             // ---- S5 RUNNING：按 seq 顺序执行，首败即停，剩余记 SKIPPED ----
             progress.status("RUNNING");
-            progress.stageStart("EXECUTE", "顺序执行 " + planned.size() + " 条");
+            progress.stageStart("EXECUTE",
+                    roundLabel(attemptIndex, attemptCount, "顺序执行 " + planned.size() + " 条"));
             store.updateStatus(runId, "RUNNING", null, null);
 
             List<StatementExecution> execs = new ArrayList<>();
@@ -559,7 +767,8 @@ public class RehearsalOrchestrator {
 
             // ---- S6 AGGREGATING：装配 §4 报告 + 落库 ----
             progress.status("AGGREGATING");
-            progress.stageStart("AGGREGATE", "生成报告");
+            progress.stageStart("AGGREGATE",
+                    roundLabel(attemptIndex, attemptCount, "生成报告"));
             store.updateStatus(runId, "AGGREGATING", null, null);
 
             RunRow persisted = store.findRunByCode(runCode);
@@ -586,16 +795,16 @@ public class RehearsalOrchestrator {
             progress.addPoint(aggPoint);
 
             long totalMs = System.currentTimeMillis() - wallStart;
-            // report 持有 track 同一 List 引用，补入 AGGREGATE 点后再序列化
+            // report 持有 track 同一 List 引用，补入 AGGREGATE 点后再序列化。
+            // 子轮报告落自己的 run 行；父 run 的终态报告由 executeGroup 汇总后写入。
             store.completeRun(runId, "SUCCEEDED", totalMs, report.fingerprint().sha256(),
                     Json.toJson(report), report.markdown(), null, null);
-            progress.report(report);
-            progress.status("SUCCEEDED");
             long cloneTotalMs = handle.startContainerMs() + handle.logicalCloneMs() + handle.verifyMs()
                     + (handle.physicalCloneMs() == null ? 0L : handle.physicalCloneMs())
                     + (handle.datadirPrepareMs() == null ? 0L : handle.datadirPrepareMs());
             log.info("[run {}] SUCCEEDED in {} ms (clone {} total={} ms)", runCode, totalMs,
                     handle.actualMethod(), cloneTotalMs);
+            return new AttemptOutcome(report, "SUCCEEDED", null, null, totalMs);
 
         } catch (Exception e) {
             String code = (e instanceof CloneProvisioner.CloneException ce) ? ce.code()
@@ -608,9 +817,8 @@ public class RehearsalOrchestrator {
             } catch (Exception persistError) {
                 log.error("[run {}] 失败状态落库再失败", runCode, persistError);
             }
-            progress.status("FAILED");
-            progress.errorCode(code);
-            progress.errorMessage(message);
+            // 不在这里改父 Progress 的终态：多轮组要继续后续轮次；由 executeGroup 统一收口。
+            return new AttemptOutcome(null, "FAILED", code, message, totalMs);
         } finally {
             // VS-3：先停采样/负载会话，再删 sysbench 容器与 rhbench 网络（必须在克隆容器删除前断网）
             if (wlMeasurement != null) {
@@ -639,12 +847,7 @@ public class RehearsalOrchestrator {
                     progress.errorMessage("清理告警: " + cleanupError.getMessage());
                 }
             }
-            if (lockConn != null) {
-                try (Statement st = lockConn.createStatement()) {
-                    st.execute("SELECT RELEASE_LOCK('" + props.benchLockName() + "')");
-                } catch (Exception ignored) { }
-                try { lockConn.close(); } catch (Exception ignored) { }
-            }
+            // 单飞锁由 executeGroup 持有并在整组结束后释放，单轮 finally 不释放。
         }
     }
 

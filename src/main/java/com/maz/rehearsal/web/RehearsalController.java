@@ -120,7 +120,15 @@ public class RehearsalController {
     @GetMapping("/runs")
     public List<ApiDtos.RunSummary> recentRuns() {
         List<ApiDtos.RunSummary> out = new ArrayList<>();
-        for (RunRow row : orchestrator.recentRuns(10)) {
+        // VS-8：一次重复测量会产生 N 个 -Rk 子 run；它们是父 run 的审计明细，
+        // 不占据首页「最近运行」列表，故多取一些再过滤。
+        for (RunRow row : orchestrator.recentRuns(50)) {
+            if (RehearsalOrchestrator.isAttemptRunCode(row.runCode())) {
+                continue;
+            }
+            if (out.size() >= 10) {
+                break;
+            }
             String conclusion = null;
             String verdict = null;
             Integer total = null;

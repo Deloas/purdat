@@ -100,14 +100,17 @@ public class WorkloadFingerprintProbe {
                 + "lsblk -dn -o NAME,ROTA,TYPE 2>/dev/null || true";
         DockerCli.Result inContainer = docker.run(List.of(
                 "exec", handle.containerName(), "sh", "-c", containerScript), 30);
-        String containerFacts = (inContainer.stdout() == null ? "" : inContainer.stdout()).trim();
-        if (!inContainer.ok() || containerFacts.isBlank()) {
+        String rawContainerFacts = (inContainer.stdout() == null ? "" : inContainer.stdout()).trim();
+        if (!inContainer.ok() || rawContainerFacts.isBlank()) {
             // 取证失败必须留下出口码/stderr，禁止静默拼成空数组让磁盘字段看起来“取到了”
-            containerFacts = (containerFacts.isBlank() ? "" : containerFacts + " | ")
+            rawContainerFacts = (rawContainerFacts.isBlank() ? "" : rawContainerFacts + " | ")
                     + "[probe exit=" + inContainer.exitCode()
                     + " stderr=" + (inContainer.stderr() == null ? "" : inContainer.stderr().trim()) + "]";
-            log.warn("[{}] 容器内磁盘取证异常: {}", handle.runCode(), containerFacts);
+            log.warn("[{}] 容器内磁盘取证异常: {}", handle.runCode(), rawContainerFacts);
         }
+        // VS-8：指纹只保留稳定磁盘身份；df 的容量/已用/可用/用量百分比是随写入波动的监控量，
+        // 原样入指纹会让同配置的重复轮次被误判 INCOMPARABLE（真跑 RH-20261218-0019 实测暴露）。
+        String containerFacts = stabilizeDiskFacts(rawContainerFacts);
 
         // 宿主：物理磁盘介质/总线（Windows PowerShell 5，ConvertTo-Json 单行）
         String hostCommand = "powershell.exe -NoProfile -Command \""
@@ -158,6 +161,36 @@ public class WorkloadFingerprintProbe {
             log.debug("Get-PhysicalDisk 采集失败: {}", e.getMessage());
             return null;
         }
+    }
+
+    /**
+     * 把磁盘取证文本稳定化为「环境身份指纹」。
+     *
+     * <p>{@code df -T} 数据行形如
+     * {@code /dev/sde ext4 1055762868 36314952 965744444 4% /var/lib/mysql}，
+     * 其中 1K-blocks/Used/Available/Use% 每轮都可能变化（克隆与系统写入），
+     * 不属于 AGENTS 规则 2 要求的「磁盘类型」指纹。逐行把以设备名开头、列数 ≥7 的
+     * df 数据行压缩为 {@code 设备 文件系统 挂载点}；ROTA、lsblk、错误后缀等其他行原样保留。
+     */
+    static String stabilizeDiskFacts(String facts) {
+        if (facts == null || facts.isBlank()) {
+            return facts;
+        }
+        List<String> out = new ArrayList<>();
+        for (String line : facts.split("\\R", -1)) {
+            String trimmed = line.trim();
+            if (trimmed.startsWith("/")) {
+                String[] cols = trimmed.split("\\s+");
+                if (cols.length >= 7) {
+                    String mount = String.join(" ",
+                            java.util.Arrays.copyOfRange(cols, 6, cols.length));
+                    out.add(cols[0] + " " + cols[1] + " " + mount);
+                    continue;
+                }
+            }
+            out.add(line);
+        }
+        return String.join("\n", out).trim();
     }
 
     /** 从容器 rotational 输出给粗略介质结论；虚拟盘通常暴露 sda rotational=0。 */

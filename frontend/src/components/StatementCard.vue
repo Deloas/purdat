@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import type { StatementRecord } from '../types'
 import { fmtMs, fmtBytes } from '../lib/format'
+import { algoPillState, rebuiltPillState, probePillState } from '../lib/statusTone'
 import StatusPill from './StatusPill.vue'
 import EvidenceBlock from './EvidenceBlock.vue'
 
@@ -47,13 +48,9 @@ const judgeTone = computed<'ok' | 'unknown'>(() =>
   props.stmt.reconstruction?.judgementStatus === 'AVAILABLE' ? 'ok' : 'unknown',
 )
 
-const rebuiltText = computed(() => {
-  const r = props.stmt.reconstruction
-  if (!r) return '未采集'
-  if (r.rebuilt === 'YES') return '是 · 表被重建'
-  if (r.rebuilt === 'NO') return '否 · 未重建'
-  return r.rebuilt ?? '未知'
-})
+// VS-8：胶囊 tone/虚线统一由纯函数按真实状态推导，禁止硬编码 unknown 虚框
+const algoPill = computed(() => algoPillState(props.stmt.reconstruction))
+const rebuiltPill = computed(() => rebuiltPillState(props.stmt.reconstruction))
 
 const tableIdText = computed(() => {
   const t = props.stmt.reconstruction?.tableId
@@ -64,9 +61,9 @@ const tableIdText = computed(() => {
 const probes = computed(() => {
   const p = props.stmt.reconstruction?.probe
   return [
-    { key: 'instant', name: 'ALGORITHM=INSTANT', step: p?.instant },
-    { key: 'inplace', name: 'ALGORITHM=INPLACE, LOCK=NONE', step: p?.inplaceLockNone },
-    { key: 'copy', name: 'ALGORITHM=COPY', step: p?.copy },
+    { key: 'instant', name: 'ALGORITHM=INSTANT', step: p?.instant, pill: probePillState(p?.instant) },
+    { key: 'inplace', name: 'ALGORITHM=INPLACE, LOCK=NONE', step: p?.inplaceLockNone, pill: probePillState(p?.inplaceLockNone) },
+    { key: 'copy', name: 'ALGORITHM=COPY', step: p?.copy, pill: probePillState(p?.copy) },
   ]
 })
 
@@ -142,8 +139,8 @@ const perfNull = computed(() => props.stmt.performance?.qpsAvg == null)
           <div class="verdict-line">
             <dt>是否重建</dt>
             <dd>
-              <StatusPill :tone="stmt.reconstruction?.rebuilt === 'YES' ? 'accent' : 'neutral'">
-                {{ rebuiltText }}
+              <StatusPill :tone="rebuiltPill.tone" :dashed="rebuiltPill.dashed">
+                {{ rebuiltPill.text }}
               </StatusPill>
             </dd>
           </div>
@@ -154,8 +151,8 @@ const perfNull = computed(() => props.stmt.performance?.qpsAvg == null)
           <div class="verdict-line">
             <dt>算法细分</dt>
             <dd>
-              <StatusPill tone="unknown" dashed>
-                {{ stmt.reconstruction?.actualAlgorithm === 'UNKNOWN' ? '判定不可用' : stmt.reconstruction?.actualAlgorithm }}
+              <StatusPill :tone="algoPill.tone" :dashed="algoPill.dashed">
+                {{ algoPill.text }}
               </StatusPill>
             </dd>
           </div>
@@ -218,12 +215,19 @@ const perfNull = computed(() => props.stmt.performance?.qpsAvg == null)
             v-for="probe in probes"
             :key="probe.key"
             class="chain__item"
-            :class="probe.step?.supported ? 'chain__item--ok' : 'chain__item--unknown'"
+            :class="probe.step?.supported === true
+              ? 'chain__item--ok'
+              : probe.step?.supported === false
+                ? 'chain__item--off'
+                : 'chain__item--unknown'"
           >
             <div class="chain__head">
               <span class="chain__name" translate="no">{{ probe.name }}</span>
-              <StatusPill :tone="probe.step?.supported ? 'ok' : 'unknown'" :dashed="!probe.step?.supported">
-                {{ probe.step?.supported ? '支持' : `不支持${probe.step?.errno != null ? ` · errno ${probe.step.errno}` : ''}` }}
+              <StatusPill :tone="probe.pill.tone" :dashed="probe.pill.dashed">
+                {{ probe.pill.text
+                }}{{ probe.step?.supported === false && probe.step?.errno != null
+                  ? ` · errno ${probe.step.errno}`
+                  : '' }}
               </StatusPill>
             </div>
             <p v-if="probe.step?.message" class="chain__msg">{{ probe.step.message }}</p>
@@ -301,7 +305,7 @@ const perfNull = computed(() => props.stmt.performance?.qpsAvg == null)
         <p class="callout__title">语句级性能字段未回填</p>
         <p>
           <code class="mono">performance.qpsAvg / qpsMin / p99Ms = null</code
-          >；本语句的性能结论以「03 · QPS 影响测量」的秒级负载数据与 workload 指纹为准，不用空字段伪造语句级数字。
+          >；本语句的性能结论以「QPS 影响」节的秒级负载数据与 workload 指纹为准，不用空字段伪造语句级数字。
         </p>
       </div>
     </div>
