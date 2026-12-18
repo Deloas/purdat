@@ -1,0 +1,60 @@
+[
+  {
+    "url": "/",
+    "title": "朴数 Purdat · 新建数据库变更预演",
+    "count": 5,
+    "hits": [
+      {
+        "tag": "main",
+        "id": "main",
+        "className": "entry",
+        "visible": true,
+        "ownText": "",
+        "innerText": "PURDAT · 新建预演 在一次性克隆实例上， 真跑这次数据库变更。 粘贴一条或多条 DDL，后端拉起独立的一次性 MySQL 容器（版本以运行实例指纹为准），克隆源库后按顺序真实执行； 全程不连接、不修改真实业务库，报告只陈述可观测证据。 01 粘贴与解析切分 02 克隆并真跑 03 证据报告与可逆性判定 01 / SQL INPUT 变更 SQL 填入示例 清空 支持多条语句，按 ; 与定界符切分；SET sql_mode 等非 DDL 语句会被识别并忽略。 示例批次为 3 条确定性语句：重复加同一列将在第 2 条失败，第 3 条因「首败即停」被跳过。 识别到 3 条变更语句 作用表： ",
+        "href": null
+      },
+      {
+        "tag": "div",
+        "id": null,
+        "className": "shell entry__grid",
+        "visible": true,
+        "ownText": "",
+        "innerText": "01 / SQL INPUT 变更 SQL 填入示例 清空 支持多条语句，按 ; 与定界符切分；SET sql_mode 等非 DDL 语句会被识别并忽略。 示例批次为 3 条确定性语句：重复加同一列将在第 2 条失败，第 3 条因「首败即停」被跳过。 识别到 3 条变更语句 作用表： orders slice_should_skip 第 2 条与第 1 条对象相同 02 / TARGET & CLONE 目标实例与克隆方式 重新探测 local-docker-80 REACHABLE · 已连接 MYSQL 8.0.46 默认 SCHEMA exp3 SQL_MODE ONLY_FULL_G",
+        "href": null
+      },
+      {
+        "tag": "aside",
+        "id": null,
+        "className": "entry__side",
+        "visible": true,
+        "ownText": "",
+        "innerText": "EVIDENCE CONTRACT 这页承诺什么 真实阶段：起容器 → 克隆 → 校验 → 执行 → 汇总，完成状态只来自服务端 stageTrack。 首败即停：任一条失败后，后续语句标记 SKIPPED，不产生「全部成功」假象。 数据诚实：探测不到的字段显示「—/未采集」与原因码，绝不用 0 或对勾填充。 隔离边界：仅操作本次创建的一次性容器与临时数据卷，结束后清理，保留 slice-src / rehearsal-meta。 RECENT RUNS 最近运行 刷新 RH-20261218-0004 SUCCEEDED 总 1 · 成 1 · 败 — · 跳 0 177.59 s 2026",
+        "href": null
+      },
+      {
+        "tag": "li",
+        "id": null,
+        "className": "",
+        "visible": true,
+        "ownText": "",
+        "innerText": "隔离边界：仅操作本次创建的一次性容器与临时数据卷，结束后清理，保留 slice-src / rehearsal-meta。",
+        "href": null
+      },
+      {
+        "tag": "span",
+        "id": null,
+        "className": "",
+        "visible": true,
+        "ownText": "仅操作本次创建的一次性容器与临时数据卷，结束后清理，保留 slice-src / rehearsal-meta。",
+        "innerText": "隔离边界：仅操作本次创建的一次性容器与临时数据卷，结束后清理，保留 slice-src / rehearsal-meta。",
+        "href": null
+      }
+    ]
+  },
+  {
+    "url": "/runs/RH-20261218-0002",
+    "title": "朴数 Purdat · 数据库变更预演报告",
+    "count": 0,
+    "hits": []
+  }
+]

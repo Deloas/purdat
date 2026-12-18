@@ -1,0 +1,58 @@
+{
+  "runCode": "RH-20261218-0006",
+  "generatedAt": "2026-12-18T14:21:49.578310+00:00",
+  "finalVideo": "videos/vs13-final-purdat-repeat3-1440.webm",
+  "durationsSec": {
+    "final": 148.4,
+    "clipA": 21.24,
+    "clipB": 127.12
+  },
+  "clips": {
+    "a": "videos\\clip-a-entry-wait.webm",
+    "b": "videos\\clip-b-report-replay.webm"
+  },
+  "shots": [
+    "00a-entry-paste.png",
+    "00b-entry-config.png",
+    "00b2-presubmit.png",
+    "00c-waiting-early.png",
+    "00d-waiting-mid.png",
+    "01-hero.png",
+    "02-comparability.png",
+    "03-impact-curve.png",
+    "04-statement.png",
+    "05-algo-stage.png",
+    "06-stage-mid.png",
+    "07-stage-full.png",
+    "07-stage-tail.png",
+    "08-repeat-top.png",
+    "09-repeat-attempts.png",
+    "10-repeat-stats.png",
+    "11-environment.png",
+    "12-brand-footer.png",
+    "entry-check-config.png"
+  ],
+  "checklist": {
+    "pass": 111,
+    "total": 111
+  },
+  "retryReason": "会话恢复后，已完成的 0005 编排器进程被发现仍残留；停止该后台命令时，输出显示同一编排器在 21:44:52 又启动了一次并已提交 0006（POST 200）。停止轮询不会取消服务端编排，0006 随后在 21:48:05 自然 SUCCEEDED；为避免中断 DDL/留下半重建容器，未强杀其容器。0005 与 0006 的结果均保留：0005 drop=48.4% / recovery=11.9s（其首版 A+B 成片 132.8s），0006 三轮 drop=40.7/46.5/40.5%、recovery=1.4/1.2/1.5s；最终采用 A/B 同属 0006 的连贯版本，0005 证据归档于 run-0005-superseded/。这不是因数字不好看而重跑，而是对意外重复启动的唯一一次如实处置。",
+  "brand": {
+    "reportTitle": "朴数 Purdat · 数据库变更预演报告",
+    "headerBrand": "朴数 Purdat 变更预演 · 证据报告",
+    "kicker": "PURDAT REPORT · RH-20261218-0006 SUCCEEDED",
+    "footerBrand": "朴数 Purdat",
+    "navLinkCount": 6,
+    "navIndexCount": 0,
+    "navLabels": [
+      "批次结论",
+      "阶段轨道",
+      "重复测量",
+      "QPS 影响",
+      "语句与证据",
+      "环境指纹"
+    ],
+    "brandWordMatches": [],
+    "infraIdentifierMatches": []
+  }
+}

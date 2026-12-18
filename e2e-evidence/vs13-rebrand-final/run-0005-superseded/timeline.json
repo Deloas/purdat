@@ -1,0 +1,61 @@
+[
+  {
+    "shot": "01-hero",
+    "atSec": 4.51,
+    "note": "报告 hero（父报告正文=R1 真实报告 + repeatMeasurement 汇总）"
+  },
+  {
+    "shot": "02-comparability",
+    "atSec": 8.8,
+    "note": "测量时刻含时区 + 批次父 runCode + 仅批次内可比声明"
+  },
+  {
+    "shot": "03-impact-curve",
+    "atSec": 20.98,
+    "note": "曲线标注 ['谷底 855.43 · −48.4%', '1.7 s 恢复']"
+  },
+  {
+    "shot": "04-statement",
+    "atSec": 37.11,
+    "note": "语句级结论"
+  },
+  {
+    "shot": "05-algo-stage",
+    "atSec": 43.48,
+    "note": "INPLACE_REBUILD 与展开序列同框；DOM stage 条数=22"
+  },
+  {
+    "shot": "06-stage-mid",
+    "atSec": 55.34,
+    "note": "stage 序列中段"
+  },
+  {
+    "shot": "07-stage-tail",
+    "atSec": 64.0,
+    "note": "stage 尾部 + 全条目元素截图 07-stage-full.png"
+  },
+  {
+    "shot": "08-repeat-top",
+    "atSec": 74.07,
+    "note": "批次身份条 + 可比性声明 + 计数"
+  },
+  {
+    "shot": "09-repeat-attempts",
+    "atSec": 83.96,
+    "note": "三轮原始观测（含每轮测量时刻）"
+  },
+  {
+    "shot": "10-repeat-stats",
+    "atSec": 93.82,
+    "note": "汇总统计：中位数/最小/最大/极差/标准差"
+  },
+  {
+    "shot": "11-environment",
+    "atSec": 107.49,
+    "note": "环境指纹六要素 + sql_mode"
+  },
+  {
+    "shot": "__end__",
+    "atSec": 113.5
+  }
+]

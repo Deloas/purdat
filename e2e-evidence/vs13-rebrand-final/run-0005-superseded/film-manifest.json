@@ -1,0 +1,58 @@
+{
+  "runCode": "RH-20261218-0005",
+  "generatedAt": "2026-12-18T13:44:47.283741+00:00",
+  "finalVideo": "videos/vs13-final-purdat-repeat3-1440.webm",
+  "durationsSec": {
+    "final": 132.8,
+    "clipA": 21.4,
+    "clipB": 111.4
+  },
+  "clips": {
+    "a": "videos\\clip-a-entry-wait.webm",
+    "b": "videos\\clip-b-report-replay.webm"
+  },
+  "shots": [
+    "00a-entry-paste.png",
+    "00b-entry-config.png",
+    "00b2-presubmit.png",
+    "00c-waiting-early.png",
+    "00d-waiting-mid.png",
+    "01-hero.png",
+    "02-comparability.png",
+    "03-impact-curve.png",
+    "04-statement.png",
+    "05-algo-stage.png",
+    "06-stage-mid.png",
+    "07-stage-full.png",
+    "07-stage-tail.png",
+    "08-repeat-top.png",
+    "09-repeat-attempts.png",
+    "10-repeat-stats.png",
+    "11-environment.png",
+    "12-brand-footer.png",
+    "entry-check-config.png"
+  ],
+  "checklist": {
+    "pass": 112,
+    "total": 114
+  },
+  "retryReason": null,
+  "brand": {
+    "reportTitle": "朴数 Purdat · 数据库变更预演报告",
+    "headerBrand": "朴数 Purdat 变更预演 · 证据报告",
+    "kicker": "PURDAT REPORT · RH-20261218-0005 SUCCEEDED",
+    "footerBrand": "朴数 Purdat",
+    "navLinkCount": 6,
+    "navIndexCount": 0,
+    "navLabels": [
+      "批次结论",
+      "阶段轨道",
+      "重复测量",
+      "QPS 影响",
+      "语句与证据",
+      "环境指纹"
+    ],
+    "brandWordMatches": [],
+    "infraIdentifierMatches": []
+  }
+}

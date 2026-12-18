@@ -1,0 +1,15 @@
+{
+  "runCode": "RH-20261218-0005",
+  "base": "http://localhost:18080",
+  "finalStatus": "SUCCEEDED",
+  "errorCode": null,
+  "errorMessage": null,
+  "wallSec": 171.4,
+  "pollCount": 85,
+  "finishedAt": "2026-12-18T13:42:15.202833+00:00",
+  "childStatus": {
+    "RH-20261218-0005-R1": "SUCCEEDED",
+    "RH-20261218-0005-R2": "SUCCEEDED",
+    "RH-20261218-0005-R3": "SUCCEEDED"
+  }
+}

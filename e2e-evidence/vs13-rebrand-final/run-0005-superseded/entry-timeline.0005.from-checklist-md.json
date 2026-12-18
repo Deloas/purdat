@@ -1,0 +1,27 @@
+[
+  {
+    "atSec": 6.82,
+    "shot": "00a-entry-paste",
+    "note": "粘贴解析 1 条/表 ['exp3.orders']；repeat=3；负载 45/10/8"
+  },
+  {
+    "atSec": 9.66,
+    "shot": "00b-entry-config",
+    "note": "入口整页：品牌头 + 解析 + repeat + 负载面板 + 标题"
+  },
+  {
+    "atSec": 12.72,
+    "shot": "00-submitted",
+    "note": "POST 提交成功 status=200 runCode=RH-20261218-0005"
+  },
+  {
+    "atSec": 16.51,
+    "shot": "00c-waiting-early",
+    "note": "等待早期 stage=第 1/3 轮 · 起临时实例 elapsed=00:03"
+  },
+  {
+    "atSec": 21.91,
+    "shot": "00d-waiting-mid",
+    "note": "等待中段 stage=第 1/3 轮 · 顺序执行 1 条 elapsed=00:09"
+  }
+]

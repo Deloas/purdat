@@ -1,0 +1,24 @@
+{
+  "base": "http://localhost:18080",
+  "snapshot": {
+    "title": "朴数 Purdat · 新建数据库变更预演",
+    "headerBrand": "朴数 Purdat 变更预演 · 证据报告",
+    "headerAria": "朴数 Purdat，返回新建预演页",
+    "documentHasRehearsalWord": true,
+    "parseCount": "1",
+    "parseTables": [
+      "exp3.orders"
+    ],
+    "repeatValue": "3",
+    "workload": {
+      "enabled": true,
+      "duration": "45",
+      "warmup": "10",
+      "threads": "8",
+      "fixed": "script=orders_read_write · exp3.orders · interval=1s · seed=42"
+    },
+    "target": "MYSQL 8.0.46 默认 SCHEMA exp3 SQL_MODE ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION 对象基线 HASH 5e62f49506d8e2a17b01e9c2e276387950bc1932be5904e09254609c04625338",
+    "submitDisabled": false
+  },
+  "consoleErrors": []
+}

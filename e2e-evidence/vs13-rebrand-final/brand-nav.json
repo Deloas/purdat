@@ -1,0 +1,80 @@
+{
+  "report": {
+    "url": "/runs/RH-20261218-0006",
+    "title": "朴数 Purdat · 数据库变更预演报告",
+    "headerBrand": "朴数 Purdat 变更预演 · 证据报告",
+    "headerAria": "朴数 Purdat，返回新建预演页",
+    "kicker": "PURDAT REPORT · RH-20261218-0006 SUCCEEDED",
+    "footerBrand": "朴数 Purdat",
+    "navCaption": "目录",
+    "navIndexCount": 0,
+    "navLinkCount": 6,
+    "navLinks": [
+      {
+        "text": "批次结论",
+        "label": "批次结论",
+        "href": "#sec-conclusion"
+      },
+      {
+        "text": "阶段轨道",
+        "label": "阶段轨道",
+        "href": "#sec-track"
+      },
+      {
+        "text": "重复测量",
+        "label": "重复测量",
+        "href": "#sec-repeat"
+      },
+      {
+        "text": "QPS 影响",
+        "label": "QPS 影响",
+        "href": "#sec-impact"
+      },
+      {
+        "text": "语句与证据",
+        "label": "语句与证据",
+        "href": "#sec-statements"
+      },
+      {
+        "text": "环境指纹",
+        "label": "环境指纹",
+        "href": "#sec-environment"
+      }
+    ],
+    "navHasDigitPrefix": false,
+    "brandWordMatches": [],
+    "infraIdentifierMatches": [],
+    "bodyRehearsalMatches": [],
+    "purdatOccurrences": 2,
+    "zhBrandOccurrences": 2
+  },
+  "entry": {
+    "url": "/",
+    "title": "朴数 Purdat · 新建数据库变更预演",
+    "headerBrand": "朴数 Purdat 变更预演 · 证据报告",
+    "headerAria": "朴数 Purdat，返回新建预演页",
+    "kicker": null,
+    "footerBrand": null,
+    "navCaption": null,
+    "navIndexCount": 0,
+    "navLinkCount": 0,
+    "navLinks": [],
+    "navHasDigitPrefix": false,
+    "brandWordMatches": [],
+    "infraIdentifierMatches": [
+      "rehearsal-meta"
+    ],
+    "bodyRehearsalMatches": [
+      "清理，保留 slice-src / rehearsal-meta。"
+    ],
+    "purdatOccurrences": 1,
+    "zhBrandOccurrences": 1
+  },
+  "consoleErrors": [],
+  "reportEnvironmentViewport": {
+    "scrollY": 6639,
+    "viewportH": 900,
+    "legacyVisibleMatches": [],
+    "environmentHeadingVisible": true
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "runCode": "RH-20261218-0005",
+  "base": "http://localhost:18080",
+  "entrySnapshot": {
+    "title": "朴数 Purdat · 新建数据库变更预演",
+    "headerBrand": "朴数 Purdat 变更预演 · 证据报告",
+    "headerAria": "朴数 Purdat，返回新建预演页",
+    "documentHasRehearsalWord": true,
+    "parseCount": "1",
+    "parseTables": [
+      "exp3.orders"
+    ],
+    "repeatValue": "3",
+    "workload": {
+      "enabled": true,
+      "duration": "45",
+      "warmup": "10",
+      "threads": "8",
+      "fixed": "script=orders_read_write · exp3.orders · interval=1s · seed=42"
+    },
+    "target": "MYSQL 8.0.46 默认 SCHEMA exp3 SQL_MODE ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION 对象基线 HASH 5e62f49506d8e2a17b01e9c2e276387950bc1932be5904e09254609c04625338",
+    "submitDisabled": false
+  },
+  "submitted": {
+    "requestBody": {
+      "sql": "ALTER TABLE exp3.orders FORCE;",
+      "title": "VS-13 新品牌定稿重录：repeat=3 · FORCE 重建 · durationS=45 / warmupS=10（画面数字以本批次落盘 JSON 为准）",
+      "seed": 42,
+      "sqlMode": null,
+      "declaredSchemaHash": null,
+      "cloneMethod": null,
+      "repeat": 3,
+      "scenario": {
+        "type": "QPS_IMPACT",
+        "targetSchema": "exp3",
+        "targetTable": "orders",
+        "workload": {
+          "source": "SYSBENCH",
+          "threads": 8,
+          "durationS": 45,
+          "warmupS": 10,
+          "script": "orders_read_write",
+          "reportIntervalS": 1,
+          "seed": 42
+        }
+      }
+    },
+    "responseStatus": 200
+  },
+  "waitingSamples": [
+    {
+      "phase": "early",
+      "eyebrow": "LIVE RUN · RH-20261218-0005",
+      "title": "正在准备一次性克隆实例…",
+      "stage": "第 1/3 轮 · 起临时实例",
+      "elapsed": "00:03",
+      "elapsedNote": "（浏览器按 1 秒轮询观测，非服务端进度）",
+      "honest": "页面只展示服务端真实返回的阶段与耗时；在阶段点落库前，不会把任何阶段标记为完成，也不提供百分比或预计剩余时间。"
+    },
+    {
+      "phase": "mid",
+      "stage": "第 1/3 轮 · 顺序执行 1 条",
+      "elapsed": "00:09",
+      "rawRows": 4
+    }
+  ],
+  "consoleErrors": []
+}
