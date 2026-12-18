@@ -72,7 +72,7 @@ public class MarkdownRenderer {
                 sb.append(" / CLONE LOCAL ").append(c.physicalCloneMs() == null ? "-" : c.physicalCloneMs())
                         .append(" ms");
                 if (c.physicalCloneBytes() != null) {
-                    sb.append(" / 克隆体积 ").append(c.physicalCloneBytes()).append(" B（含 110-190MB 固定税，不含 binlog/redo）");
+                    sb.append(" / 克隆体积 ").append(c.physicalCloneBytes()).append(" B（CLONE LOCAL 物理拷贝字节，含系统表空间等固定开销，不含 binlog/redo；固定开销随版本与配置变化，不在此写死区间）");
                 }
                 sb.append(" / 副本清理(auto.cnf/pid/sock) ").append(c.datadirPrepareMs() == null ? "-" : c.datadirPrepareMs())
                         .append(" ms");

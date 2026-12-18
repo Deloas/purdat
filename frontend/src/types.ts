@@ -325,7 +325,30 @@ export interface RunSummary {
   skipped?: number | null
 }
 
-/** POST /api/runs 请求体（对齐 ApiDtos.SubmitRequest 的只读子集；scenario 本轮入口不暴露）。 */
+/** POST /api/runs 请求体（对齐 ApiDtos.SubmitRequest；VS-7 起入口可显式开启 QPS_IMPACT 负载场景）。 */
+export interface WorkloadPayload {
+  source?: string | null
+  threads?: number | null
+  durationS?: number | null
+  warmupS?: number | null
+  tableSize?: number | null
+  seed?: number | null
+  reportIntervalS?: number | null
+  script?: string | null
+  ddlLockWaitTimeoutS?: number | null
+  recoveryThreshold?: number | null
+  recoveryConsecutive?: number | null
+}
+
+export interface ScenarioPayload {
+  type: 'QPS_IMPACT' | 'MDL_LOCK_WAIT' | string
+  lockWaitTimeoutS?: number | null
+  holderWarmupMs?: number | null
+  targetSchema?: string | null
+  targetTable?: string | null
+  workload?: WorkloadPayload | null
+}
+
 export interface SubmitPayload {
   sql: string
   title?: string | null
@@ -333,6 +356,7 @@ export interface SubmitPayload {
   sqlMode?: string | null
   declaredSchemaHash?: string | null
   cloneMethod?: string | null
+  scenario?: ScenarioPayload | null
 }
 
 export interface SubmitResponse {

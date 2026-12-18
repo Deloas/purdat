@@ -64,8 +64,28 @@ const xMax = computed(() => {
 
 const yMaxRaw = computed(() => {
   const dataMax = Math.max(0, ...points.value.map((p) => p.y ?? 0))
-  const refs = tab.value === 'server' ? [props.w.baselineQps ?? 0, (props.w.baselineQps ?? 0) * 0.9] : []
+  // 恢复线必然低于基线，纵轴只额外纳入基线即可，阈值本身不写死。
+  const refs = tab.value === 'server' ? [props.w.baselineQps ?? 0] : []
   return Math.max(dataMax, ...refs)
+})
+
+// 恢复判据（百分比阈值/连续采样点数）从后端下发的 recoveryCriterion 文本解析，
+// 它是报告里的唯一事实源；解析不到时不画恢复线、不做前端恢复点推断（避免前端另造规则）。
+const criterionThresholdPct = computed<number | null>(() => {
+  const m = props.w.recoveryCriterion?.match(/基线\s*(\d+(?:\.\d+)?)\s*%/)
+  if (!m) return null
+  const v = Number(m[1])
+  return Number.isFinite(v) ? v : null
+})
+const thresholdRatio = computed<number | null>(() => {
+  const pct = criterionThresholdPct.value
+  return pct == null ? null : pct / 100
+})
+const criterionConsecutive = computed<number | null>(() => {
+  const m = props.w.recoveryCriterion?.match(/连续\s*(\d+)/)
+  if (!m) return null
+  const v = Number(m[1])
+  return Number.isInteger(v) && v >= 1 ? v : null
 })
 
 const yTicks = computed(() => niceTicks(yMaxRaw.value * 1.06, 4))
@@ -92,7 +112,9 @@ const baselineY = computed(() =>
   tab.value === 'server' && props.w.baselineQps != null ? sy(props.w.baselineQps) : null,
 )
 const recoveryY = computed(() =>
-  tab.value === 'server' && props.w.baselineQps != null ? sy(props.w.baselineQps * 0.9) : null,
+  tab.value === 'server' && props.w.baselineQps != null && thresholdRatio.value != null
+    ? sy(props.w.baselineQps * thresholdRatio.value)
+    : null,
 )
 
 const troughPoint = computed<Point | null>(() => {
@@ -106,14 +128,17 @@ const troughPoint = computed<Point | null>(() => {
 })
 
 const recoveryPoint = computed<Point | null>(() => {
-  if (tab.value !== 'server' || props.w.baselineQps == null) return null
-  const threshold = props.w.baselineQps * 0.9
+  // 仅做标注定位：阈值与连续点数全部来自 recoveryCriterion；缺字段时不推断。
+  const ratio = thresholdRatio.value
+  const need = criterionConsecutive.value
+  if (tab.value !== 'server' || props.w.baselineQps == null || ratio == null || need == null) return null
+  const threshold = props.w.baselineQps * ratio
   const after = serverPoints.value.filter((p) => p.x >= ddlEnd.value && p.y != null)
-  for (let i = 0; i + 2 < after.length; i++) {
-    const win = [after[i], after[i + 1], after[i + 2]]
+  for (let i = 0; i + need - 1 < after.length; i++) {
+    const win = after.slice(i, i + need)
     if (win.every((p) => (p.y ?? 0) >= threshold)) return after[i]
   }
-  return after[0] ?? null
+  return null
 })
 
 const peakMdlPoint = computed<Point | null>(() => {
@@ -227,16 +252,19 @@ onBeforeUnmount(() => io?.disconnect())
 
 /* ---------- 文案 / 无障碍 ---------- */
 const caliberNote = computed(() => {
+  const w = props.w
   if (tab.value === 'server')
-    return '服务端口径：SHOW GLOBAL STATUS 差分（Com_commit / Com_rollback / Questions 等），采样间隔约 1 s。与 sysbench 客户端 QPS 统计口径不同，二者不可互换。'
+    return `服务端口径：SHOW GLOBAL STATUS 差分 QPS=Δ(Com_select+Com_insert+Com_update+Com_delete+Com_replace)，TPS=Δ(Com_commit+Com_rollback)，采样间隔 ${w.reportIntervalS ?? '—'} s；与 sysbench 客户端 QPS 统计口径不同，二者不可互换。`
   if (tab.value === 'client')
-    return '客户端口径：sysbench 1.0.17 每秒上报的语句数（orders_read_write 混合脚本，8 线程）；通常高于服务端差分 QPS。'
-  return '延迟口径：sysbench 每秒桶的 P99（ms）；整轮 P99 54.83 ms 来自 sysbench 直方图近似统计。'
+    return `客户端口径：sysbench ${w.sysbenchVersion ?? '版本未采集'} 每秒上报的语句数（${w.script ?? '脚本未记录'}，${w.threads ?? '—'} 线程）；通常高于服务端差分 QPS。`
+  return `延迟口径：sysbench 每秒桶的 P99（ms）；整轮 P99 ${
+    w.p99WholeRunMs == null ? '未采集' : `${fmt1(w.p99WholeRunMs)} ms`
+  } 来自 sysbench 末段显式统计行（非直方图近似；P95 才是直方图近似）。`
 })
 
 const chartAriaLabel = computed(() => {
   const w = props.w
-  return `QPS 影响曲线：基线 ${fmt2(w.baselineQps)}，谷底 ${fmt2(w.troughQps)}（下降 ${fmt1(w.dropPct)}%），DDL 窗口 ${fmt1(ddlWidthS.value)} 秒，${fmt1(w.recoverySeconds)} 秒恢复至基线 90%；MDL 排队峰值 ${fmtInt(w.peakMdlPending)}。`
+  return `QPS 影响曲线：基线 ${fmt2(w.baselineQps)}，谷底 ${fmt2(w.troughQps)}（下降 ${fmt1(w.dropPct)}%），DDL 窗口 ${fmt1(ddlWidthS.value)} 秒，${fmt1(w.recoverySeconds)} 秒恢复（恢复判据：${w.recoveryCriterion ?? '未记录'}）；MDL 排队峰值 ${fmtInt(w.peakMdlPending)}。`
 })
 
 const tableRows = computed(() => serverPoints.value)
@@ -352,7 +380,7 @@ const tableRows = computed(() => serverPoints.value)
           DDL 窗口 {{ fmt1(ddlWidthS) }} s
         </text>
 
-        <!-- 基线 / 90% 恢复线（仅服务端 QPS） -->
+        <!-- 基线 / 恢复阈值线（阈值来自 recoveryCriterion，仅服务端 QPS） -->
         <line
           v-if="baselineY !== null"
           class="chart-baseline"
@@ -512,8 +540,10 @@ const tableRows = computed(() => serverPoints.value)
       <span v-if="tab === 'server'" class="chart-legend__item">
         <span class="chart-legend__line chart-legend__line--dash"></span>基线
         <span class="chart-legend__num num">{{ fmt1(w.baselineQps) }}</span>
-        <span class="chart-legend__sep">/</span>90% 恢复线
-        <span class="chart-legend__num num">{{ fmt1((w.baselineQps ?? 0) * 0.9) }}</span>
+        <span class="chart-legend__sep">/</span>{{ criterionThresholdPct == null ? '恢复线（阈值未声明）' : `${fmt1(criterionThresholdPct)}% 恢复线` }}
+        <span class="chart-legend__num num">{{
+          thresholdRatio == null || w.baselineQps == null ? '—' : fmt1(w.baselineQps * thresholdRatio)
+        }}</span>
       </span>
       <span class="chart-legend__item"><span class="chart-legend__band"></span>DDL 窗口</span>
     </div>
@@ -524,7 +554,7 @@ const tableRows = computed(() => serverPoints.value)
         <h4>MDL 排队（Threads_waiting_for_metadata_lock）</h4>
         <span>峰值 {{ fmtInt(w.peakMdlPending) }} · 锁等待峰值 {{ fmtInt(w.peakLockWaits) }}</span>
       </div>
-      <svg class="chart-svg" :viewBox="`0 0 ${W} ${MW_H}`" role="img" :aria-label="`MDL 排队柱状图，峰值 ${fmtInt(w.peakMdlPending)}，出现在 DDL 等待末端`">
+      <svg class="chart-svg" :viewBox="`0 0 ${W} ${MW_H}`" role="img" :aria-label="`MDL 排队柱状图，全序列峰值 ${fmtInt(w.peakMdlPending)}；柱条与主图共享时间轴，DDL 窗口以衬底标出`">
         <line class="chart-axis" :x1="MW_M.left" :x2="MW_M.left + PW" :y1="MW_M.top + MW_PH" :y2="MW_M.top + MW_PH" />
         <!-- DDL 窗口衬底放在柱层之下，避免盖住孤峰 -->
         <rect
