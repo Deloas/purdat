@@ -1,0 +1,73 @@
+{
+  "before": {
+    "source": "before/log-areas-before.json",
+    "evidenceBlocks": [
+      {
+        "w": 1084,
+        "h": 164.796875,
+        "area": 178640
+      },
+      {
+        "w": 1084,
+        "h": 469.796875,
+        "area": 509260
+      },
+      {
+        "w": 1084,
+        "h": 269.796875,
+        "area": 292460
+      }
+    ],
+    "darkAreaTotalPx2": 980360
+  },
+  "afterCollapsed": {
+    "details": [
+      {
+        "open": false,
+        "detailsH": 46,
+        "detailsArea": 49966,
+        "summaryH": 44,
+        "bodyRetainedClientHeight": 115,
+        "bodyScrollHeight": 115
+      },
+      {
+        "open": false,
+        "detailsH": 46,
+        "detailsArea": 49966,
+        "summaryH": 44,
+        "bodyRetainedClientHeight": 420,
+        "bodyScrollHeight": 8339
+      },
+      {
+        "open": false,
+        "detailsH": 46,
+        "detailsArea": 49966,
+        "summaryH": 44,
+        "bodyRetainedClientHeight": 420,
+        "bodyScrollHeight": 1199
+      }
+    ],
+    "detailsAreaTotalPx2": 149898,
+    "note": "closed details 只绘制 paper 色 summary 行；深色 EvidenceBlock 不绘制。bodyRetained* 是 headless Chromium 对 closed details 子树保留的几何指标，不代表绘制面积。"
+  },
+  "afterOpened": [
+    {
+      "name": "sysbench 运行命令 · runCommand",
+      "clientHeight": 115,
+      "scrollHeight": 115,
+      "scrollable": false
+    },
+    {
+      "name": "sysbench 原始输出 · sysbenchRawLog",
+      "clientHeight": 420,
+      "scrollHeight": 8339,
+      "scrollable": true
+    },
+    {
+      "name": "prepare 阶段说明 · prepareLog",
+      "clientHeight": 420,
+      "scrollHeight": 1199,
+      "scrollable": true
+    }
+  ]
+}

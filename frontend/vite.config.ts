@@ -2,10 +2,12 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'node:url'
 
-// 报告页 MPA 工程：
-// - dev: 5173，/api 代理到 Spring Boot :18080；/runs/* 与 / 内部重写到 report.html（保留浏览器 URL）
-// - build: 产物直接写入 ../src/main/resources/static/report.html + report-assets/，
-//   emptyOutDir=false，保留 VS-1 原生首页 index.html/app.js/styles.css
+// 双入口 MPA 工程（VS-5）：
+// - /            → index.html（Vue 入口页 EntryView）
+// - /runs/{code} → Spring forward 到 report.html（Vue 报告页）；dev 下中间件重写到 report.html
+// - dev: 5173，/api 代理到 Spring Boot :18080
+// - build: 产物直接写入 ../src/main/resources/static/ 下的 index.html / report.html + report-assets/，
+//   emptyOutDir=false，不清理 static 下的其他文件
 export default defineConfig({
   plugins: [
     vue(),
@@ -13,7 +15,8 @@ export default defineConfig({
       name: 'report-dev-history-rewrite',
       configureServer(server) {
         server.middlewares.use((req, _res, next) => {
-          if (req.url === '/' || (req.url?.startsWith('/runs/') ?? false)) {
+          // / 交给 Vite 默认的 index.html；仅 /runs/* 需要重写到报告页入口。
+          if (req.url?.startsWith('/runs/') ?? false) {
             req.url = '/report.html'
           }
           next()
@@ -33,6 +36,7 @@ export default defineConfig({
     assetsDir: 'report-assets',
     rollupOptions: {
       input: {
+        index: fileURLToPath(new URL('./index.html', import.meta.url)),
         report: fileURLToPath(new URL('./report.html', import.meta.url)),
       },
       output: {

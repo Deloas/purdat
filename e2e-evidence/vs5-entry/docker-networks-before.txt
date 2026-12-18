@@ -1,0 +1,14 @@
+﻿bridge
+campus-staging_default
+campusai_default
+copyright-chain-local-persistent_default
+db_default
+dbtest2_default
+docker_default
+drivingstsystem_default
+host
+none
+platform-services_default
+srtcia-fullstack-01b-net
+srtcia-prep018-close-mysql-net
+srtcia-prep0073_default

@@ -20,6 +20,8 @@ const paths: Record<string, string> = {
   lock: 'M5 7h6v7H5zM6.5 7V5.6a1.5 1.5 0 0 1 3 0V7M8 10v1.4',
   flask: 'M6 3h4M7 3v4L3.8 13a1.4 1.4 0 0 0 1.2 2h6a1.4 1.4 0 0 0 1.2-2L9 7V3M5.4 11h5.2',
   doc: 'M5 3h4l4 4v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm4 0v4h4M7 11h4M7 13.5h4',
+  shield: 'M8 2.5 12.5 4v3.6c0 2.9-1.9 4.9-4.5 5.9C5.4 12.5 3.5 10.5 3.5 7.6V4L8 2.5zM5.8 8l1.5 1.5 2.9-3',
+  refresh: 'M12.5 8a4.5 4.5 0 1 1-1.32-3.18M12.5 2.8v2.6H9.9',
 }
 
 const d = computed(() => paths[props.name] ?? paths.info)
