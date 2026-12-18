@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 逻辑克隆（VS-1 唯一路径，规格 §5 决策 / §7 开放问题 4）：
+ * 逻辑克隆（唯一路径，规格 §5 决策 / §7 开放问题 4）：
  * SHOW CREATE TABLE 回放结构 + 显式列清单 JDBC 批量写（避免 SELECT * 列顺序漂移）。
  * 克隆连接开 rewriteBatchedStatements=true；逐表提交。
  */

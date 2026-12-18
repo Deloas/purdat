@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 执行前长事务预检（VS-2）：扫描 information_schema.innodb_trx，
+ * 执行前长事务预检：扫描 information_schema.innodb_trx，
  * 找出持续时间 >= 阈值的未提交事务。长事务持有的 MDL/行锁会让 DDL 排队，
  * 且 DDL 的排他 MDL 请求会反过来堵住队列后面的普通查询。
  *

@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * DDL 执行期间的 stage 实时旁路采集器（VS-7 负载下空 stage 缺陷修复）。
+ * DDL 执行期间的 stage 实时旁路采集器（负载下空 stage 缺陷修复）。
  *
  * <p>为什么需要它：{@code events_stages_history_long} 是实例级全局环形表（默认仅 10000 槽），
  * sysbench 8 线程洪泛时，目标 DDL 线程的判别 stage（copy to tmp table / innodb alter 系列）

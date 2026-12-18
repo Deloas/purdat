@@ -1,5 +1,5 @@
 /**
- * VS-8 胶囊视觉语义回归测试（Node 内置 test runner，零第三方依赖）。
+ * 胶囊视觉语义回归测试（Node 内置 test runner，零第三方依赖）。
  * 直接 import TypeScript 源（Node 24 type stripping；statusTone.ts 仅含 import type，擦除后无运行时依赖）。
  *
  * 核心不变量：文字结论与 tone/dashed 必须一致——

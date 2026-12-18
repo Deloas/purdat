@@ -64,7 +64,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.regex.Pattern;
 
 /**
- * VS-1 唯一编排：粘贴 ChangeSet → 元数据落库(QUEUED) → 单飞 GET_LOCK →
+ * 唯一编排：粘贴 ChangeSet → 元数据落库(QUEUED) → 单飞 GET_LOCK →
  * S1 preflight/基线 → S3 一次性容器逻辑克隆 → S4 证据开关 → S5 首败即停顺序执行 →
  * S6 装配报告 + 落 report_json → finally 销毁容器/释放锁。
  * 批次内语句失败是预期业务结果，run 仍为 SUCCEEDED；只有编排级故障 run=FAILED。
@@ -145,7 +145,7 @@ public class RehearsalOrchestrator {
         ExtractedScript extracted = pasteAdapter.extract(SourceRef.paste(req.sql()));
         if (extracted.statements().isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "未识别到可执行 DDL（只有 SET/注释/事务控制语句），VS-1 不产生预演");
+                    "未识别到可执行 DDL（只有 SET/注释/事务控制语句），不产生预演");
         }
 
         TargetRef target = targetProbe.targetRef();
@@ -217,7 +217,7 @@ public class RehearsalOrchestrator {
         return code != null && ATTEMPT_CODE_SUFFIX.matcher(code).find();
     }
 
-    /** VS-9：子轮 runCode（RH-...-0020-R1）→ 父批次标识（RH-...-0020）；非子轮返回 null。 */
+    /** 子轮 runCode（RH-...-0020-R1）→ 父批次标识（RH-...-0020）；非子轮返回 null。 */
     static String parentCodeOfAttempt(String code, int attemptCount) {
         if (attemptCount <= 1 || code == null || !ATTEMPT_CODE_SUFFIX.matcher(code).find()) {
             return null;
@@ -268,7 +268,7 @@ public class RehearsalOrchestrator {
                 AttemptOutcome outcome = executeAttempt(progress, i, repeat,
                         attemptCode, attemptRunId, orderId, sqlMode, seed, declaredHash,
                         requestedCloneMethod, scenario);
-                // VS-9：轮次完成时刻在编排层采集（带时区偏移），作为该轮测量时刻写入批次块
+                // 轮次完成时刻在编排层采集（带时区偏移），作为该轮测量时刻写入批次块
                 String attemptMeasuredAt = Report.MeasurementContext.nowIso();
                 observations.add(toObservation(i, attemptCode, outcome, attemptMeasuredAt));
                 if (outcome.report() != null) {
@@ -419,9 +419,9 @@ public class RehearsalOrchestrator {
         long wallStart = System.currentTimeMillis();
         CloneHandle handle = null;
         Connection cloneConn = null;
-        // VS-7 修复：stage 旁路轮询专用连接（独立于 DDL 会话，DDL 期间高频读 p_s）
+        // 修复：stage 旁路轮询专用连接（独立于 DDL 会话，DDL 期间高频读 p_s）
         Connection stageConn = null;
-        // VS-3 QPS_IMPACT 场景资源（finally 必须兜底清理容器/网络/采样器）
+        // QPS_IMPACT 场景资源（finally 必须兜底清理容器/网络/采样器）
         WorkloadRunner.Prepared wlPrepared = null;
         WorkloadRunner.Measurement wlMeasurement = null;
         WorkloadEvidence workloadEvidence = null;
@@ -515,7 +515,7 @@ public class RehearsalOrchestrator {
             executor.applySessionSqlMode(cloneConn, sqlMode);
             evidence.enableInstruments(cloneConn);
             long threadId = evidence.currentThreadId(cloneConn);
-            // VS-7 修复：旁路观测连接（同一一次性克隆实例）。打开失败不致命——降级为原有事后 history_long 路径
+            // 修复：旁路观测连接（同一一次性克隆实例）。打开失败不致命——降级为原有事后 history_long 路径
             try {
                 stageConn = cloner.openClone(handle);
             } catch (SQLException stageConnError) {
@@ -523,7 +523,7 @@ public class RehearsalOrchestrator {
                         runCode, stageConnError.getMessage());
             }
 
-            // ---- S4.5 执行前长事务预检（VS-2）：扫描 DDL 目标实例 innodb_trx ----
+            // ---- S4.5 执行前长事务预检：扫描 DDL 目标实例 innodb_trx ----
             long trxThresholdS = props.execution().longTrxThresholdS();
             LongTransactionPrecheck.Snapshot precheckSnapshot = longTrxPrecheck.scan(
                     cloneConn, trxThresholdS, false, props.execution().longTrxBlockDdl());
@@ -532,7 +532,7 @@ public class RehearsalOrchestrator {
                 log.warn("[run {}] 长事务预检 BLOCKED：{}", runCode, precheckSnapshot.warning());
             }
 
-            // ---- VS-2 MDL_LOCK_WAIT 场景目标解析（可选；不引入 sysbench/QPS） ----
+            // ---- MDL_LOCK_WAIT 场景目标解析（可选；不引入 sysbench/QPS） ----
             boolean mdlScenarioActive = scenario != null
                     && "MDL_LOCK_WAIT".equalsIgnoreCase(scenario.type());
             int mdlTargetSeq = -1;
@@ -571,7 +571,7 @@ public class RehearsalOrchestrator {
             }
             MdlEvidence mdlEvidence = null;
 
-            // ---- VS-3 QPS_IMPACT 场景目标解析 + 负载准备（网络/账号/sysbench prepare，不计测量窗口） ----
+            // ---- QPS_IMPACT 场景目标解析 + 负载准备（网络/账号/sysbench prepare，不计测量窗口） ----
             boolean workloadScenarioActive = scenario != null
                     && "QPS_IMPACT".equalsIgnoreCase(scenario.type());
             int workloadTargetSeq = -1;
@@ -658,15 +658,15 @@ public class RehearsalOrchestrator {
                 H1TableIdAggregator.Aggregated idBefore =
                         evidence.tableIds(cloneConn, resolvedSchema, row.objectName());
                 long sinceEventId = evidence.maxStageEventId(cloneConn, threadId);
-                // VS-7 修复：本语句 stage 序列先由旁路 watcher 在 DDL 期间实时累积，
+                // 修复：本语句 stage 序列先由旁路 watcher 在 DDL 期间实时累积，
                 // execute 返回后再与事后 history_long 按 EVENT_ID 合并（负载下后者可能为空）
                 StageEventSequence stageSequence = new StageEventSequence(sinceEventId);
                 StageEvidenceWatcher stageWatcher = null;
                 BinlogPosition binlogBefore = evidence.binlogPosition(cloneConn);
 
-                // VS-2：目标 seq 套 MDL 夹具（预挂长事务 → 短 lock_wait_timeout → 旁路探针）
+                // 目标 seq 套 MDL 夹具（预挂长事务 → 短 lock_wait_timeout → 旁路探针）
                 boolean mdlForThis = mdlScenarioActive && row.seq() == mdlTargetSeq;
-                // VS-3：目标 seq 套 QPS_IMPACT 夹具（sysbench 混合负载 + 秒级采样 + DDL 窗口对齐）
+                // 目标 seq 套 QPS_IMPACT 夹具（sysbench 混合负载 + 秒级采样 + DDL 窗口对齐）
                 boolean workloadForThis = workloadScenarioActive && row.seq() == workloadTargetSeq;
                 MdlLockScenario.Active mdlActive = null;
                 StatementOutcome outcome;
@@ -791,7 +791,7 @@ public class RehearsalOrchestrator {
                     ? persisted.createdAt().toString() : java.time.Instant.now().toString();
 
             List<Report.StageTrackPoint> track = new ArrayList<>(progress.stages());
-            // VS-9：repeat>1 时本子轮的批次标识=父 runCode（去掉 -Rk 后缀），单次运行为 null
+            // repeat>1 时本子轮的批次标识=父 runCode（去掉 -Rk 后缀），单次运行为 null
             String parentBatchCode = parentCodeOfAttempt(runCode, attemptCount);
             ReportAssembler.AssemblyContext ctx = new ReportAssembler.AssemblyContext(
                     runCode, "SUCCEEDED", createdAtIso, "PASTE", "paste", target.name(),
@@ -838,7 +838,7 @@ public class RehearsalOrchestrator {
             // 不在这里改父 Progress 的终态：多轮组要继续后续轮次；由 executeGroup 统一收口。
             return new AttemptOutcome(null, "FAILED", code, message, totalMs);
         } finally {
-            // VS-3：先停采样/负载会话，再删 sysbench 容器与 rhbench 网络（必须在克隆容器删除前断网）
+            // 先停采样/负载会话，再删 sysbench 容器与 rhbench 网络（必须在克隆容器删除前断网）
             if (wlMeasurement != null) {
                 try { wlMeasurement.close(); } catch (Exception ignored) { }
             }

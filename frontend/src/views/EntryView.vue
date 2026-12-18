@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * VS-5 入口页：替换 VS-1 原生深色粘贴页。
+ * 入口页：替换原生深色粘贴页。
  * 暖纸证据仪器语言；提交后跳 /runs/{code}，由 ReportView 轮询并展示诚实过程反馈。
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -19,7 +19,7 @@ import { fmtDateTime, fmtMs } from '../lib/format'
 
 const router = useRouter()
 
-// 与 VS-1 相同的确定性多语句批次（应用 1 / 重复列失败 #2 / 跳过 1），便于联调与验收。
+// 与首个版本相同的确定性多语句批次（应用 1 / 重复列失败 #2 / 跳过 1），便于联调与验收。
 const EXAMPLE_SQL = [
   "ALTER TABLE orders ADD COLUMN channel VARCHAR(32) NOT NULL DEFAULT 'web';",
   "ALTER TABLE orders ADD COLUMN channel VARCHAR(32) NOT NULL DEFAULT 'web';",
@@ -36,14 +36,14 @@ const seed = ref<number | null>(42)
 const sqlMode = ref('')
 const declaredHash = ref('')
 const cloneMethod = ref<'' | 'CLONE' | 'LOGICAL'>('')
-// VS-8 重复测量：默认 3 轮（每轮独立克隆串行）；1 = 快速模式（等同历史单次运行）。
+// 重复测量：默认 3 轮（每轮独立克隆串行）；1 = 快速模式（等同历史单次运行）。
 // 服务端允许 1..5，越界会返回 400。
 const repeat = ref(3)
 const REPEAT_MIN = 1
 const REPEAT_MAX = 5
 const showAdvanced = ref(false)
 
-// VS-7 QPS_IMPACT 负载场景：默认关闭；开启后提交体携带真实 workload 参数，
+// QPS_IMPACT 负载场景：默认关闭；开启后提交体携带真实 workload 参数，
 // 报告 03 节的 QPS 曲线才有数据。下列数值是请求参数（会原样落报告/指纹），不是展示文案。
 const workloadEnabled = ref(false)
 const wlThreads = ref(8)
@@ -430,7 +430,7 @@ onBeforeUnmount(() => {
           </fieldset>
         </section>
 
-        <!-- VS-7 QPS_IMPACT 负载场景：开启后提交体携带真实 sysbench workload 参数 -->
+        <!-- QPS_IMPACT 负载场景：开启后提交体携带真实 sysbench workload 参数 -->
         <section class="panel" id="workload-panel" aria-labelledby="workload-label">
           <div class="panel__head wl-head">
             <div>
@@ -1061,7 +1061,7 @@ onBeforeUnmount(() => {
   color: var(--ink-3);
 }
 
-/* ---- VS-8 重复测量轮数 ---- */
+/* ---- 重复测量轮数 ---- */
 .repeat-group {
   margin-top: var(--sp-3, 12px);
 }
@@ -1085,7 +1085,7 @@ onBeforeUnmount(() => {
   line-height: 1.7;
 }
 
-/* ---- VS-7 负载开关面板 ---- */
+/* ---- 负载开关面板 ---- */
 .wl-head {
   margin-bottom: 0;
 }

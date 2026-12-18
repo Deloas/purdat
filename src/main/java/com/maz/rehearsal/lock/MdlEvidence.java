@@ -3,7 +3,7 @@ package com.maz.rehearsal.lock;
 import java.util.List;
 
 /**
- * MDL 锁等待演练证据（VS-2）：持有者、DDL 等待实测、旁路阻塞探针、p_s 采样与文字结论。
+ * MDL 锁等待演练证据：持有者、DDL 等待实测、旁路阻塞探针、p_s 采样与文字结论。
  * 全部字段来自真实执行；未采到的探针结果用 completed=false 表达，禁止补造。
  */
 public record MdlEvidence(

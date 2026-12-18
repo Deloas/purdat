@@ -69,7 +69,7 @@ public class RunRegistry {
         }
 
         /**
-         * VS-8：重复测量每轮开始前清空上一轮的阶段轨道，
+         * 重复测量每轮开始前清空上一轮的阶段轨道，
          * 避免 R1 的 PHYSICAL_CLONE 等点残留进 R2 报告；已装配的 Report 持有独立 List 副本，不受影响。
          */
         public void resetStages() {

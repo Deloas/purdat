@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * VS-8：磁盘指纹稳定性回归。
+ * 磁盘指纹稳定性回归。
  * 真跑 RH-20261218-0019 repeat=3 时，三轮唯一跨轮差异是 df 行的实时
  * Used/Available 块计数，导致整组被误判 INCOMPARABLE。指纹必须剔除这类监控波动，
  * 但保留设备/文件系统/挂载点/ROTA 等稳定身份。

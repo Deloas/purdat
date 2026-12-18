@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 可逆性粗分类（规格 §4 reversibility；VS-1 只做规则占位，截断行数实测留 VS-2）。
+ * 可逆性粗分类（规格 §4 reversibility；首个切片只做规则占位，截断行数实测在 CLONE 切片补齐）。
  * 注意 AGENTS 纪律 4：sql_mode 缺失时不得给确定「可逆/安全」结论——编排层在 sqlMode 为空时
  * 会把 reversible 置 null 并加 SQL_MODE_MISSING 警告。
  */

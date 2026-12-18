@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * VS-3 测量生命周期编排（编排器只在 QPS_IMPACT 目标语句前后调用本类）：
+ * 测量生命周期编排（编排器只在 QPS_IMPACT 目标语句前后调用本类）：
  * prepare（网络/账号/造数）→ {@link Measurement#start}（采样器+负载）→ warmup →
  * markDdlStart → 外层执行 DDL → markDdlEnd → {@link Measurement#collect}（等负载结束+分析+指纹）
  * → 外层 finally {@link #cleanup}（容器/网络）。

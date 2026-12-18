@@ -10,16 +10,16 @@ public final class ApiDtos {
 
     public record SubmitRequest(String sql, String title, Long seed,
                                 String sqlMode, String declaredSchemaHash,
-                                // VS-2：可选单次覆盖克隆路径（CLONE|LOGICAL）；null 取 app.clone.method
+                                // 可选单次覆盖克隆路径（CLONE|LOGICAL）；null 取 app.clone.method
                                 String cloneMethod,
-                                // VS-2：可选锁场景，目前支持 {"type":"MDL_LOCK_WAIT", ...}
+                                // 可选锁场景，目前支持 {"type":"MDL_LOCK_WAIT", ...}
                                 ScenarioRequest scenario,
-                                // VS-8：重复测量轮数（每轮独立克隆串行）；null 取默认 3，快速模式传 1，允许 1..5
+                                // 重复测量轮数（每轮独立克隆串行）；null 取默认 3，快速模式传 1，允许 1..5
                                 Integer repeat) {}
 
     /**
      * 演练场景参数。
-     * @param type              MDL_LOCK_WAIT（VS-2）或 QPS_IMPACT（VS-3）
+     * @param type              MDL_LOCK_WAIT 或 QPS_IMPACT
      * @param lockWaitTimeoutS   DDL 会话 lock_wait_timeout（MDL 场景；null 用执行配置）
      * @param holderWarmupMs     MDL 持锁后预热毫秒，使 innodb_trx 年龄越过长事务阈值
      * @param targetSchema       目标表 schema（null 取 DDL 解析出的对象）
@@ -31,7 +31,7 @@ public final class ApiDtos {
                                   WorkloadRequest workload) {}
 
     /**
-     * VS-3 QPS 影响测量的请求级覆盖项；全部可空，空则用 app.workload。
+     * QPS 影响测量的请求级覆盖项；全部可空，空则用 app.workload。
      * 表规模/seed/并发/时长都是可复现字段，请求可显式指定并原样落报告。
      */
     public record WorkloadRequest(String source, Integer threads, Integer durationS,

@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "DB Rehearsal 报告页（VS-4 前端重建）：Vue 3 + TypeScript + Vite，构建产物回灌 Spring static",
+  "description": "Purdat report UI: Vue 3 + TypeScript + Vite multi-page frontend, build output is served from Spring static resources",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",

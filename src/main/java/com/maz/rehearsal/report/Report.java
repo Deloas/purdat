@@ -32,17 +32,17 @@ public record Report(
         List<StageTrackPoint> stageTrack,
         LongTrxPrecheck longTransactionPrecheck,
         MdlScenario mdlScenario,
-        // VS-3：QPS_IMPACT 场景的负载影响测量（非该场景为 null）
+        // QPS_IMPACT 场景的负载影响测量（非该场景为 null）
         WorkloadImpact workloadImpact,
-        // VS-8：同一 ChangeSet 的独立克隆重复测量汇总；repeat=1 也带 n=1 块，旧 run 反序列化为 null
+        // 同一 ChangeSet 的独立克隆重复测量汇总；repeat=1 也带 n=1 块，旧 run 反序列化为 null
         RepeatMeasurement repeatMeasurement,
-        // VS-9：可比性标注（测量时刻含时区/批次标识/批次内可比声明）；VS-9 之前的旧 JSON 反序列化为 null
+        // 可比性标注（测量时刻含时区/批次标识/批次内可比声明）；早期版本的旧 JSON 反序列化为 null
         MeasurementContext measurementContext
 ) {
 
     /**
-     * VS-9 可比性标注。每份新报告（含 repeat=1 单次 run 与每个 -Rk 子 run）都必须携带；
-     * VS-9 之前落盘的历史报告反序列化时为 null，由 Markdown/前端走「旧报告」兜底表达。
+     * 可比性标注。每份新报告（含 repeat=1 单次 run 与每个 -Rk 子 run）都必须携带；
+     * 早期版本落盘的历史报告反序列化时为 null，由 Markdown/前端走「旧报告」兜底表达。
      *
      * <p>{@code measuredAt} 为带 UTC 偏移的 ISO-8601 时刻（报告装配完成瞬间，JVM 默认时区）；
      * {@code batchId} 是测量批次标识：repeat&gt;1 的整组与每个子轮都等于父 runCode，
@@ -100,11 +100,11 @@ public record Report(
             String mode, long rowsCloned, long dataBytes, long indexBytes, Double tableToPoolRatio,
             long durationMs, Verify verify,
             long startContainerMs, long logicalCloneMs, long verifyMs,
-            // VS-2：克隆路径模式字段（请求路径/实际路径/降级原因）+ CLONE 物理路径实测段
+            // 克隆路径模式字段（请求路径/实际路径/降级原因）+ CLONE 物理路径实测段
             String requestedMethod, String actualMethod, String fallbackReason,
             Long physicalCloneMs, Long physicalCloneBytes, Long datadirPrepareMs) {}
 
-    /** 执行前 innodb_trx 长事务预检（VS-2）。status: CLEAN/WARN/BLOCKED/SCENARIO/UNAVAILABLE。 */
+    /** 执行前 innodb_trx 长事务预检。status: CLEAN/WARN/BLOCKED/SCENARIO/UNAVAILABLE。 */
     public record LongTrxPrecheck(
             String status, long thresholdSeconds, boolean hit, boolean ddlBlocked,
             boolean scenarioInduced, String warning, List<LongTrxView> transactions) {}
@@ -113,7 +113,7 @@ public record Report(
             String trxId, String mysqlThreadId, long ageSeconds, String state,
             String query, long rowsLocked, long rowsModified) {}
 
-    /** VS-2 MDL_LOCK_WAIT 场景证据；非该场景时整个字段为 null。 */
+    /** MDL_LOCK_WAIT 场景证据；非该场景时整个字段为 null。 */
     public record MdlScenario(
             String type, int targetSeq, String targetSchema, String targetTable,
             int lockWaitTimeoutS, MdlHolder holder, MdlDdlWait ddlWait, MdlProbe blockingProbe,
@@ -197,7 +197,7 @@ public record Report(
     public record StaticPrecheck(String expectedAlgorithm, String ruleVersion, Boolean matchObserved) {}
 
     /**
-     * VS-3 QPS 影响测量完整证据块。复现字段（threads/duration/warmup/tableSize/seed/interval/
+     * QPS 影响测量完整证据块。复现字段（threads/duration/warmup/tableSize/seed/interval/
      * image/script/精确命令）、六项指纹、DDL 窗口、时序点、峰值、恢复判据与规定句式结论全部落 JSON。
      */
     public record WorkloadImpact(
@@ -250,7 +250,7 @@ public record Report(
             String conclusionLevel,
             List<String> caveats) {}
 
-    /** VS-3 性能指纹：六项必需字段（mysqlVersion/bufferPool/flushMethod/ioCapacity/disk/concurrency）。 */
+    /** 性能指纹：六项必需字段（mysqlVersion/bufferPool/flushMethod/ioCapacity/disk/concurrency）。 */
     public record WorkloadFingerprint(
             String mysqlVersion, Long bufferPoolBytes, String flushMethod, Integer ioCapacity,
             String disk, String diskProbeCommand, Integer concurrency,
@@ -268,7 +268,7 @@ public record Report(
             BigDecimal latencyP99Ms, BigDecimal errorsPerSec) {}
 
     /**
-     * VS-8 重复测量协议块。每一轮都是独立一次性克隆、DDL 在该克隆上只执行一次；
+     * 重复测量协议块。每一轮都是独立一次性克隆、DDL 在该克隆上只执行一次；
      * {@link #attempts} 逐轮保留真实观测（审计入口），{@link #stats} 仅在指纹跨轮可比时计算。
      * 汇总值是计算统计量，任何字段都不得表述为某一次实测。
      */
@@ -283,7 +283,7 @@ public record Report(
             List<RepeatAttempt> attempts,
             // key 为 RepeatAggregator 的指标键（dropPct/baselineQps/...）；不可比或无有效样本时为 null
             java.util.Map<String, MetricStat> stats,
-            // VS-9：批次标识（=父 runCode）、批次起止时刻（带偏移 ISO）、时区与批次内可比声明
+            // 批次标识（=父 runCode）、批次起止时刻（带偏移 ISO）、时区与批次内可比声明
             String batchId,
             String batchStartedAt,
             String batchFinishedAt,
@@ -301,7 +301,7 @@ public record Report(
             String fingerprintSha256,
             String cloneMethod,
             java.util.Map<String, String> fingerprint,
-            // VS-9：该轮完成时刻（带偏移 ISO-8601），证明三次重复是同批次内连续测量
+            // 该轮完成时刻（带偏移 ISO-8601），证明三次重复是同批次内连续测量
             String measuredAt) {}
 
     /**

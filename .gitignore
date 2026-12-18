@@ -22,3 +22,14 @@ clone-work/
 # OS
 Thumbs.db
 .DS_Store
+
+# 演示录像/录屏（体积大，走 GitHub Release 附件，不进 git；精选证据图保留在 docs/evidence）
+*.webm
+*.mp4
+*.mov
+*.mkv
+**/videos/
+**/video/
+
+# 发布暂存（Release 附件等仓外产物）
+/publish-assets/

@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * 文件/目录浅提取（规格 §8.4，VS-1.1 才开放 UI，但后端提取器与单测随 VS-1 落地）。
+ * 文件/目录浅提取（规格 §8.4；UI 入口稍后开放，后端提取器与单测在首个切片落地）。
  * 只递归收集 *.sql，按 Flyway 命名做确定性排序；不连 flyway_schema_history、不做 checksum。
  */
 @Component

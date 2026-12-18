@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 路由编排单测（VS-2.1）：CLONE 成功不碰 LOGICAL；CLONE 失败按开关自动降级且句柄保留
+ * 路由编排单测：CLONE 成功不碰 LOGICAL；CLONE 失败按开关自动降级且句柄保留
  * 请求/实际路径与降级原因；关闭降级时原异常抛出；显式 LOGICAL 直接走逻辑路径。
  * 不启 Docker、不连数据库，stub 仅覆盖 provision/destroy。
  */

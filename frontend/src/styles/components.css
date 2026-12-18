@@ -156,7 +156,7 @@
 }
 
 /* ---------------- 小节粘性目录（索引，不是 Tab） ----------------
-   VS-10：视觉语义从「等宽底色块 + 贴条底边的激活下划线」的 tab 条，
+   视觉语义从「等宽底色块 + 贴条底边的激活下划线」的 tab 条，
    改为书目录式索引：无按钮色块、hover 只变字色；序号降级为第三层级
    （10px mono 页码感，激活时也不升级为强调色）；当前节用字重 + 墨色
    + 与条底边分离的短指示线表达。结构是 nav > ol > li > a。 */
@@ -164,7 +164,7 @@
   position: sticky;
   top: var(--header-h);
   z-index: 40;
-  /* VS-4：必须实色纸底——半透明会让滚动内容在导航下透出来 */
+  /* 必须实色纸底——半透明会让滚动内容在导航下透出来 */
   background: var(--paper);
   border-bottom: 1px solid var(--rule);
 }
@@ -257,7 +257,7 @@
   transform: scaleX(1);
 }
 
-/* VS-12：导航不再承载序号（用户反馈数字+方框像步骤条/徽章）。
+/* 导航不再承载序号（用户反馈数字+方框像步骤条/徽章）。
    小节编号唯一存在于节标题左侧页边 .section-num（见 base.css），导航只有文字+指示线。 */
 
 @media (max-width: 640px) {
@@ -625,7 +625,7 @@
   margin-bottom: 5px;
 }
 
-/* VS-4 quiet 定义网格：去掉外框/底色/单元格发丝线，靠留白与字号差分组。
+/* quiet 定义网格：去掉外框/底色/单元格发丝线，靠留白与字号差分组。
    用于批次统计、复现参数、L3 附录指纹。 */
 .dgrid--quiet {
   border: 0;
@@ -864,7 +864,7 @@
   margin-bottom: 2px;
 }
 
-/* VS-4 安静版：常规「通过/干净」状态不再用整块彩色底抢音量，
+/* 安静版：常规「通过/干净」状态不再用整块彩色底抢音量，
    只留左侧 2px 色条 + 图标；异常条带仍用上面的实底 callout。 */
 .callout--quiet {
   background: transparent;
@@ -1108,7 +1108,7 @@
 }
 
 /* 口径说明里含 Com_select+Com_insert+… 这类不可断 ASCII 长串，
-   flex 文本子项必须允许收缩，否则 390 视口会被顶出横向滚动（VS-10）。 */
+   flex 文本子项必须允许收缩，否则 390 视口会被顶出横向滚动。 */
 .chart-card__head > div:first-child {
   flex: 1 1 240px;
   min-width: 0;
@@ -1584,7 +1584,7 @@
   margin-top: var(--sp-6);
 }
 
-/* VS-4：判决分组不再盒中盒（statement 已是一层证据容器），
+/* 判决分组不再盒中盒（statement 已是一层证据容器），
    改为顶部发丝线 + 留白的编辑式分组。 */
 .verdict-block {
   border: 0;
@@ -1695,7 +1695,7 @@
   background: var(--fail);
 }
 
-/* VS-8：实测负结果（如 errno 1845「不支持 INSTANT」）是确定事实而非未知，
+/* 实测负结果（如 errno 1845「不支持 INSTANT」）是确定事实而非未知，
    用中性实心点；虚线空心只保留给真正未采集的探针。 */
 .chain__item--off::before {
   border-color: var(--ink-3);
@@ -1846,7 +1846,7 @@
   border-radius: 0;
 }
 
-/* VS-7 重录：语句卡内的 stage 证据序列（只读渲染 reconstruction.stageEvents）。
+/* 重录：语句卡内的 stage 证据序列（只读渲染 reconstruction.stageEvents）。
    外壳复用 .log-details，默认收起；展开后条目在文档流中完整呈现，不做内部滚动裁剪。 */
 .stage-seq {
   margin-top: 0;
@@ -1895,7 +1895,7 @@
   border-top: 1px solid var(--rule);
 }
 
-/* VS-5：03 节三个原始日志块的折叠外壳（REVIEW 遗留 #1，design-system §10.7）。
+/* 03 节三个原始日志块的折叠外壳（design-system §10.7）。
    默认收起以压缩深色面积；展开后内部 .evidence__body 仍保持 420px 最大高内滚。 */
 .log-stack {
   display: flex;

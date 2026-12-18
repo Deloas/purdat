@@ -10,9 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * sysbench 1.0.17 输出解析夹具（VS-3）。
- * 文本按 severalnines/sysbench:latest 实测格式构造（OLTP interval 行 + 末段统计 + histogram）；
- * 真实 e2e 的原始日志另存 e2e-evidence/run-j-sysbench.log 做二次校准。
+ * sysbench 1.0.17 输出解析夹具。
+ * 文本按 severalnines/sysbench:latest 实测格式构造（OLTP interval 行 + 末段统计 + histogram）。
  */
 class SysbenchOutputParserTest {
 

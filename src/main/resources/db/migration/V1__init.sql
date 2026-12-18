@@ -1,5 +1,5 @@
 -- ============================================================================
--- db-rehearsal VS-1 元数据库初始化（规格《架构与第一个VerticalSlice规格》§2）
+-- db-rehearsal 元数据库初始化（规格《架构与第一个VerticalSlice规格》§2）
 -- 6 张表：change_order / change_statement / baseline_snapshot /
 --         rehearsal_run / statement_run / metric_sample
 -- 本文件为规格 DDL 原文落地，不做平行分叉。

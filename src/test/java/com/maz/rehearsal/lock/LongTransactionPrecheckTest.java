@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 长事务预检纯判定单测（VS-2）：CLEAN / WARN / BLOCKED / SCENARIO / UNAVAILABLE 五态，
+ * 长事务预检纯判定单测：CLEAN / WARN / BLOCKED / SCENARIO / UNAVAILABLE 五态，
  * 以及 age &gt;= 阈值的边界（SQL 用 TIMESTAMPDIFF 取整秒，边界必须按 >= 处理）。
  */
 class LongTransactionPrecheckTest {

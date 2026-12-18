@@ -10,7 +10,7 @@ public record AppProperties(
         // clone 是 Object 的受保护方法名，不能做 record 组件，用 @Name 保住 yml 键 app.clone
         @Name("clone") Clone cloneConfig,
         Execution execution,
-        // VS-3：QPS_IMPACT 场景的可插拔负载源默认参数（sysbench 为首个实现）
+        // QPS_IMPACT 场景的可插拔负载源默认参数（sysbench 为首个实现）
         Workload workload,
         String benchLockName
 ) {
@@ -20,13 +20,13 @@ public record AppProperties(
     public record Clone(String image, String rootPassword, int hostPort,
                         long bufferPoolBytes, String containerNamePrefix,
                         int startupTimeoutS, int batchSize, int fetchSize,
-                        // VS-2：CLONE 物理路径为默认主路径（实验记录 §6.6），LOGICAL 仅兜底
+                        // CLONE 物理路径为默认主路径（实验记录 §6.6），LOGICAL 仅兜底
                         String method,                 // CLONE | LOGICAL
                         boolean logicalFallback,       // CLONE 失败后是否自动降级逻辑克隆
                         String sourceContainer,        // donor 容器名（CLONE LOCAL 在其内执行）
                         String donorCloneBase,         // donor 内共享克隆卷挂载点（默认 /clone-target）
                         String stageVolume,            // 共享克隆命名卷（挂到 donor:donorCloneBase）
-                        // VS-6：LOGICAL 冷启税治理——预初始化干净 datadir 模板，run 时卷内复制
+                        // LOGICAL 冷启税治理——预初始化干净 datadir 模板，run 时卷内复制
                         boolean warmDatadirEnabled,    // app.clone.warm-datadir-enabled（默认 true）
                         String warmVolume) {           // 预热模板命名卷（默认 rh-warm-datadir）
     }
@@ -38,7 +38,7 @@ public record AppProperties(
                             long stagePollIntervalMs) {}
 
     /**
-     * VS-3 负载测量默认参数（app.workload）。请求场景里的 WorkloadRequest 可逐字段覆盖。
+     * 负载测量默认参数（app.workload）。请求场景里的 WorkloadRequest 可逐字段覆盖。
      * 所有计时字段都必须落进报告，保证一次测量可照单复现。
      */
     public record Workload(

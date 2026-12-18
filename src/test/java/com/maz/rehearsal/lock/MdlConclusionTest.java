@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * MDL 场景结论文案分支单测（VS-2）：
+ * MDL 场景结论文案分支单测：
  * 1205 超时 / 非超时 / 探针被阻塞 / 探针快速返回，以及「不引入 sysbench」的范围声明。
  */
 class MdlConclusionTest {
@@ -52,6 +52,6 @@ class MdlConclusionTest {
     void conclusionDeclaresNoSysbenchThisRound() {
         String c = MdlLockScenario.conclude(3, 3001L, true, 1205, 1,
                 false, 2000L, "blocked");
-        assertTrue(c.contains("VS-3"), "必须声明 QPS 负载属于下一阶段，防止本轮范围蔓延");
+        assertTrue(c.contains("sysbench/QPS"), "必须声明本场景未引入 sysbench/QPS 负载，防止范围蔓延");
     }
 }

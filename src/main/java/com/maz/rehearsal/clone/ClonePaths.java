@@ -4,7 +4,7 @@ package com.maz.rehearsal.clone;
  * CLONE 物理路径的资源命名/路径规则（纯函数，单测覆盖）。
  * runCode 形如 RH-20261217-0007，统一消毒为 docker/卷/目录安全后缀。
  *
- * <p>VS-2.1 起克隆落点直接在 donor 已挂载的共享命名卷上（默认 slice-clone-stage
+ * <p>克隆落点直接在 donor 已挂载的共享命名卷上（默认 slice-clone-stage
  * 挂到 donor 的 /clone-target），不再经 Windows 宿主中转：
  * donor 内路径为 {@code <donorCloneBase>/rh-clone-<suffix>}；
  * 同一卷挂到一次性实例的 /var/lib/mysql 后，该副本即其子目录 datadir。

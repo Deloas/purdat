@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * VS-8 重复测量汇总协议：
+ * 重复测量汇总协议：
  * 汇总只能来自各轮真实观测；指纹漂移必须不可比；n<3 不得输出离散度结论；
  * 中位数/极差/样本标准差与原始数据手工核算一致。
  */
@@ -47,7 +47,7 @@ class RepeatAggregatorTest {
                 "2026-12-18T17:0" + index + ":30+08:00");
     }
 
-    /** VS-9：测试统一补批次标识与带时区的批次起止时刻。 */
+    /** 测试统一补批次标识与带时区的批次起止时刻。 */
     private Report.RepeatMeasurement aggregate(int requested,
                                                List<RepeatAggregator.Observation> list) {
         return aggregator.aggregate(requested, list, "RH-TEST-BATCH",
@@ -71,7 +71,7 @@ class RepeatAggregatorTest {
         assertTrue(rm.incomparableReasons().isEmpty());
         assertEquals(3, rm.attempts().size(), "逐轮原始观测必须全部保留");
 
-        // VS-9：批次标识/时刻/时区/可比声明/逐轮测量时刻
+        // 批次标识/时刻/时区/可比声明/逐轮测量时刻
         assertEquals("RH-TEST-BATCH", rm.batchId());
         assertEquals("2026-12-18T17:00:00+08:00", rm.batchStartedAt());
         assertEquals("2026-12-18T17:03:00+08:00", rm.batchFinishedAt());

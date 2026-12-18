@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * VS-8 重复测量协议入参与 runCode 约定：
+ * 重复测量协议入参与 runCode 约定：
  * 默认 3、快速模式 1、越界 400；子轮 code 可被识别且不污染父 run 编号。
  */
 class RepeatProtocolTest {

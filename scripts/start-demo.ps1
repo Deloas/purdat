@@ -1,4 +1,4 @@
-# One-click local demo bring-up for DB Rehearsal (VS-9).
+# One-click local demo bring-up for Purdat DB Rehearsal.
 #
 # What it does, in order:
 #   1. Check Docker CLI/Engine and JDK >= 21 (and Maven).

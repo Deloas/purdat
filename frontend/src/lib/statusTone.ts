@@ -1,5 +1,5 @@
 /**
- * VS-8 胶囊视觉语义唯一来源：状态文字与 StatusPill 的 tone/dashed 必须一致。
+ * 胶囊视觉语义唯一来源：状态文字与 StatusPill 的 tone/dashed 必须一致。
  * 规则（暖纸证据仪器基线）：
  * - 明确的正向实测结论（具体算法 / supported=true）→ 实线 ok；
  * - 确定的中性事实（未重建 / supported=false 的实测负结果）→ 实线 neutral；

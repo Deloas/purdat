@@ -12,11 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * VS-13 缓存头策略的轻量断言：直接调用 WebConfig 注册的 Filter，
+ * 缓存头策略的轻量断言：直接调用 WebConfig 注册的 Filter，
  * 用 Spring Mock servlet 对象验证路径分类与 Cache-Control 头，不启动 Spring 上下文/MySQL。
- *
- * <p>真实 HTTP 头的端到端佐证另存 e2e-evidence/vs13-rebrand-final/cache-headers.txt
- * （重启 :18080 后对 /、index.html、report.html、/runs/{code}、指纹资源逐一 curl）。
  */
 class WebCacheHeadersTest {
 
@@ -46,8 +43,8 @@ class WebCacheHeadersTest {
     @Test
     void fingerprintedAssetsAreImmutableOneYear() throws Exception {
         for (String uri : new String[]{
-                "/report-assets/main-yM925ue0.js",
-                "/report-assets/main-BoAztBcK.css",
+                "/report-assets/main-CYV5KAnj.js",
+                "/report-assets/main-DKeIeizg.css",
                 "/report-assets/ibm-plex-mono-latin-400-normal-B6RhGwqP.woff2"}) {
             MockHttpServletResponse response = invokeGet(uri);
             assertEquals(WebConfig.FINGERPRINTED_ASSET_CACHE_CONTROL,
@@ -71,7 +68,7 @@ class WebCacheHeadersTest {
     void pathClassifiersCoverForwardTargets() {
         assertTrue(WebConfig.isHtmlEntryPath("/report.html"));
         assertTrue(WebConfig.isHtmlEntryPath("/runs/RH-20261218-0002"));
-        assertTrue(WebConfig.isFingerprintedAssetPath("/report-assets/main-yM925ue0.js"));
+        assertTrue(WebConfig.isFingerprintedAssetPath("/report-assets/main-CYV5KAnj.js"));
         // 不能把 /runsxxx 误判成 /runs/**，也不能把别的 assets 目录误判成指纹资源。
         assertEquals(false, WebConfig.isHtmlEntryPath("/runs-extra"));
         assertEquals(false, WebConfig.isFingerprintedAssetPath("/assets/x.js"));

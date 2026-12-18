@@ -1,4 +1,4 @@
-# VS-6 warm datadir template setup for the LOGICAL fallback path.
+# Warm datadir template setup for the LOGICAL fallback path.
 #
 # Pre-initializes a CLEAN mysql:8.0 system datadir into named volume
 # rh-warm-datadir (root password must match app.clone.root-password, default

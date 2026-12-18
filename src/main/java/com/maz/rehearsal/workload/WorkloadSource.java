@@ -3,7 +3,7 @@ package com.maz.rehearsal.workload;
 import com.maz.rehearsal.clone.CloneHandle;
 
 /**
- * 可插拔负载源 SPI（VS-3）。本轮唯一实现是 {@link SysbenchWorkloadSource}；
+ * 可插拔负载源 SPI。本轮唯一实现是 {@link SysbenchWorkloadSource}；
  * 后续「慢查询回放」实现该接口即可接入同一套采样/对齐/结论/报告管线，编排器不感知具体工具。
  *
  * <p>生命周期：{@link #prepare}（网络/账号/造数，不计入测量窗口）→

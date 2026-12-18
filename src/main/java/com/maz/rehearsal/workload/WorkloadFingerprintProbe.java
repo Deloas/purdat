@@ -108,7 +108,7 @@ public class WorkloadFingerprintProbe {
                     + " stderr=" + (inContainer.stderr() == null ? "" : inContainer.stderr().trim()) + "]";
             log.warn("[{}] 容器内磁盘取证异常: {}", handle.runCode(), rawContainerFacts);
         }
-        // VS-8：指纹只保留稳定磁盘身份；df 的容量/已用/可用/用量百分比是随写入波动的监控量，
+        // 指纹只保留稳定磁盘身份；df 的容量/已用/可用/用量百分比是随写入波动的监控量，
         // 原样入指纹会让同配置的重复轮次被误判 INCOMPARABLE（真跑 RH-20261218-0019 实测暴露）。
         String containerFacts = stabilizeDiskFacts(rawContainerFacts);
 

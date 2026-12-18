@@ -55,7 +55,7 @@ const stageItems = computed(() => report.value?.stageTrack ?? data.value?.stageT
 const repeatMeasurement = computed(() => report.value?.repeatMeasurement ?? null)
 
 /**
- * 小节编号是派生值，只用于节标题左侧页边的无框 mono 编号（VS-12 起不进导航）：
+ * 小节编号是派生值，只用于节标题左侧页边的无框 mono 编号（不进导航）：
  * 存在重复测量节时插入 03，后续节顺延；旧快照（无 repeatMeasurement）保持历史编号，
  * 避免锚点与文案错位。
  */
@@ -89,7 +89,7 @@ function sectionIndex(id: string): string {
 /**
  * 「两个时间口径」提示仅在 QPS_IMPACT 负载报告中出现，数字全部绑定真实报告字段；
  * 无负载的普通 DDL 运行不渲染。禁止在此注释或模板中写入任何历史 run 的特征数值：
- * 历史值只允许存在于 e2e-evidence/ 冻结证据与 fixtures 响应快照中。
+ * 历史值只允许存在于 fixtures 响应快照中。
  */
 const timeScope = computed(() => {
   const wi = w.value
@@ -328,8 +328,8 @@ onBeforeUnmount(stopPolling)
       <div class="shell fixture-banner__inner">
         <strong>离线快照模式</strong>
         <span>
-          当前页面使用 e2e 真实响应副本 <code translate="no">public/fixtures/RH-20261217-0020-view.json</code
-          >（run-j-view.json），不是实时 API 数据；启动后端后访问 <code translate="no">/runs/{{ runCode }}</code> 即恢复实时视图。
+          当前页面使用离线真实响应快照 <code translate="no">public/fixtures/RH-20261217-0020-view.json</code
+          >，不是实时 API 数据；启动后端后访问 <code translate="no">/runs/{{ runCode }}</code> 即恢复实时视图。
         </span>
       </div>
     </div>
@@ -396,7 +396,7 @@ onBeforeUnmount(stopPolling)
       </div>
     </section>
 
-    <!-- VS-9 测量时刻与可比性：新报告与历史单次 run 都必须呈现 -->
+    <!-- 测量时刻与可比性：新报告与历史单次 run 都必须呈现 -->
     <ComparabilityNote :report="report" />
 
     <!-- 英雄指标行 -->
@@ -646,7 +646,7 @@ onBeforeUnmount(stopPolling)
               <li v-for="(c, i) in w.caveats" :key="i">{{ c }}</li>
             </ul>
 
-            <!-- VS-5 / REVIEW 遗留 #1：三个深色原始日志块默认收进 <details>，
+            <!-- 三个深色原始日志块默认收进 <details>，
                  展开后深色 <pre> 仍受 420px 最大高内滚约束（design-system §10.7）。 -->
             <div class="log-stack" style="margin-top: 24px">
               <details v-if="w.runCommand" class="log-collapse">

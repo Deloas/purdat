@@ -57,7 +57,7 @@ export async function fetchRun(runCode: string, forceFixture: boolean): Promise<
   }
 }
 
-// ---------------- VS-5 入口页接口（契约路径/JSON 结构不变） ----------------
+// ---------------- 入口页接口（契约路径/JSON 结构不变） ----------------
 
 async function postJson<T>(url: string, body: unknown): Promise<T> {
   let res: Response

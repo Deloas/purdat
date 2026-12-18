@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * VS-7 空 stage 缺陷修复的累积器单测：基线过滤、白名单过滤、EVENT_ID 去重排序，
+ * 空 stage 缺陷修复的累积器单测：基线过滤、白名单过滤、EVENT_ID 去重排序，
  * 以及「DDL 期间轮询序列」与「事后 history_long 回读（负载下可能只剩尾部/为空）」的重叠合并。
  * 事件名与 ID 取自 2026-12-18 rh-dbg-stage 容器实测（sysbench 8 线程 + ALTER ... FORCE）。
  */

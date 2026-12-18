@@ -158,7 +158,7 @@ public class MetaStore {
     }
 
     public int countRunsWithCodePrefix(String prefix) {
-        // VS-8：重复测量子轮 code 形如 RH-...-0019-R1，不计入父 run 的日序号，
+        // 重复测量子轮 code 形如 RH-...-0019-R1，不计入父 run 的日序号，
         // 否则一次 repeat=3 会让当天后续父 run 跳号。过滤放在 Java 侧以兼容 H2/MySQL。
         List<String> codes = jdbc.queryForList(
                 "SELECT run_code FROM rehearsal_run WHERE run_code LIKE ?",

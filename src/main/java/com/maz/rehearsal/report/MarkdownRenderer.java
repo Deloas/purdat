@@ -116,7 +116,7 @@ public class MarkdownRenderer {
 
         if (r.mdlScenario() != null) {
             Report.MdlScenario m = r.mdlScenario();
-            sb.append("## MDL / 锁等待场景（VS-2）\n\n");
+            sb.append("## MDL / 锁等待场景\n\n");
             sb.append("- 目标：`").append(nullToDash(m.targetSchema())).append("`.`")
                     .append(nullToDash(m.targetTable())).append("`（语句 #").append(m.targetSeq())
                     .append("）；lock_wait_timeout=").append(m.lockWaitTimeoutS()).append(" s\n");
@@ -217,9 +217,9 @@ public class MarkdownRenderer {
         return sb.toString();
     }
 
-    /** VS-3 QPS_IMPACT 章节：结论 → 复现参数 → 指纹 → DDL 窗口 → 峰值/延迟 → 时序 → 原始日志。 */
+    /** QPS_IMPACT 章节：结论 → 复现参数 → 指纹 → DDL 窗口 → 峰值/延迟 → 时序 → 原始日志。 */
     private void appendWorkloadImpact(StringBuilder sb, Report.WorkloadImpact w) {
-        sb.append("## QPS 影响测量（VS-3）\n\n");
+        sb.append("## QPS 影响测量\n\n");
         sb.append("- 结论级别：**").append(nullToDash(w.conclusionLevel())).append("**");
         sb.append("；负载源：").append(nullToDash(w.source())).append(" / ")
                 .append(nullToDash(w.script())).append("；sysbench ")
@@ -359,8 +359,8 @@ public class MarkdownRenderer {
     }
 
     /**
-     * VS-9 测量时刻与可比性标注。新报告读 measurementContext；
-     * VS-9 之前的历史 JSON 该字段为 null，走诚实兜底：时间戳按原始字面值展示并注明未记录时区，
+     * 测量时刻与可比性标注。新报告读 measurementContext；
+     * 早期版本的历史 JSON 该字段为 null，走诚实兜底：时间戳按原始字面值展示并注明未记录时区，
      * 批次标识退化为自身 runCode，仍明确给出「不与其他时段/批次比较」的声明。
      */
     private void appendMeasurementContext(StringBuilder sb, Report r) {
@@ -393,7 +393,7 @@ public class MarkdownRenderer {
                     ? Report.MeasurementContext.SINGLE_NOTICE : mc.notice()).append("\n\n");
             return;
         }
-        // 历史报告（VS-9 之前落盘）：不伪造时区与批次关系
+        // 早期版本落盘的历史报告：不伪造时区与批次关系
         sb.append("- 测量时刻：**").append(nullToDash(r.createdAt()))
                 .append("**（旧版报告未在该字段记录 UTC 偏移，按报告原始字面值展示）\n");
         sb.append("- 批次标识：**").append(r.runCode())
@@ -402,9 +402,9 @@ public class MarkdownRenderer {
     }
 
     /**
-     * VS-8 重复测量节：先逐轮列出真实原始观测，再给汇总统计；
+     * 重复测量节：先逐轮列出真实原始观测，再给汇总统计；
      * 两个小标题明确区分「单次实测」与「计算统计量」，n&lt;3 不输出离散度结论。
-     * VS-9：节首输出批次标识、批次起止时刻（含时区）与「仅批次内可比」声明。
+     * 节首输出批次标识、批次起止时刻（含时区）与「仅批次内可比」声明。
      */
     private void appendRepeatMeasurement(StringBuilder sb, Report.RepeatMeasurement rm) {
         if (rm == null) {
@@ -412,7 +412,7 @@ public class MarkdownRenderer {
         }
         sb.append("## 重复测量（独立克隆 ×").append(rm.requestedRepeats()).append("）\n\n");
         sb.append("> ").append(rm.statisticBasis()).append("\n\n");
-        // VS-9：批次身份与测量时刻（含时区），把三次重复锚定为同一批次内的连续测量
+        // 批次身份与测量时刻（含时区），把三次重复锚定为同一批次内的连续测量
         sb.append("- 批次标识（父 runCode）：**").append(nullToDash(rm.batchId())).append("**\n");
         sb.append("- 批次测量窗口：").append(nullToDash(rm.batchStartedAt()))
                 .append(" → ").append(nullToDash(rm.batchFinishedAt()));

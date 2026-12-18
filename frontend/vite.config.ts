@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'node:url'
 
-// 双入口 MPA 工程（VS-5）：
+// 双入口 MPA 工程：
 // - /            → index.html（Vue 入口页 EntryView）
 // - /runs/{code} → Spring forward 到 report.html（Vue 报告页）；dev 下中间件重写到 report.html
 // - dev: 5173，/api 代理到 Spring Boot :18080

@@ -1,4 +1,4 @@
--- VS-3 custom mixed read/write workload against exp3.orders (100000 rows).
+-- Custom mixed read/write workload against exp3.orders (100000 rows).
 -- Self-contained sysbench 1.0.17 script (does NOT require oltp_common), delivered
 -- read-only into the one-shot sysbench container via bind mount.
 --

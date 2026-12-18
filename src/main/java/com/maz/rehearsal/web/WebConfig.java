@@ -15,11 +15,11 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import java.io.IOException;
 
 /**
- * 前端路由：/ 由 static/index.html（VS-5 起为 Vite 构建的 Vue 入口页：粘贴 + 目标/克隆 + 最近运行）承担；
- * /runs/{runCode} 是真实可刷新/可直接访问的报告路径，VS-4 起转发到 Vite 构建的
+ * 前端路由：/ 由 static/index.html（Vite 构建的 Vue 入口页：粘贴 + 目标/克隆 + 最近运行）承担；
+ * /runs/{runCode} 是真实可刷新/可直接访问的报告路径，转发到 Vite 构建的
  * static/report.html（Vue 3 报告应用，History 路由）。仅视图转发变化，/api 契约不变。
  *
- * <p>VS-13 缓存策略（消除「改了但用户看到旧包」）：
+ * <p>缓存策略（消除「改了但用户看到旧包」）：
  * <ul>
  *   <li>HTML 入口（{@code /}、{@code /index.html}、{@code /report.html}、{@code /runs/**} 的 forward）
  *       统一 {@code Cache-Control: no-cache}——浏览器可以存，但每次使用前必须带条件重新验证，

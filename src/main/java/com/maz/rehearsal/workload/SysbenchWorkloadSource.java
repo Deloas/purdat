@@ -24,7 +24,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * sysbench 1.0.17（severalnines/sysbench 镜像）负载源——VS-3 第一个、也是本轮唯一实现。
+ * sysbench 1.0.17（severalnines/sysbench 镜像）负载源——第一个、也是本轮唯一实现。
  *
  * <p>网络：自建 user-defined bridge（{@code rhbench-<suffix>}），sysbench 容器与克隆容器都接入，
  * sysbench 用 {@code --mysql-host=<克隆容器名>} 直连 3306，<b>不走宿主端口映射</b>。

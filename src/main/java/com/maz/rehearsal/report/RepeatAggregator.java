@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.TreeSet;
 
 /**
- * VS-8 重复测量汇总：只从各轮落盘 Report 提取的真实观测计算。
+ * 重复测量汇总：只从各轮落盘 Report 提取的真实观测计算。
  *
  * <p>硬规则：
  * <ul>
@@ -62,7 +62,7 @@ public class RepeatAggregator {
             String cloneMethod,
             // 六要素指纹 + seed/sql_mode/cloneMethod，有序键
             Map<String, String> fingerprint,
-            // VS-9：该轮完成时刻（带偏移 ISO-8601）
+            // 该轮完成时刻（带偏移 ISO-8601）
             String measuredAt) {}
 
     /**

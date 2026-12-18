@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * VS-6 预热 datadir 模板：预初始化一个「干净的系统库 datadir」作为命名卷模板，
+ * 预热 datadir 模板：预初始化一个「干净的系统库 datadir」作为命名卷模板，
  * LOGICAL 兜底路径不再每次支付 ~25–27s 的 {@code mysqld --initialize} 冷启税，
  * 而是在 Docker VM 内把模板卷复制成一次性 run 卷（卷内 cp，无 Windows 宿主中转），
  * 再直接起 mysqld（datadir 已初始化，启动量级回到实验记录的 ~2.4s）。

@@ -258,11 +258,11 @@ export interface ReportBody {
   mdlScenario?: unknown | null
   workloadImpact?: WorkloadImpact | null
   repeatMeasurement?: RepeatMeasurement | null
-  // VS-9：测量时刻（含时区）/批次标识/批次内可比声明；VS-9 之前的历史 run 为 null
+  // 测量时刻（含时区）/批次标识/批次内可比声明；早期版本的历史 run 为 null
   measurementContext?: MeasurementContext | null
 }
 
-// ---------------- VS-9 可比性标注 ----------------
+// ---------------- 可比性标注 ----------------
 
 export interface MeasurementContext {
   measuredAt?: string | null
@@ -274,7 +274,7 @@ export interface MeasurementContext {
   notice?: string | null
 }
 
-// ---------------- VS-8 重复测量协议 ----------------
+// ---------------- 重复测量协议 ----------------
 
 export interface RepeatMetricStat {
   metric: string
@@ -298,7 +298,7 @@ export interface RepeatAttempt {
   fingerprintSha256?: string | null
   cloneMethod?: string | null
   fingerprint?: Record<string, string | null> | null
-  // VS-9：该轮完成时刻（带偏移 ISO-8601）
+  // 该轮完成时刻（带偏移 ISO-8601）
   measuredAt?: string | null
 }
 
@@ -311,7 +311,7 @@ export interface RepeatMeasurement {
   statisticBasis?: string | null
   attempts?: RepeatAttempt[] | null
   stats?: Record<string, RepeatMetricStat> | null
-  // VS-9：批次标识（父 runCode）/批次起止时刻（带偏移）/时区/可比声明
+  // 批次标识（父 runCode）/批次起止时刻（带偏移）/时区/可比声明
   batchId?: string | null
   batchStartedAt?: string | null
   batchFinishedAt?: string | null
@@ -332,7 +332,7 @@ export interface RunViewResponse {
 
 export type DataSource = 'api' | 'fixture'
 
-// ---------------- VS-5 入口页：提交 / 解析预览 / 目标 / 最近运行 ----------------
+// ---------------- 入口页：提交 / 解析预览 / 目标 / 最近运行 ----------------
 
 export interface PreviewIssue {
   code: string
@@ -385,7 +385,7 @@ export interface RunSummary {
   skipped?: number | null
 }
 
-/** POST /api/runs 请求体（对齐 ApiDtos.SubmitRequest；VS-7 起入口可显式开启 QPS_IMPACT 负载场景）。 */
+/** POST /api/runs 请求体（对齐 ApiDtos.SubmitRequest；入口可显式开启 QPS_IMPACT 负载场景）。 */
 export interface WorkloadPayload {
   source?: string | null
   threads?: number | null
@@ -417,7 +417,7 @@ export interface SubmitPayload {
   declaredSchemaHash?: string | null
   cloneMethod?: string | null
   scenario?: ScenarioPayload | null
-  /** VS-8 重复测量轮数；省略时后端默认 3，快速模式传 1 */
+  /** 重复测量轮数；省略时后端默认 3，快速模式传 1 */
   repeat?: number | null
 }
 

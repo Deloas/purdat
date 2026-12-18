@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * VS-3 掉点/恢复/峰值/结论纯函数单测：
+ * 掉点/恢复/峰值/结论纯函数单测：
  * 基线中位数、谷底、连续 N 点恢复判据、未恢复分支、DDL 未获锁分支、指纹缺项降级、P99 窗口对齐。
  */
 class ImpactAnalyzerTest {

@@ -20,7 +20,7 @@ spring:
     encoding: UTF-8
 
 app:
-  # 唯一注册目标 local-docker-80（规格 §7 开放问题 2：VS-1 只接这一个配置化数据源）
+  # 唯一注册目标 local-docker-80（规格 §7 开放问题 2：只接这一个配置化数据源）
   target:
     name: local-docker-80
     host: localhost
@@ -38,29 +38,29 @@ app:
     # 逻辑克隆批量写（兜底路径：SHOW CREATE + JDBC 批量写）
     batch-size: 1000
     fetch-size: 1000
-    # VS-2：CLONE LOCAL DATA DIRECTORY 为默认主路径（实验记录 §4.7/§6.6，120 万行 7.3x）
+    # CLONE LOCAL DATA DIRECTORY 为默认主路径（实验记录 §4.7/§6.6，120 万行 7.3x）
     method: ${CLONE_METHOD:CLONE}   # CLONE（默认）| LOGICAL（强制走逻辑克隆）
     logical-fallback: true          # CLONE 前置条件不满足/执行失败时自动降级 LOGICAL
     source-container: slice-src     # donor 容器（CLONE LOCAL 在此容器内执行）
-    # VS-2.1：共享命名卷直挂 donor，CLONE LOCAL 直接写卷内子目录，绕开 Windows 宿主 docker cp 中转税。
+    # 共享命名卷直挂 donor，CLONE LOCAL 直接写卷内子目录，绕开 Windows 宿主 docker cp 中转税。
     # 该卷由 scripts/setup-source.ps1 创建并挂载（-v slice-clone-stage:/clone-target）；
     # 一次性实例把同一卷挂到 /var/lib/mysql，并以卷内副本子目录作为 --datadir。
     donor-clone-base: /clone-target
     stage-volume: slice-clone-stage
-    # VS-6：LOGICAL 兜底路径的预热 datadir 模板（一次性干净系统库；首次使用自动构建，
+    # LOGICAL 兜底路径的预热 datadir 模板（一次性干净系统库；首次使用自动构建，
     # 也可先跑 scripts/setup-warm-datadir.ps1 预建）。CLONE 主路径不使用该模板。
     warm-datadir-enabled: ${WARM_DATADIR_ENABLED:true}
     warm-volume: ${WARM_VOLUME:rh-warm-datadir}
   execution:
     lock-wait-timeout-s: 5    # 预演会话刻意短，快速失败
     hard-timeout-s: 900
-    # VS-2 执行前 innodb_trx 长事务预检：age >= 该值即命中；非 MDL 演练命中且 block-ddl=true 时不直接跑
+    # 执行前 innodb_trx 长事务预检：age >= 该值即命中；非 MDL 演练命中且 block-ddl=true 时不直接跑
     long-trx-threshold-s: 3
     long-trx-block-ddl: true
-    # VS-7 缺陷修复：sysbench 洪泛会在 DDL 期间冲掉 events_stages_history_long，
+    # 缺陷修复：sysbench 洪泛会在 DDL 期间冲掉 events_stages_history_long，
     # 改为 DDL 执行期间用独立连接 100ms 高频轮询 current+每线程 history 实时累积 stage 证据
     stage-poll-interval-ms: 100
-  # VS-3：QPS_IMPACT 场景（sysbench 混合读写 → DDL → 掉点/恢复测量）。
+  # QPS_IMPACT 场景（sysbench 混合读写 → DDL → 掉点/恢复测量）。
   # sysbench 容器接入项目自建 bridge 直连 rh-run-<suffix>:3306，不经宿主端口映射。
   workload:
     source: SYSBENCH

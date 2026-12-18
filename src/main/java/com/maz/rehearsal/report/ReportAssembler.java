@@ -68,12 +68,12 @@ public class ReportAssembler {
             List<Report.StageTrackPoint> stageTrack,
             List<StatementDraft> drafts,
             int lockWaitTimeoutS,
-            // VS-2：执行前长事务预检快照（可为 null=未执行到预检）与 MDL 场景证据（非场景为 null）
+            // 执行前长事务预检快照（可为 null=未执行到预检）与 MDL 场景证据（非场景为 null）
             LongTransactionPrecheck.Snapshot precheckSnapshot,
             MdlEvidence mdlEvidence,
-            // VS-3：QPS_IMPACT 场景证据（非该场景为 null）
+            // QPS_IMPACT 场景证据（非该场景为 null）
             WorkloadEvidence workloadEvidence,
-            // VS-9：批次归属。parentRunCode 非空表示本报告是 repeat>1 批次的子轮；
+            // 批次归属。parentRunCode 非空表示本报告是 repeat>1 批次的子轮；
             // repeatIndex 从 1 开始；repeatCount 为请求轮数（单次运行为 1）
             String parentRunCode,
             Integer repeatIndex,
@@ -184,7 +184,7 @@ public class ReportAssembler {
     }
 
     /**
-     * VS-9：构造可比性标注。子轮（parentRunCode 非空）批次标识=父 runCode 并带轮次；
+     * 构造可比性标注。子轮（parentRunCode 非空）批次标识=父 runCode 并带轮次；
      * 单次运行以自身 runCode 作为单轮批次，使用单次声明。
      */
     private Report.MeasurementContext measurementContext(AssemblyContext ctx) {
@@ -206,7 +206,7 @@ public class ReportAssembler {
     }
 
     /**
-     * VS-8：把代表轮（第 1 个成功子 run）的完整报告改挂到父 runCode，并附加重复测量汇总块。
+     * 把代表轮（第 1 个成功子 run）的完整报告改挂到父 runCode，并附加重复测量汇总块。
      *
      * <p>除 runCode、复现命令、markdown 与新增的 repeatMeasurement 外，其余字段全部保持代表轮原样——
      * 父报告正文就是一次真实单次观测，汇总统计只存在于独立的 repeatMeasurement 块，
@@ -218,7 +218,7 @@ public class ReportAssembler {
         Report.Fingerprint fp = representative.fingerprint() == null ? null
                 : new Report.Fingerprint(representative.fingerprint().sha256(),
                         fingerprintService.reproduceCommand(parentCode, seed));
-        // VS-9：父报告是批次汇总视图，其可比性标注是批次级（无轮次序号，批次标识=父 runCode），
+        // 父报告是批次汇总视图，其可比性标注是批次级（无轮次序号，批次标识=父 runCode），
         // 不复用代表轮子报告的标注。
         Report.MeasurementContext parentContext = new Report.MeasurementContext(
                 Report.MeasurementContext.nowIso(),
@@ -276,7 +276,7 @@ public class ReportAssembler {
                 e.peakPendingMdl(), samples, e.conclusion());
     }
 
-    /** VS-3 workload 包证据 → 报告契约；非 QPS_IMPACT 场景为 null。 */
+    /** workload 包证据 → 报告契约；非 QPS_IMPACT 场景为 null。 */
     private Report.WorkloadImpact toWorkloadImpact(WorkloadEvidence e) {
         if (e == null) {
             return null;

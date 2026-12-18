@@ -3,7 +3,7 @@ package com.maz.rehearsal.clone;
 import java.io.IOException;
 import java.net.ServerSocket;
 
-/** 让 OS 分配一个当前空闲的 TCP 端口（取号后立即释放，存在极小竞态，VS-1 可接受）。 */
+/** 让 OS 分配一个当前空闲的 TCP 端口（取号后立即释放，存在极小竞态，可接受）。 */
 public final class PortPicker {
     private PortPicker() {}
 

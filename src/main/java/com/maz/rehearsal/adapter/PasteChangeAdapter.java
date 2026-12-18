@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-/** 粘贴框适配器（VS-1 默认且唯一开放 UI 的入口）。 */
+/** 粘贴框适配器（默认且唯一开放 UI 的入口）。 */
 @Component
 public class PasteChangeAdapter implements ChangeAdapter {
 

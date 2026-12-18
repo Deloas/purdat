@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="朴数 Purdat 卡尺量柱标识">
   <!--
-    朴数 Purdat · 卡尺量柱主标识（master mark，VS-11 定稿）
+    朴数 Purdat · 卡尺量柱主标识（master mark，定稿）
     语义：非对称卡尺——左端固定爪与梁一体转弯，右侧滑动爪；双爪内勾脚尖与柱底同基线，
     夹住立起的数据库柱体；梁与柱顶之间悬浮的一道刻线即「负空间刻度」。改库前先量一遍。
     网格 32×32，单线 1.9，圆头/圆角；只允许 currentColor 取色，禁止渐变/立体/阴影。

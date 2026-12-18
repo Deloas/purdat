@@ -69,7 +69,7 @@ class RebuildJudgeTest {
     }
 
     /**
-     * 事故夹具（e2e-evidence/vs7-workload/demo/RH-20261218-0015.json，sysbench 8 线程负载）：
+     * 事故夹具（sysbench 8 线程负载下的真实 run RH-20261218-0015 响应快照）：
      * TABLE_ID 1071→1078 证明 FORCE 发生重建，但 history_long 被负载冲掉导致 stageEvents=[]。
      * 必须诚实输出 YES/UNKNOWN + STAGE_EVIDENCE_MISSING，严禁回退成猜测的 COPY/INPLACE 算法名。
      */

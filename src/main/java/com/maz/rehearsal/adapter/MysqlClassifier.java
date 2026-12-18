@@ -99,7 +99,7 @@ public class MysqlClassifier {
                     true, false, false, "REGEX");
         }
         if (CREATE_ROUTINE.matcher(head).find()) {
-            // VS-1 执行器对存储程序体直接 SKIPPED+UNSUPPORTED，不进探测阶梯（规格 §8.3）
+            // 执行器对存储程序体直接 SKIPPED+UNSUPPORTED，不进探测阶梯（规格 §8.3）
             return new Classification(DdlType.CREATE_ROUTINE, null, ParseStatus.OK, issues,
                     true, true, false, "REGEX");
         }

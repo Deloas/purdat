@@ -57,7 +57,7 @@
 
   /* 字号 */
   --fs-metric: clamp(40px, 5vw, 62px);
-  /* VS-4 信息层级：L1 主导数字（跌幅）/ L1 次主数字（恢复）/ L2 支撑数字 */
+  /* 信息层级：L1 主导数字（跌幅）/ L1 次主数字（恢复）/ L2 支撑数字 */
   --fs-lead: clamp(54px, 6.4vw, 80px);
   --fs-lead-sub: clamp(38px, 4.4vw, 54px);
   --fs-support: clamp(23px, 2.3vw, 29px);
@@ -103,7 +103,7 @@
   --d-draw: 900ms;
 
   --header-h: 56px;
-  /* VS-10：粘性目录索引条高度（原 --subnav-h 46px 的 tab 条降级为更细的目录条） */
+  /* 粘性目录索引条高度（原 --subnav-h 46px 的 tab 条降级为更细的目录条） */
   --toc-h: 40px;
   --shell-w: 1180px;
 }

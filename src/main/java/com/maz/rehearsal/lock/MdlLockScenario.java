@@ -23,7 +23,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
- * VS-2 MDL / 锁等待场景执行器。
+ * MDL / 锁等待场景执行器。
  *
  * <p>真实编排（不引入 sysbench/QPS）：
  * <pre>
@@ -312,7 +312,7 @@ public class MdlLockScenario {
                     .append("ms 内返回，本次窗口未实测到后续查询阻塞（机制上排他请求等待期间仍会阻塞新到请求，")
                     .append("以 DDL 等待与 PENDING 采样为准）。");
         }
-        sb.append(" 本场景仅单 DDL + 单探针，未引入 sysbench/QPS 负载（属下一阶段 VS-3）。");
+        sb.append(" 本场景仅单 DDL + 单探针，未引入 sysbench/QPS 负载。");
         return sb.toString();
     }
 

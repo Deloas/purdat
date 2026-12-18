@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
- * VS-9 测量时刻与可比性标注（每份报告都必须出现，含历史单次 run）。
+ * 测量时刻与可比性标注（每份报告都必须出现，含历史单次 run）。
  *
- * 数据来源严格绑定 report.measurementContext；VS-9 之前的旧报告该字段为 null，
+ * 数据来源严格绑定 report.measurementContext；早期版本生成的报告该字段为 null，
  * 走诚实兜底：时间按 createdAt 原始字面值展示并标注「未记录时区」，
  * 批次退化为自身 runCode，声明使用与后端 SINGLE_NOTICE 等价的静态文案。
  * 组件不内置任何历史 run 的观测数值。
@@ -52,7 +52,7 @@ const notice = computed(() => mc.value?.notice ?? FALLBACK_NOTICE)
   <section class="cmp-scope shell" aria-label="测量时刻与可比性">
     <div class="cmp-scope__head">
       <p class="eyebrow">Measurement Scope / 测量时刻与可比性</p>
-      <p v-if="legacy" class="cmp-scope__legacy">旧版报告（VS-9 之前）· 时区与批次字段按兜底口径展示</p>
+      <p v-if="legacy" class="cmp-scope__legacy">早期版本报告 · 时区与批次字段按兜底口径展示</p>
     </div>
 
     <dl class="cmp-scope__grid">

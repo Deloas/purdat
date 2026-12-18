@@ -8,10 +8,10 @@ import java.util.List;
  * CLONE 主路径失败且允许兜底时，actualMethod=LOGICAL、fallbackReason 记录降级原因。
  * physicalCloneMs、datadirPrepareMs 等物理段仅 CLONE 路径有值；LOGICAL 路径为 null（禁止补 0 冒充测量）。
  *
- * <p>VS-2.1 物理路径复用 fixture 级共享命名卷 stageVolume（不随 run 删除）；
+ * <p>物理路径复用 fixture 级共享命名卷 stageVolume（不随 run 删除）；
  * donorDir 是 donor 挂载点内的本次副本子目录，destroy 只删该子目录与测量容器。
  *
- * <p>VS-6：LOGICAL 预热句柄复用 stageVolume 字段承载本次一次性数据卷 rh-run-data-&lt;suffix&gt;
+ * <p>LOGICAL 预热句柄复用 stageVolume 字段承载本次一次性数据卷 rh-run-data-&lt;suffix&gt;
  * （destroy 时删除）；CLONE 句柄该字段仍是 fixture 级共享卷，由 PhysicalCloneProvisioner 处理。
  */
 public record CloneHandle(

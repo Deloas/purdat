@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * CLONE 物理路径资源命名/路径规则单测（VS-2 + VS-2.1 共享卷直写）：
+ * CLONE 物理路径资源命名/路径规则单测（CLONE 物理路径与共享卷直写）：
  * runCode 消毒、容器/共享卷命名、donor 挂载点规范化、卷内副本 datadir 映射。
  */
 class ClonePathsTest {
@@ -42,7 +42,7 @@ class ClonePathsTest {
         // 相对父目录补前导斜杠（容器内路径必须绝对）
         assertEquals("/clone-target/rh-clone-rh-20261217-0007",
                 ClonePaths.donorDir("clone-target", SUFFIX));
-        // 空值回退 /clone-target（VS-2.1 共享卷挂载点）
+        // 空值回退 /clone-target（共享卷挂载点）
         assertEquals("/clone-target/rh-clone-rh-20261217-0007",
                 ClonePaths.donorDir("  ", SUFFIX));
         // 旧配置 /tmp 仍然按值拼接（由前置探针决定可写性，不做强制迁移）

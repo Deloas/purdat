@@ -67,7 +67,7 @@ export function fmtDateTime(iso: string | null | undefined): string {
 }
 
 /**
- * VS-9 测量时刻：本地格式化 + ISO 自带 UTC 偏移 + IANA 时区。
+ * 测量时刻：本地格式化 + ISO 自带 UTC 偏移 + IANA 时区。
  * 旧版报告的无时区字符串（如 2026-12-18T08:25:13.655）按原始字面值格式化，
  * 不伪造偏移后缀；调用方需另行展示「旧版未记录时区」说明。
  */

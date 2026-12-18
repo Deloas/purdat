@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 克隆路径选择/降级策略单测（VS-2）。
+ * 克隆路径选择/降级策略单测。
  * 纪律：CLONE 是默认主路径；只有显式 LOGICAL 才走逻辑克隆；CLONE 失败且允许兜底才降级。
  */
 class ClonePathPolicyTest {

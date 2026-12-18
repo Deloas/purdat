@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * VS-8 重复测量汇总。
+ * 重复测量汇总。
  *
  * 两条视觉分区必须严格分开，禁止把汇总值伪装成实测：
  *  1. 各轮原始观测（单次实测，每轮一行，runCode 可点进子 run 报告）；
@@ -100,7 +100,7 @@ function shortHash(h: string | null | undefined): string {
 
 <template>
   <div class="repeat">
-    <!-- VS-9 批次身份与测量窗口：三次重复锚定为同一批次内的连续测量 -->
+    <!-- 批次身份与测量窗口：三次重复锚定为同一批次内的连续测量 -->
     <div class="repeat__scope">
       <dl class="repeat__scope-grid">
         <div>
@@ -252,7 +252,7 @@ function shortHash(h: string | null | undefined): string {
   margin-bottom: 18px;
 }
 
-/* VS-9 批次身份条 */
+/* 批次身份条 */
 .repeat__scope {
   margin: 0 0 18px;
   padding: 14px 16px 12px;

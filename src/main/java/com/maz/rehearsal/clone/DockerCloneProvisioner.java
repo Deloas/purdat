@@ -13,10 +13,10 @@ import java.util.List;
 
 /**
  * 逻辑克隆兜底路径（规格 §3.5 原路径）：docker 起空实例 → SHOW CREATE + JDBC 批量搬数 → ANALYZE/校验。
- * VS-2 起默认主路径是 {@link PhysicalCloneProvisioner}（CLONE LOCAL DATA DIRECTORY），
+ * 默认主路径是 {@link PhysicalCloneProvisioner}（CLONE LOCAL DATA DIRECTORY），
  * 本类由 {@link RoutingCloneProvisioner} 在显式 LOGICAL 或物理路径降级时调用。
  *
- * <p>VS-6：默认先走 {@link WarmDatadirTemplate} 预热 datadir（卷内复制 + 已初始化 datadir 起实例，
+ * <p>默认先走 {@link WarmDatadirTemplate} 预热 datadir（卷内复制 + 已初始化 datadir 起实例，
  * 规避 ~25s 的 mysqld --initialize 冷启税）；预热准备或预热实例启动/就绪失败时，
  * 自动清理并回退到本类原始的空卷冷启路径，正确性校验（COUNT/CHECKSUM）与降级语义不变。
  *
@@ -56,7 +56,7 @@ public class DockerCloneProvisioner implements CloneProvisioner {
             docker.removeForce(containerName);
         }
 
-        // VS-6 预热路径：模板卷 → 一次性 run 卷（卷内复制）；任何准备失败都退回冷启
+        // 预热路径：模板卷 → 一次性 run 卷（卷内复制）；任何准备失败都退回冷启
         String runVolume = null;
         boolean warmUsed = false;
         if (req.warmDatadirEnabled()) {
@@ -144,7 +144,7 @@ public class DockerCloneProvisioner implements CloneProvisioner {
             return;
         }
         docker.removeForce(handle.containerName());
-        // VS-6：LOGICAL 预热句柄的 stageVolume 字段复用承载一次性数据卷 rh-run-data-*；
+        // LOGICAL 预热句柄的 stageVolume 字段复用承载一次性数据卷 rh-run-data-*；
         // CLONE 句柄不会进入本方法（Routing 按 actualMethod 分发到 PhysicalCloneProvisioner），
         // 这里再用 actualMethod 双保险，绝不能误删共享克隆卷 slice-clone-stage。
         if (ClonePathPolicy.LOGICAL.equals(handle.actualMethod()) && handle.stageVolume() != null) {

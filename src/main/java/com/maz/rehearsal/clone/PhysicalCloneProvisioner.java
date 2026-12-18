@@ -17,7 +17,7 @@ import java.util.Locale;
 /**
  * CLONE 物理克隆主路径（规格 §3.5；实验记录 §4.1–§4.7/§6.6）。
  *
- * <p>VS-2.1 起消除 Windows 宿主中转税：克隆目标直接落在 donor 已挂载的共享命名卷上，
+ * <p>消除 Windows 宿主中转税：克隆目标直接落在 donor 已挂载的共享命名卷上，
  * 不再「docker cp 到宿主 → 再 cp 进 helper → 递归 chown」（旧路径 datadirPrepare 约 9.6–12.1s）。
  *
  * <p>流程（测量容器与本次副本子目录均为一次性资源；共享卷本身是 fixture 资源，随 slice-src 保留）：
@@ -31,7 +31,7 @@ import java.util.Locale;
  *       文件由 mysql 自己写出，属主天然正确，无需 chown，也无宿主搬运；</li>
  *   <li>一次性实例把同一共享卷挂到 /var/lib/mysql，以卷内副本子目录作为 --datadir 启动
  *       （datadir 已初始化，不再注入 MYSQL_ROOT_PASSWORD）；</li>
- *   <li>{@link LogicalCloner#verify} 对每表先 ANALYZE TABLE 再读 I_S 统计（VS-1 踩过的坑），
+ *   <li>{@link LogicalCloner#verify} 对每表先 ANALYZE TABLE 再读 I_S 统计（踩过的坑），
  *       并完成 COUNT/CHECKSUM 校验。</li>
  * </ol>
  * 任何步骤失败都清理本次测量容器与副本子目录后抛出 {@link CloneProvisioner.CloneException}，

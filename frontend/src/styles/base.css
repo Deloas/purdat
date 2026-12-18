@@ -115,7 +115,7 @@ samp {
   display: block;
 }
 
-/* VS-4：小节之间靠留白分层，不再每节压一条发丝线。
+/* 小节之间靠留白分层，不再每节压一条发丝线。
    全页内容区分区线只保留三处：报告头收口、附录通栏顶线、页脚。 */
 .section {
   padding-block: clamp(56px, 8vh, 96px);
@@ -140,7 +140,7 @@ samp {
   line-height: 1.4;
 }
 
-/* VS-12：小节编号从导航移到节标题。窄屏在 eyebrow 行内（01 / LABEL）；
+/* 小节编号从导航移到节标题。窄屏在 eyebrow 行内（01 / LABEL）；
    ≥1200px 绝对定位于标题左页边的统一编号列——tier-3、10.5px mono、无框无底色，
    是书页切口页码/仪器刻线，不是徽章。编号 aria-hidden：节身份由 h2 与 aria-labelledby 承担。 */
 .section-head .eyebrow {
@@ -231,7 +231,7 @@ samp {
   font-size: var(--fs-caption);
 }
 
-/* ---------- 注释三档标度（VS-4，解决「注释挤在同一档」） ----------
+/* ---------- 注释三档标度（解决「注释挤在同一档」） ----------
    tier1 .t-label：区块/字段标签——11–11.5px、600、中性灰；中文不加大字距，
                    纯拉丁 eyebrow 仍可用 .eyebrow 的 .16em。
    tier2 .t-note ：度量单位与口径——12–12.5px、ink-3，紧随数字或置于副标题。

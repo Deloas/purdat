@@ -48,7 +48,7 @@ const judgeTone = computed<'ok' | 'unknown'>(() =>
   props.stmt.reconstruction?.judgementStatus === 'AVAILABLE' ? 'ok' : 'unknown',
 )
 
-// VS-8：胶囊 tone/虚线统一由纯函数按真实状态推导，禁止硬编码 unknown 虚框
+// 胶囊 tone/虚线统一由纯函数按真实状态推导，禁止硬编码 unknown 虚框
 const algoPill = computed(() => algoPillState(props.stmt.reconstruction))
 const rebuiltPill = computed(() => rebuiltPillState(props.stmt.reconstruction))
 

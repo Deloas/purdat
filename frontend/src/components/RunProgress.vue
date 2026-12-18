@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * VS-5 非终态运行反馈（诚实进度）。
+ * 非终态运行反馈（诚实进度）。
  *
  * 数据全部来自 GET /api/runs/{code} 的真实轮询：
  * - 阶段「完成」只由 stageTrack 中已落库的点驱动；
