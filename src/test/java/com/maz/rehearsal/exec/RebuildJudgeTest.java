@@ -68,6 +68,50 @@ class RebuildJudgeTest {
         assertTrue(j.reasons().contains("STAGE_EVIDENCE_MISSING"));
     }
 
+    /**
+     * 事故夹具（e2e-evidence/vs7-workload/demo/RH-20261218-0015.json，sysbench 8 线程负载）：
+     * TABLE_ID 1071→1078 证明 FORCE 发生重建，但 history_long 被负载冲掉导致 stageEvents=[]。
+     * 必须诚实输出 YES/UNKNOWN + STAGE_EVIDENCE_MISSING，严禁回退成猜测的 COPY/INPLACE 算法名。
+     */
+    @Test
+    void rh202612180015FloodedEmptyStageFixtureKeepsReasonCodeAndNoFakeAlgorithm() {
+        StatementJudgement j = judge.judge("APPLIED", singleId("1071"), singleId("1078"),
+                List.of(), Boolean.FALSE);
+
+        assertEquals("YES", j.rebuilt());
+        assertEquals("UNKNOWN", j.actualAlgorithm());
+        assertEquals("AVAILABLE", j.judgementStatus());
+        assertFalse(j.tableIdEqual());
+        assertEquals(List.of("STAGE_EVIDENCE_MISSING"), j.reasons());
+    }
+
+    /**
+     * 修复后同一场景：DDL 期间旁路轮询在负载下捕获到真实 INPLACE 重建序列
+     * （2026-12-18 容器实测 100ms 轮询 events_stages_current+history 所得，EVENT_ID 64-94）。
+     * 此时必须判 INPLACE_REBUILD/AVAILABLE 且不再挂 STAGE_EVIDENCE_MISSING；
+     * 序列中没有 copy to tmp table，不得误判 COPY。
+     */
+    @Test
+    void floodedRunRecoveredByLiveStageSequenceIsInplaceRebuild() {
+        List<String> liveStages = List.of(
+                "stage/innodb/alter table (read PK and internal sort)",
+                "stage/sql/altering table",
+                "stage/innodb/alter table (insert)",
+                "stage/innodb/alter table (merge sort)",
+                "stage/innodb/alter table (log apply table)",
+                "stage/innodb/alter table (end)",
+                "stage/sql/committing alter table to storage engine");
+
+        StatementJudgement j = judge.judge("APPLIED", singleId("1071"), singleId("1078"),
+                liveStages, Boolean.FALSE);
+
+        assertEquals("YES", j.rebuilt());
+        assertEquals("INPLACE_REBUILD", j.actualAlgorithm());
+        assertEquals("AVAILABLE", j.judgementStatus());
+        assertFalse(j.tableIdEqual());
+        assertTrue(j.reasons().isEmpty(), "完整 stage 证据下不应再有缺失原因码: " + j.reasons());
+    }
+
     @Test
     void failedStatementIsUnknownUnavailableDdlFailed() {
         StatementJudgement j = judge.judge("FAILED", null, null, List.of(), null);

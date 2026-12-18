@@ -57,6 +57,9 @@ app:
     # VS-2 执行前 innodb_trx 长事务预检：age >= 该值即命中；非 MDL 演练命中且 block-ddl=true 时不直接跑
     long-trx-threshold-s: 3
     long-trx-block-ddl: true
+    # VS-7 缺陷修复：sysbench 洪泛会在 DDL 期间冲掉 events_stages_history_long，
+    # 改为 DDL 执行期间用独立连接 100ms 高频轮询 current+每线程 history 实时累积 stage 证据
+    stage-poll-interval-ms: 100
   # VS-3：QPS_IMPACT 场景（sysbench 混合读写 → DDL → 掉点/恢复测量）。
   # sysbench 容器接入项目自建 bridge 直连 rh-run-<suffix>:3306，不经宿主端口映射。
   workload:
