@@ -29,6 +29,8 @@ import com.maz.rehearsal.lock.MdlLockScenario;
 import com.maz.rehearsal.metrics.BinlogPosition;
 import com.maz.rehearsal.metrics.EvidenceCollector;
 import com.maz.rehearsal.metrics.H1TableIdAggregator;
+import com.maz.rehearsal.metrics.StageEventSequence;
+import com.maz.rehearsal.metrics.StageEvidenceWatcher;
 import com.maz.rehearsal.report.Report;
 import com.maz.rehearsal.report.ReportAssembler;
 import com.maz.rehearsal.report.ReversibilityClassifier;
@@ -48,6 +50,7 @@ import org.springframework.web.server.ResponseStatusException;
 import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -190,6 +193,8 @@ public class RehearsalOrchestrator {
         Connection lockConn = null;
         CloneHandle handle = null;
         Connection cloneConn = null;
+        // VS-7 修复：stage 旁路轮询专用连接（独立于 DDL 会话，DDL 期间高频读 p_s）
+        Connection stageConn = null;
         // VS-3 QPS_IMPACT 场景资源（finally 必须兜底清理容器/网络/采样器）
         WorkloadRunner.Prepared wlPrepared = null;
         WorkloadRunner.Measurement wlMeasurement = null;
@@ -288,6 +293,13 @@ public class RehearsalOrchestrator {
             executor.applySessionSqlMode(cloneConn, sqlMode);
             evidence.enableInstruments(cloneConn);
             long threadId = evidence.currentThreadId(cloneConn);
+            // VS-7 修复：旁路观测连接（同一一次性克隆实例）。打开失败不致命——降级为原有事后 history_long 路径
+            try {
+                stageConn = cloner.openClone(handle);
+            } catch (SQLException stageConnError) {
+                log.warn("[run {}] stage 旁路观测连接打开失败，退化为纯事后采集: {}",
+                        runCode, stageConnError.getMessage());
+            }
 
             // ---- S4.5 执行前长事务预检（VS-2）：扫描 DDL 目标实例 innodb_trx ----
             long trxThresholdS = props.execution().longTrxThresholdS();
@@ -423,6 +435,10 @@ public class RehearsalOrchestrator {
                 H1TableIdAggregator.Aggregated idBefore =
                         evidence.tableIds(cloneConn, resolvedSchema, row.objectName());
                 long sinceEventId = evidence.maxStageEventId(cloneConn, threadId);
+                // VS-7 修复：本语句 stage 序列先由旁路 watcher 在 DDL 期间实时累积，
+                // execute 返回后再与事后 history_long 按 EVENT_ID 合并（负载下后者可能为空）
+                StageEventSequence stageSequence = new StageEventSequence(sinceEventId);
+                StageEvidenceWatcher stageWatcher = null;
                 BinlogPosition binlogBefore = evidence.binlogPosition(cloneConn);
 
                 // VS-2：目标 seq 套 MDL 夹具（预挂长事务 → 短 lock_wait_timeout → 旁路探针）
@@ -452,7 +468,21 @@ public class RehearsalOrchestrator {
                         // 负载下 DDL 抢不到 MDL 时用场景显式上限，超时如实记为未获锁，不美化
                         ddlLockTimeoutS = wlPrepared.options().ddlLockWaitTimeoutS();
                     }
+                    if (stageConn != null) {
+                        try {
+                            stageWatcher = StageEvidenceWatcher.start(stageConn, threadId,
+                                    stageSequence, props.execution().stagePollIntervalMs());
+                        } catch (SQLException watcherStartError) {
+                            log.warn("[run {}] #{} stage 旁路轮询启动失败，退化为纯事后采集: {}",
+                                    runCode, row.seq(), watcherStartError.getMessage());
+                        }
+                    }
                     outcome = executor.execute(cloneConn, row.rawSql(), ddlLockTimeoutS);
+                    // 关键时序：DDL 一返回立刻收口轮询，必须早于 workload collect() 的数十秒等待——
+                    // 实测该等待窗口内全局 history_long 中本线程事件会被 sysbench 彻底覆盖
+                    if (stageWatcher != null) {
+                        stageWatcher.close();
+                    }
                     if (workloadForThis) {
                         wlMeasurement.markDdlEnd();
                         // collect 等 sysbench 自然结束（duration 覆盖恢复曲线），随后关采样器
@@ -464,6 +494,15 @@ public class RehearsalOrchestrator {
                         mdlEvidence = mdlLockScenario.collect(mdlActive, row.seq(), outcome);
                     }
                 } finally {
+                    if (stageWatcher != null) {
+                        // 异常路径（execute 抛错/超时）也要停 daemon 轮询并做最后 drain；close 幂等
+                        try {
+                            stageWatcher.close();
+                        } catch (Exception swCloseError) {
+                            log.warn("[run {}] #{} stage 轮询收口异常: {}",
+                                    runCode, row.seq(), swCloseError.getMessage());
+                        }
+                    }
                     if (mdlActive != null) {
                         mdlLockScenario.close(mdlActive);
                     }
@@ -479,7 +518,12 @@ public class RehearsalOrchestrator {
 
                 H1TableIdAggregator.Aggregated idAfter =
                         evidence.tableIds(cloneConn, resolvedSchema, row.objectName());
-                List<String> stages = evidence.stagesSince(cloneConn, threadId, sinceEventId);
+                // 事后 history_long（无负载时完整）与 DDL 期间轮询序列（负载下唯一可靠源）按 EVENT_ID 合并去重
+                for (EvidenceCollector.StageEventRow stageRow :
+                        evidence.stageRowsSince(cloneConn, threadId, sinceEventId)) {
+                    stageSequence.offer(stageRow.eventId(), stageRow.name());
+                }
+                List<String> stages = stageSequence.names();
                 BinlogPosition binlogAfter = evidence.binlogPosition(cloneConn);
                 Long binlogDdlBytes = BinlogPosition.deltaBytes(binlogBefore, binlogAfter);
 
@@ -581,6 +625,9 @@ public class RehearsalOrchestrator {
             }
             if (cloneConn != null) {
                 try { cloneConn.close(); } catch (Exception ignored) { }
+            }
+            if (stageConn != null) {
+                try { stageConn.close(); } catch (Exception ignored) { }
             }
             if (handle != null) {
                 try {

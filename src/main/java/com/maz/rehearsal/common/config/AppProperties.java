@@ -33,7 +33,9 @@ public record AppProperties(
 
     public record Execution(int lockWaitTimeoutS, int hardTimeoutS,
                             long longTrxThresholdS,    // innodb_trx 长事务阈值（秒）
-                            boolean longTrxBlockDdl) {} // 预检命中非演练长事务时是否阻断 DDL
+                            boolean longTrxBlockDdl,   // 预检命中非演练长事务时是否阻断 DDL
+                            // 负载下 history_long 全局环会被冲掉：DDL 期间旁路轮询 stage 的间隔（毫秒，<=0 用内置 100ms）
+                            long stagePollIntervalMs) {}
 
     /**
      * VS-3 负载测量默认参数（app.workload）。请求场景里的 WorkloadRequest 可逐字段覆盖。

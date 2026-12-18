@@ -55,6 +55,9 @@ public class EvidenceCollector {
         }
     }
 
+    /** stage 行（EVENT_ID 在线程内单调，供与旁路轮询序列按 ID 去重合并）。 */
+    public record StageEventRow(long eventId, String name) {}
+
     /**
      * 读取本连接线程在 sinceEventId 之后、且属于 DDL 重建证据白名单的 stage 名（按 EVENT_ID 排序）。
      * 过滤 starting/checking permissions/Opening tables/statistics/cleaning up 等通用生命周期噪声
@@ -63,23 +66,37 @@ public class EvidenceCollector {
      */
     public List<String> stagesSince(Connection conn, long threadId, long sinceEventId) {
         List<String> names = new ArrayList<>();
-        String sql = "SELECT EVENT_NAME FROM performance_schema.events_stages_history_long "
+        for (StageEventRow row : stageRowsSince(conn, threadId, sinceEventId)) {
+            names.add(row.name());
+        }
+        return names;
+    }
+
+    /**
+     * 事后从 events_stages_history_long 读取白名单 stage（带 EVENT_ID）。
+     * 负载下该全局环可能已被冲掉而返回空——调用方必须已用
+     * {@link StageEvidenceWatcher} 在 DDL 期间实时累积，本方法只作无负载路径/重叠补充。
+     */
+    public List<StageEventRow> stageRowsSince(Connection conn, long threadId, long sinceEventId) {
+        List<StageEventRow> rows = new ArrayList<>();
+        String sql = "SELECT EVENT_ID, EVENT_NAME FROM performance_schema.events_stages_history_long "
                 + "WHERE THREAD_ID=? AND EVENT_ID>? ORDER BY EVENT_ID";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setLong(1, threadId);
             ps.setLong(2, sinceEventId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    String name = rs.getString(1);
+                    long eventId = rs.getLong(1);
+                    String name = rs.getString(2);
                     if (isDdlEvidenceStage(name)) {
-                        names.add(name);
+                        rows.add(new StageEventRow(eventId, name));
                     }
                 }
             }
         } catch (SQLException e) {
             log.warn("读取 stage 序列失败: {}", e.getMessage());
         }
-        return names;
+        return rows;
     }
 
     /**
