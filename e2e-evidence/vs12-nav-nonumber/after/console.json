@@ -1,0 +1,53 @@
+{
+  "reportProblems": [],
+  "entryProblems": [
+    "[entry-1440] console.error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "[entry-1440] console.error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "[entry-1440] console.error: Failed to load resource: the server responded with a status of 501 (Unsupported method ('POST'))",
+    "[entry-390] console.error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "[entry-390] console.error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "[entry-390] console.error: Failed to load resource: the server responded with a status of 501 (Unsupported method ('POST'))"
+  ],
+  "consoleErrors": [
+    "[entry-1440] console.error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "[entry-1440] console.error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "[entry-1440] console.error: Failed to load resource: the server responded with a status of 501 (Unsupported method ('POST'))",
+    "[entry-390] console.error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "[entry-390] console.error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "[entry-390] console.error: Failed to load resource: the server responded with a status of 501 (Unsupported method ('POST'))"
+  ],
+  "pageErrors": [],
+  "badResponses": [
+    {
+      "tag": "entry-1440",
+      "status": 404,
+      "url": "http://127.0.0.1:8099/api/target"
+    },
+    {
+      "tag": "entry-1440",
+      "status": 404,
+      "url": "http://127.0.0.1:8099/api/runs"
+    },
+    {
+      "tag": "entry-1440",
+      "status": 501,
+      "url": "http://127.0.0.1:8099/api/parse-preview"
+    },
+    {
+      "tag": "entry-390",
+      "status": 404,
+      "url": "http://127.0.0.1:8099/api/target"
+    },
+    {
+      "tag": "entry-390",
+      "status": 404,
+      "url": "http://127.0.0.1:8099/api/runs"
+    },
+    {
+      "tag": "entry-390",
+      "status": 501,
+      "url": "http://127.0.0.1:8099/api/parse-preview"
+    }
+  ],
+  "note": "entry 页 /api/* 404/501 来自无后端的 serve_built.py 静态夹具，真实后端 :18080 的复核见 backend-console.json"
+}

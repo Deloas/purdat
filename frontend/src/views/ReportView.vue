@@ -55,11 +55,14 @@ const stageItems = computed(() => report.value?.stageTrack ?? data.value?.stageT
 const repeatMeasurement = computed(() => report.value?.repeatMeasurement ?? null)
 
 /**
- * 页内导航编号是派生值：存在重复测量节时插入 03，后续节顺延；
- * 旧快照（无 repeatMeasurement）保持历史编号，避免锚点与文案错位。
+ * 小节编号是派生值，只用于节标题左侧页边的无框 mono 编号（VS-12 起不进导航）：
+ * 存在重复测量节时插入 03，后续节顺延；旧快照（无 repeatMeasurement）保持历史编号，
+ * 避免锚点与文案错位。
  */
-const navItems = computed<NavItem[]>(() => {
-  const items: NavItem[] = [
+type NumberedSection = NavItem & { index: string }
+
+const sections = computed<NumberedSection[]>(() => {
+  const items: NumberedSection[] = [
     { id: 'sec-conclusion', index: '01', label: '批次结论' },
     { id: 'sec-track', index: '02', label: '阶段轨道' },
   ]
@@ -73,9 +76,14 @@ const navItems = computed<NavItem[]>(() => {
   return items
 })
 
-/** 模板里的硬编码小节编号统一从导航派生，禁止再写死 03/04/05。 */
+/** 导航只保留标签文字 + 当前节指示线，编号不进导航（用户明确要求去步骤条/徽章感）。 */
+const navItems = computed<NavItem[]>(() =>
+  sections.value.map(({ id, label }) => ({ id, label })),
+)
+
+/** 节标题 eyebrow/页边编号统一从 sections 派生，禁止模板写死 03/04/05。 */
 function sectionIndex(id: string): string {
-  return navItems.value.find((i) => i.id === id)?.index ?? ''
+  return sections.value.find((s) => s.id === id)?.index ?? ''
 }
 
 /**
@@ -434,7 +442,12 @@ onBeforeUnmount(stopPolling)
         <section id="sec-conclusion" class="section" aria-labelledby="h-conclusion">
           <div class="section-head" v-reveal>
             <div>
-              <p class="eyebrow">01 / Batch & Precheck</p>
+              <p class="eyebrow">
+                <span class="section-num" aria-hidden="true">{{ sectionIndex('sec-conclusion') }}</span><span
+                  class="eyebrow__sep"
+                  aria-hidden="true"
+                >/</span>Batch & Precheck
+              </p>
               <h2 id="h-conclusion">批次结论与执行前预检</h2>
             </div>
             <p class="section-aside">stopOnFailure={{ batch?.stopOnFailure === false ? 'false' : 'true' }}；任一条失败即停止后续语句。</p>
@@ -504,7 +517,12 @@ onBeforeUnmount(stopPolling)
         <section id="sec-track" class="section" aria-labelledby="h-track">
           <div class="section-head" v-reveal>
             <div>
-              <p class="eyebrow">02 / Stage Track</p>
+              <p class="eyebrow">
+                <span class="section-num" aria-hidden="true">{{ sectionIndex('sec-track') }}</span><span
+                  class="eyebrow__sep"
+                  aria-hidden="true"
+                >/</span>Stage Track
+              </p>
               <h2 id="h-track">{{ stageItems.length ? `${stageItems.length} 阶段耗时轨道` : '阶段耗时轨道' }}</h2>
             </div>
             <p class="section-aside">阶段耗时来自编排器 stageTrack；条长按各段相对最大值编码，顶部堆叠条按总耗时占比。</p>
@@ -533,11 +551,16 @@ onBeforeUnmount(stopPolling)
           </StageTrack>
         </section>
 
-        <!-- 重复测量（仅 repeatMeasurement 存在时出现；编号由 navItems 派生） -->
+        <!-- 重复测量（仅 repeatMeasurement 存在时出现；编号由 sections 派生） -->
         <section v-if="repeatMeasurement" id="sec-repeat" class="section" aria-labelledby="h-repeat">
           <div class="section-head" v-reveal>
             <div>
-              <p class="eyebrow">{{ sectionIndex('sec-repeat') }} / Repeated Runs</p>
+              <p class="eyebrow">
+                <span class="section-num" aria-hidden="true">{{ sectionIndex('sec-repeat') }}</span><span
+                  class="eyebrow__sep"
+                  aria-hidden="true"
+                >/</span>Repeated Runs
+              </p>
               <h2 id="h-repeat">重复测量：各轮原始观测与汇总统计</h2>
             </div>
             <p class="section-aside">每轮使用全新一次性克隆串行测量；汇总值是计算结果，不是任何一次实测。</p>
@@ -549,7 +572,12 @@ onBeforeUnmount(stopPolling)
         <section id="sec-impact" class="section" aria-labelledby="h-impact">
           <div class="section-head" v-reveal>
             <div>
-              <p class="eyebrow">{{ sectionIndex('sec-impact') }} / Workload Impact</p>
+              <p class="eyebrow">
+                <span class="section-num" aria-hidden="true">{{ sectionIndex('sec-impact') }}</span><span
+                  class="eyebrow__sep"
+                  aria-hidden="true"
+                >/</span>Workload Impact
+              </p>
               <h2 id="h-impact">QPS 掉点、恢复曲线与 MDL 排队峰值</h2>
             </div>
             <p class="section-aside">
@@ -666,7 +694,12 @@ onBeforeUnmount(stopPolling)
         <section id="sec-statements" class="section" aria-labelledby="h-statements">
           <div class="section-head" v-reveal>
             <div>
-              <p class="eyebrow">{{ sectionIndex('sec-statements') }} / Statement Verdict</p>
+              <p class="eyebrow">
+                <span class="section-num" aria-hidden="true">{{ sectionIndex('sec-statements') }}</span><span
+                  class="eyebrow__sep"
+                  aria-hidden="true"
+                >/</span>Statement Verdict
+              </p>
               <h2 id="h-statements">语句级判决与证据链</h2>
             </div>
             <p class="section-aside">每条语句独立呈现：执行事实、重建/算法双判决、探针阶梯、binlog 与可逆性；不可判定项显示原因码而非确定结论。</p>

@@ -1,0 +1,578 @@
+{
+  "passed": 58,
+  "total": 58,
+  "checks": {
+    "no-hscroll-1440-top": true,
+    "no-hscroll-1440-pinned": true,
+    "no-hscroll-1440-bottom": true,
+    "section-num-no-overflow-1440": true,
+    "no-hscroll-1280-top": true,
+    "no-hscroll-1280-pinned": true,
+    "no-hscroll-1280-bottom": true,
+    "section-num-no-overflow-1280": true,
+    "no-hscroll-768-top": true,
+    "no-hscroll-768-pinned": true,
+    "no-hscroll-768-bottom": true,
+    "section-num-no-overflow-768": true,
+    "no-hscroll-390-top": true,
+    "no-hscroll-390-pinned": true,
+    "no-hscroll-390-bottom": true,
+    "section-num-no-overflow-390": true,
+    "nav-exists": true,
+    "nav-ordered-list": true,
+    "nav-five-items": true,
+    "nav-zero-index-nodes": true,
+    "nav-links-label-only": true,
+    "exactly-one-aria-current": true,
+    "nav-link-borderless": true,
+    "nav-link-background-transparent": true,
+    "nav-link-no-shadow": true,
+    "nav-label-borderless": true,
+    "active-has-indicator-line": true,
+    "inactive-indicator-collapsed": true,
+    "section-num-count-4": true,
+    "section-num-texts": true,
+    "section-num-borderless": true,
+    "section-num-absolute-on-wide": true,
+    "section-num-inline-on-narrow": true,
+    "click-land-sec-conclusion": true,
+    "click-spy-sec-conclusion": true,
+    "click-land-sec-track": true,
+    "click-spy-sec-track": true,
+    "click-land-sec-impact": true,
+    "click-spy-sec-impact": true,
+    "click-land-sec-statements": true,
+    "click-spy-sec-statements": true,
+    "click-land-sec-environment": true,
+    "click-spy-sec-environment": true,
+    "scrollspy-sec-conclusion": true,
+    "scrollspy-sec-track": true,
+    "scrollspy-sec-impact": true,
+    "scrollspy-sec-statements": true,
+    "scrollspy-sec-environment": true,
+    "keyboard-reaches-nav": true,
+    "focus-ring-visible": true,
+    "keyboard-enter-lands": true,
+    "entry-flow-three-nums-1440": true,
+    "entry-flow-nums-borderless-1440": true,
+    "entry-flow-three-nums-390": true,
+    "entry-flow-nums-borderless-390": true,
+    "report-console-zero-errors": true,
+    "entry-no-javascript-pageerror": true,
+    "entry-failures-only-missing-api-on-static-harness": true
+  },
+  "details": {
+    "viewports": {
+      "1440": {
+        "resources": {
+          "css": [
+            "http://127.0.0.1:8099/report-assets/main-BoAztBcK.css"
+          ],
+          "js": [
+            "http://127.0.0.1:8099/report-assets/main-yM925ue0.js"
+          ]
+        },
+        "sectionNums": [
+          {
+            "text": "01",
+            "left": 134,
+            "right": 160,
+            "width": 26,
+            "position": "absolute",
+            "borderWidth": "0px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "02",
+            "left": 134,
+            "right": 160,
+            "width": 26,
+            "position": "absolute",
+            "borderWidth": "0px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "03",
+            "left": 134,
+            "right": 160,
+            "width": 26,
+            "position": "absolute",
+            "borderWidth": "0px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "04",
+            "left": 134,
+            "right": 160,
+            "width": 26,
+            "position": "absolute",
+            "borderWidth": "0px",
+            "background": "rgba(0, 0, 0, 0)"
+          }
+        ],
+        "numOverflow": [],
+        "hscroll": {
+          "top": {
+            "sw": 1440,
+            "cw": 1440,
+            "bsw": 1440
+          },
+          "pinned": {
+            "sw": 1440,
+            "cw": 1440,
+            "bsw": 1440
+          },
+          "bottom": {
+            "sw": 1440,
+            "cw": 1440,
+            "bsw": 1440
+          }
+        }
+      },
+      "1280": {
+        "resources": {
+          "css": [
+            "http://127.0.0.1:8099/report-assets/main-BoAztBcK.css"
+          ],
+          "js": [
+            "http://127.0.0.1:8099/report-assets/main-yM925ue0.js"
+          ]
+        },
+        "sectionNums": [
+          {
+            "text": "01",
+            "left": 54,
+            "right": 80,
+            "width": 26,
+            "position": "absolute",
+            "borderWidth": "0px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "02",
+            "left": 54,
+            "right": 80,
+            "width": 26,
+            "position": "absolute",
+            "borderWidth": "0px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "03",
+            "left": 54,
+            "right": 80,
+            "width": 26,
+            "position": "absolute",
+            "borderWidth": "0px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "04",
+            "left": 54,
+            "right": 80,
+            "width": 26,
+            "position": "absolute",
+            "borderWidth": "0px",
+            "background": "rgba(0, 0, 0, 0)"
+          }
+        ],
+        "numOverflow": [],
+        "hscroll": {
+          "top": {
+            "sw": 1280,
+            "cw": 1280,
+            "bsw": 1280
+          },
+          "pinned": {
+            "sw": 1280,
+            "cw": 1280,
+            "bsw": 1280
+          },
+          "bottom": {
+            "sw": 1280,
+            "cw": 1280,
+            "bsw": 1280
+          }
+        }
+      },
+      "768": {
+        "resources": {
+          "css": [
+            "http://127.0.0.1:8099/report-assets/main-BoAztBcK.css"
+          ],
+          "js": [
+            "http://127.0.0.1:8099/report-assets/main-yM925ue0.js"
+          ]
+        },
+        "sectionNums": [
+          {
+            "text": "01",
+            "left": 30.7,
+            "right": 46.4,
+            "width": 15.7,
+            "position": "static",
+            "borderWidth": "0px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "02",
+            "left": 30.7,
+            "right": 46.4,
+            "width": 15.7,
+            "position": "static",
+            "borderWidth": "0px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "03",
+            "left": 30.7,
+            "right": 46.4,
+            "width": 15.7,
+            "position": "static",
+            "borderWidth": "0px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "04",
+            "left": 30.7,
+            "right": 46.4,
+            "width": 15.7,
+            "position": "static",
+            "borderWidth": "0px",
+            "background": "rgba(0, 0, 0, 0)"
+          }
+        ],
+        "numOverflow": [],
+        "hscroll": {
+          "top": {
+            "sw": 768,
+            "cw": 768,
+            "bsw": 768
+          },
+          "pinned": {
+            "sw": 768,
+            "cw": 768,
+            "bsw": 768
+          },
+          "bottom": {
+            "sw": 768,
+            "cw": 768,
+            "bsw": 768
+          }
+        }
+      },
+      "390": {
+        "resources": {
+          "css": [
+            "http://127.0.0.1:8099/report-assets/main-BoAztBcK.css"
+          ],
+          "js": [
+            "http://127.0.0.1:8099/report-assets/main-yM925ue0.js"
+          ]
+        },
+        "sectionNums": [
+          {
+            "text": "01",
+            "left": 18,
+            "right": 33.7,
+            "width": 15.7,
+            "position": "static",
+            "borderWidth": "0px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "02",
+            "left": 18,
+            "right": 33.7,
+            "width": 15.7,
+            "position": "static",
+            "borderWidth": "0px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "03",
+            "left": 18,
+            "right": 33.7,
+            "width": 15.7,
+            "position": "static",
+            "borderWidth": "0px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "text": "04",
+            "left": 18,
+            "right": 33.7,
+            "width": 15.7,
+            "position": "static",
+            "borderWidth": "0px",
+            "background": "rgba(0, 0, 0, 0)"
+          }
+        ],
+        "numOverflow": [],
+        "hscroll": {
+          "top": {
+            "sw": 390,
+            "cw": 390,
+            "bsw": 390
+          },
+          "pinned": {
+            "sw": 390,
+            "cw": 390,
+            "bsw": 390
+          },
+          "bottom": {
+            "sw": 390,
+            "cw": 390,
+            "bsw": 390
+          }
+        }
+      }
+    },
+    "structure": {
+      "navCount": 1,
+      "listTag": "OL",
+      "linkCount": 5,
+      "indexCount": 0,
+      "ariaCurrentCount": 1,
+      "linkInner": [
+        {
+          "href": "#sec-conclusion",
+          "childTags": [
+            "SPAN.toc__label"
+          ],
+          "text": "批次结论"
+        },
+        {
+          "href": "#sec-track",
+          "childTags": [
+            "SPAN.toc__label"
+          ],
+          "text": "阶段轨道"
+        },
+        {
+          "href": "#sec-impact",
+          "childTags": [
+            "SPAN.toc__label"
+          ],
+          "text": "QPS 影响"
+        },
+        {
+          "href": "#sec-statements",
+          "childTags": [
+            "SPAN.toc__label"
+          ],
+          "text": "语句与证据"
+        },
+        {
+          "href": "#sec-environment",
+          "childTags": [
+            "SPAN.toc__label"
+          ],
+          "text": "环境指纹"
+        }
+      ]
+    },
+    "badgeStyles": {
+      "link": {
+        "borderTop": "0px",
+        "borderBottom": "0px",
+        "borderLeft": "0px",
+        "borderRight": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "boxShadow": "none",
+        "borderRadius": "0px",
+        "padding": "10px 1px 9px"
+      },
+      "label": {
+        "borderTop": "0px",
+        "borderBottom": "0px",
+        "borderLeft": "0px",
+        "borderRight": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "boxShadow": "none",
+        "borderRadius": "0px",
+        "padding": "0px"
+      },
+      "activeWeight": "600",
+      "activeAfterTransform": "matrix(1, 0, 0, 1, 0, 0)",
+      "activeAfterHeight": "2px",
+      "inactiveAfterTransform": "matrix(0, 0, 0, 1, 0, 0)"
+    },
+    "clickResults": {
+      "#sec-conclusion": {
+        "sectionTop": 107.5625,
+        "active": "#sec-conclusion"
+      },
+      "#sec-track": {
+        "sectionTop": 107.578125,
+        "active": "#sec-track"
+      },
+      "#sec-impact": {
+        "sectionTop": 108.484375,
+        "active": "#sec-impact"
+      },
+      "#sec-statements": {
+        "sectionTop": 108.3125,
+        "active": "#sec-statements"
+      },
+      "#sec-environment": {
+        "sectionTop": 107.9375,
+        "active": "#sec-environment"
+      }
+    },
+    "scrollspyResults": {
+      "#sec-conclusion": "#sec-conclusion",
+      "#sec-track": "#sec-track",
+      "#sec-impact": "#sec-impact",
+      "#sec-statements": "#sec-statements",
+      "#sec-environment": "#sec-environment"
+    },
+    "keyboard": {
+      "reached": {
+        "tag": "A",
+        "cls": "toc__link",
+        "href": "#sec-conclusion"
+      },
+      "tabStops": 9
+    },
+    "focusStyle": {
+      "width": "2px",
+      "style": "solid",
+      "color": "rgb(184, 73, 42)"
+    },
+    "keyboardEnterTop": 107.5625,
+    "entryFlowNums": {
+      "1440": [
+        {
+          "text": "01",
+          "borderTop": "0px",
+          "borderLeft": "0px",
+          "background": "rgba(0, 0, 0, 0)",
+          "borderRadius": "0px",
+          "fontFamily": "\"IBM Plex Mono\", \"Cascadia Code\", Consolas, \"JetBrains Mono\", monospace",
+          "fontSize": "20px"
+        },
+        {
+          "text": "02",
+          "borderTop": "0px",
+          "borderLeft": "0px",
+          "background": "rgba(0, 0, 0, 0)",
+          "borderRadius": "0px",
+          "fontFamily": "\"IBM Plex Mono\", \"Cascadia Code\", Consolas, \"JetBrains Mono\", monospace",
+          "fontSize": "20px"
+        },
+        {
+          "text": "03",
+          "borderTop": "0px",
+          "borderLeft": "0px",
+          "background": "rgba(0, 0, 0, 0)",
+          "borderRadius": "0px",
+          "fontFamily": "\"IBM Plex Mono\", \"Cascadia Code\", Consolas, \"JetBrains Mono\", monospace",
+          "fontSize": "20px"
+        }
+      ],
+      "390": [
+        {
+          "text": "01",
+          "borderTop": "0px",
+          "borderLeft": "0px",
+          "background": "rgba(0, 0, 0, 0)",
+          "borderRadius": "0px",
+          "fontFamily": "\"IBM Plex Mono\", \"Cascadia Code\", Consolas, \"JetBrains Mono\", monospace",
+          "fontSize": "20px"
+        },
+        {
+          "text": "02",
+          "borderTop": "0px",
+          "borderLeft": "0px",
+          "background": "rgba(0, 0, 0, 0)",
+          "borderRadius": "0px",
+          "fontFamily": "\"IBM Plex Mono\", \"Cascadia Code\", Consolas, \"JetBrains Mono\", monospace",
+          "fontSize": "20px"
+        },
+        {
+          "text": "03",
+          "borderTop": "0px",
+          "borderLeft": "0px",
+          "background": "rgba(0, 0, 0, 0)",
+          "borderRadius": "0px",
+          "fontFamily": "\"IBM Plex Mono\", \"Cascadia Code\", Consolas, \"JetBrains Mono\", monospace",
+          "fontSize": "20px"
+        }
+      ]
+    },
+    "badResponses": [
+      {
+        "tag": "entry-1440",
+        "status": 404,
+        "url": "http://127.0.0.1:8099/api/target"
+      },
+      {
+        "tag": "entry-1440",
+        "status": 404,
+        "url": "http://127.0.0.1:8099/api/runs"
+      },
+      {
+        "tag": "entry-1440",
+        "status": 501,
+        "url": "http://127.0.0.1:8099/api/parse-preview"
+      },
+      {
+        "tag": "entry-390",
+        "status": 404,
+        "url": "http://127.0.0.1:8099/api/target"
+      },
+      {
+        "tag": "entry-390",
+        "status": 404,
+        "url": "http://127.0.0.1:8099/api/runs"
+      },
+      {
+        "tag": "entry-390",
+        "status": 501,
+        "url": "http://127.0.0.1:8099/api/parse-preview"
+      }
+    ]
+  },
+  "consoleErrors": [
+    "[entry-1440] console.error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "[entry-1440] console.error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "[entry-1440] console.error: Failed to load resource: the server responded with a status of 501 (Unsupported method ('POST'))",
+    "[entry-390] console.error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "[entry-390] console.error: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "[entry-390] console.error: Failed to load resource: the server responded with a status of 501 (Unsupported method ('POST'))"
+  ],
+  "pageErrors": [],
+  "badResponses": [
+    {
+      "tag": "entry-1440",
+      "status": 404,
+      "url": "http://127.0.0.1:8099/api/target"
+    },
+    {
+      "tag": "entry-1440",
+      "status": 404,
+      "url": "http://127.0.0.1:8099/api/runs"
+    },
+    {
+      "tag": "entry-1440",
+      "status": 501,
+      "url": "http://127.0.0.1:8099/api/parse-preview"
+    },
+    {
+      "tag": "entry-390",
+      "status": 404,
+      "url": "http://127.0.0.1:8099/api/target"
+    },
+    {
+      "tag": "entry-390",
+      "status": 404,
+      "url": "http://127.0.0.1:8099/api/runs"
+    },
+    {
+      "tag": "entry-390",
+      "status": 501,
+      "url": "http://127.0.0.1:8099/api/parse-preview"
+    }
+  ]
+}

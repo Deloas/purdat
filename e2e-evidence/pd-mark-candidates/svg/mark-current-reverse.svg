@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" color="#ece4d3" role="img" aria-label="mark-current reverse">
+  <g id="mark-current" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+
+      <path d="M4 8.4H28"></path>
+      <path d="M4 8.4V24"></path>
+      <path d="M4 24H7.7"></path>
+      <path d="M23.6 8.4V24"></path>
+      <path d="M23.6 24H19.9"></path>
+      <path d="M13.8 10.4V12.4"></path>
+      <ellipse cx="13.8" cy="15.6" rx="4.3" ry="1.6"></ellipse>
+      <path d="M9.5 15.6V22.4"></path>
+      <path d="M18.1 15.6V22.4"></path>
+      <path d="M9.5 19.2a4.3 1.6 0 0 0 8.6 0"></path>
+      <path d="M9.5 22.4a4.3 1.6 0 0 0 8.6 0"></path>
+    
+  </g>
+</svg>

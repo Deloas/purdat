@@ -3,7 +3,6 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 export interface NavItem {
   id: string
-  index: string
   label: string
 }
 
@@ -69,7 +68,6 @@ onBeforeUnmount(() => {
             :aria-current="activeId === item.id ? 'location' : undefined"
             :class="{ 'is-active': activeId === item.id }"
           >
-            <span class="toc__index" aria-hidden="true">{{ item.index }}</span>
             <span class="toc__label">{{ item.label }}</span>
           </a>
         </li>

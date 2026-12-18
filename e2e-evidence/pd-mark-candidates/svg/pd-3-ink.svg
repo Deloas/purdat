@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" color="#1d1a14" role="img" aria-label="pd-3 ink">
+  <g id="pd-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+
+      <path d="M15.5 5V27"></path>
+      <path d="M15.5 5C9.8 5 6.5 7.3 6.5 10s3.3 5 9 5"></path>
+      <path d="M15.5 5C22 5 25.5 9.6 25.5 16s-3.5 11-10 11"></path>
+      <path d="M15.5 18h-1.9M15.5 21h-1.9M15.5 24h-1.9"></path>
+    
+  </g>
+</svg>

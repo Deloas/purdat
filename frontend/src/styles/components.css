@@ -216,7 +216,6 @@
   position: relative;
   display: inline-flex;
   align-items: baseline;
-  gap: 5px;
   padding: 10px 1px 9px;
   font-size: 12.5px;
   font-weight: 400;
@@ -258,16 +257,8 @@
   transform: scaleX(1);
 }
 
-/* 序号：第三层级页码——更小、更浅、等宽、收紧间距；激活态不换强调色 */
-.toc__index {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0.03em;
-  color: var(--ink-4);
-  font-variant-numeric: tabular-nums;
-}
+/* VS-12：导航不再承载序号（用户反馈数字+方框像步骤条/徽章）。
+   小节编号唯一存在于节标题左侧页边 .section-num（见 base.css），导航只有文字+指示线。 */
 
 @media (max-width: 640px) {
   .toc__inner {

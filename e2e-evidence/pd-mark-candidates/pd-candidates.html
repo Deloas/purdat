@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>朴数 Purdat · P+D 共笔组合标候选（VS-12 设计稿，未落地）</title>
+<style>
+  @font-face {
+    font-family: 'Plex Mono';
+    src: url('../../frontend/node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
+    font-weight: 400; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: 'Plex Mono';
+    src: url('../../frontend/node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2') format('woff2');
+    font-weight: 500; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: 'Plex Sans';
+    src: url('../../frontend/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2') format('woff2');
+    font-weight: 400; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: 'Plex Sans';
+    src: url('../../frontend/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2') format('woff2');
+    font-weight: 600; font-style: normal; font-display: swap;
+  }
+
+  :root {
+    --outer: #e4dcc6;
+    --paper: #f6f3ea;
+    --paper-raised: #fbf9f2;
+    --ink: #1d1a14;
+    --ink-2: #3a352b;
+    --ink-3: #6e6858;
+    --ink-4: #8a8270;
+    --index: #877e6a;
+    --rule: #ddd3ba;
+    --rule-strong: #c7bba0;
+    --accent: #b8492a;
+    --dark: #201d17;
+    --dark-2: #2a261e;
+    --dark-rule: #3d382d;
+    --reverse: #ece4d3;
+    --reverse-dim: #a99f88;
+    --mono: 'Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    --sans: 'Plex Sans', 'IBM Plex Sans', 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--outer);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    padding: 40px 28px 56px;
+  }
+  .sheet { width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+
+  /* ---------- 页头 ---------- */
+  .sheet-head {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    padding: 30px 34px 26px;
+  }
+  .sheet-kicker {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--accent); margin: 0 0 12px;
+  }
+  .sheet-head h1 { font-size: 27px; font-weight: 600; letter-spacing: .01em; margin: 0 0 10px; }
+  .sheet-head p.lead { font-size: 14px; line-height: 1.8; color: var(--ink-2); margin: 0; max-width: 92ch; }
+  .sheet-head p.lead code {
+    font-family: var(--mono); font-size: 12px; background: var(--paper-raised);
+    border: 1px solid var(--rule); border-radius: 4px; padding: 1px 6px;
+  }
+  .guard {
+    margin-top: 16px; display: flex; gap: 10px; align-items: flex-start;
+    border: 1px dashed var(--rule-strong); border-radius: 8px;
+    padding: 10px 14px; font-size: 12.5px; line-height: 1.7; color: var(--ink-3);
+    background: rgba(255,255,255,.25);
+  }
+  .guard b { color: var(--ink-2); font-weight: 600; }
+
+  /* ---------- 矩阵卡片 ---------- */
+  .card {
+    background: var(--paper); border: 1px solid var(--rule); border-radius: 14px;
+    padding: 24px 28px 26px;
+  }
+  .card > h2 {
+    font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--ink-3); margin: 0 0 4px;
+  }
+  .card > .card-sub { font-size: 12.5px; color: var(--ink-4); margin: 0 0 18px; }
+
+  table.matrix { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  table.matrix th {
+    font-family: var(--mono); font-size: 10.5px; font-weight: 400; letter-spacing: .1em;
+    color: var(--ink-4); text-transform: uppercase; padding: 0 8px 12px; text-align: center;
+    border-bottom: 1px solid var(--rule);
+  }
+  table.matrix th:first-child { text-align: left; width: 290px; }
+  table.matrix td {
+    padding: 16px 8px; text-align: center; vertical-align: middle;
+    border-bottom: 1px solid var(--rule);
+  }
+  table.matrix tr:last-child td { border-bottom: none; }
+  table.matrix td.name { text-align: left; }
+  .name .id {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; color: var(--accent);
+    display: block; margin-bottom: 5px;
+  }
+  .name .cn { font-size: 14.5px; font-weight: 600; color: var(--ink); display: block; margin-bottom: 3px; }
+  .name .desc { font-size: 12px; line-height: 1.6; color: var(--ink-3); display: block; }
+  .cell { display: flex; align-items: center; justify-content: center; height: 56px; }
+  .cell svg { display: block; }
+  .size-cap {
+    display: block; margin-top: 7px; font-family: var(--mono); font-size: 10px;
+    color: var(--ink-4); letter-spacing: .06em;
+  }
+  tr.row-current td { background: rgba(184, 73, 42, .045); }
+  tr.row-current .name .id { color: var(--ink-3); }
+  .tag-current {
+    display: inline-block; margin-left: 8px; font-family: var(--mono); font-size: 9.5px;
+    letter-spacing: .1em; color: var(--accent); border: 1px solid rgba(184,73,42,.45);
+    border-radius: 3px; padding: 1px 5px; vertical-align: 2px;
+  }
+
+  /* ---------- 深底反白矩阵 ---------- */
+  .card--dark { background: var(--dark); border-color: var(--dark-rule); }
+  .card--dark > h2 { color: var(--reverse-dim); }
+  .card--dark > .card-sub { color: #7d7563; }
+  .card--dark table.matrix th { color: var(--reverse-dim); border-bottom-color: var(--dark-rule); }
+  .card--dark table.matrix td { border-bottom-color: var(--dark-rule); }
+  .card--dark .name .cn { color: var(--reverse); }
+  .card--dark .name .desc { color: var(--reverse-dim); }
+  .card--dark .name .id { color: #d98a6f; }
+  .card--dark .size-cap { color: #8d8471; }
+  .dark-stage { color: var(--reverse); }
+  tr.row-current-dark td { background: rgba(236, 228, 211, .04); }
+  tr.row-current-dark .name .id { color: var(--reverse-dim); }
+  .tag-current-dark {
+    display: inline-block; margin-left: 8px; font-family: var(--mono); font-size: 9.5px;
+    letter-spacing: .1em; color: var(--reverse); border: 1px solid #6b6350;
+    border-radius: 3px; padding: 1px 5px; vertical-align: 2px;
+  }
+
+  /* ---------- 评估 ---------- */
+  .notes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .note {
+    border: 1px solid var(--rule); border-radius: 10px; background: var(--paper-raised);
+    padding: 16px 18px 15px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .note--keep { border-left: 3px solid #5f7a45; }
+  .note--watch { border-left: 3px solid #b08a2e; }
+  .note--drop { border-left: 3px solid #a8543c; }
+  .note h3 { margin: 0; font-size: 14px; font-weight: 600; display: flex; align-items: baseline; gap: 9px; }
+  .note h3 .nid { font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; color: var(--ink-4); }
+  .verdict {
+    margin-left: auto; font-family: var(--mono); font-size: 9.5px; letter-spacing: .12em;
+    padding: 2px 7px; border-radius: 3px; white-space: nowrap;
+  }
+  .verdict--keep { color: #44592f; background: #e4ead8; border: 1px solid #b9c79f; }
+  .verdict--watch { color: #7c5f16; background: #f2e8cc; border: 1px solid #d6bf7e; }
+  .verdict--drop { color: #8c3a24; background: #f2dcd4; border: 1px solid #d6a493; }
+  .note p { margin: 0; font-size: 12.5px; line-height: 1.75; color: var(--ink-2); }
+  .note p .lab {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .1em; color: var(--ink-4);
+    text-transform: uppercase; margin-right: 6px;
+  }
+  .note ul { margin: 0; padding-left: 17px; }
+  .note li { font-size: 12.5px; line-height: 1.75; color: var(--ink-2); }
+  .note li + li { margin-top: 3px; }
+
+  .summary {
+    background: var(--paper); border: 1px solid var(--rule); border-radius: 14px; padding: 22px 28px;
+  }
+  .summary h2 { margin: 0 0 12px; font-family: var(--mono); font-size: 12px; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--ink-3); font-weight: 500; }
+  .summary ol { margin: 0; padding-left: 20px; }
+  .summary li { font-size: 13px; line-height: 1.9; color: var(--ink-2); }
+  .summary li b { color: var(--ink); }
+  .summary code { font-family: var(--mono); font-size: 11.5px; background: var(--paper-raised);
+    border: 1px solid var(--rule); border-radius: 4px; padding: 1px 6px; }
+
+  .sheet-foot {
+    font-family: var(--mono); font-size: 10.5px; color: var(--ink-4); text-align: center;
+    letter-spacing: .06em; line-height: 1.9;
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header class="sheet-head">
+    <p class="sheet-kicker">VS-12 EXPLORATION · 2026-12-18 · 设计候选稿 / NOT LANDED</p>
+    <h1>「P + D 共笔」组合标 · 4 候选对比</h1>
+    <p class="lead">
+      约束：32 网格、单线 <code>1.9</code>、圆头圆转角、墨色 <code>#1d1a14</code>（反白 <code>#ece4d3</code> / 深底 <code>#201d17</code>）。
+      共同思路：围绕「P 的碗与 D 的竖脊共笔」做四种结构解释（共脊共碗 / 侧连共笔 / 中脊对碗 / 顶梁融合），并让一条横笔或竖笔兼作量具刻线。
+      每候选按 <b>16 / 24 / 32 / 48 px</b> 真实尺寸渲染，与现行卡尺量柱标同框；下方另附深底反白矩阵。
+    </p>
+    <div class="guard">
+      <span>⛔</span>
+      <span><b>本页只是设计稿：</b>未替换 <code>public/brand/</code> 任何资产，未改 <code>BrandMark.vue</code> 与 <code>AppHeader.vue</code> 引用。
+      用户选定方向后才走 VS-11 的资产契约（master SVG → Vue 副本 → favicon 尺寸映射 → 证据图）落地。</span>
+    </div>
+  </header>
+
+  <!-- 浅色矩阵 -->
+  <section class="card" id="matrix-light">
+    <h2>Light Matrix · 纸底墨标（SVG 实渲染，单元格即真实 px）</h2>
+    <p class="card-sub">每行一个候选 + 末行为现行卡尺标对照；注意 16px 列的糊化与误读。</p>
+    <table class="matrix">
+      <colgroup><col style="width:290px"><col><col><col><col></colgroup>
+      <thead>
+        <tr><th>候选 / Concept</th><th>16 px</th><th>24 px</th><th>32 px</th><th>48 px</th></tr>
+      </thead>
+      <tbody id="tbody-light"></tbody>
+    </table>
+  </section>
+
+  <!-- 深底矩阵 -->
+  <section class="card card--dark" id="matrix-dark">
+    <h2>Reverse Matrix · 深底反白</h2>
+    <p class="card-sub">同一组 SVG 以 currentColor 反白；检验深底证物块 / README dark 场景。</p>
+    <table class="matrix">
+      <colgroup><col style="width:290px"><col><col><col><col></colgroup>
+      <thead>
+        <tr><th>候选 / Concept</th><th>16 px</th><th>24 px</th><th>32 px</th><th>48 px</th></tr>
+      </thead>
+      <tbody id="tbody-dark"></tbody>
+    </table>
+  </section>
+
+  <!-- 评估 -->
+  <section class="card">
+    <h2>Honest Critique · 逐候选淘汰评估（不凑数）</h2>
+    <p class="card-sub">结论基于本页真实像素渲染（另出 1x 像素矩阵 <code>pd-candidates-matrix-1x.png</code> 核对 16px）。</p>
+    <div class="notes-grid" id="notes-grid"></div>
+  </section>
+
+  <section class="summary">
+    <h2>Recommendation · 取舍建议</h2>
+    <ol id="rec-list"></ol>
+  </section>
+
+  <p class="sheet-foot">
+    朴数 Purdat · rehearsal/frontend · e2e-evidence/pd-mark-candidates · 生成脚本 render_sheet.py（Playwright + 内联 SVG）<br/>
+    几何唯一来源为本页 &lt;defs&gt; 内 32 网格路径；候选 SVG 单文件由脚本导出至 ./svg/
+  </p>
+</div>
+
+<!-- 唯一几何来源：所有矩阵单元 <use> 引用这些 g -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- 现行卡尺量柱主标（逐 path 复制自 public/brand/purdat-mark-current.svg，仅作对照，不改原文件） -->
+    <g id="mark-current" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 8.4H28"/>
+      <path d="M4 8.4V24"/>
+      <path d="M4 24H7.7"/>
+      <path d="M23.6 8.4V24"/>
+      <path d="M23.6 24H19.9"/>
+      <path d="M13.8 10.4V12.4"/>
+      <ellipse cx="13.8" cy="15.6" rx="4.3" ry="1.6"/>
+      <path d="M9.5 15.6V22.4"/>
+      <path d="M18.1 15.6V22.4"/>
+      <path d="M9.5 19.2a4.3 1.6 0 0 0 8.6 0"/>
+      <path d="M9.5 22.4a4.3 1.6 0 0 0 8.6 0"/>
+    </g>
+
+    <!-- PD-1 一碗双字 · 横切刻度尺：P 的竖脊就是 D 的竖脊 x8，P 的碗借用 D 的上半外弧；
+         y14 横笔既是 P 碗底又是切入 D 碗的刻度尺，下垂三刻。最贴「共笔」命题的紧凑 monogram。 -->
+    <g id="pd-1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 5V27"/>
+      <path d="M8 5C17 5 23.5 8.5 24 14"/>
+      <path d="M24 14C23.5 21.5 17 27 8 27"/>
+      <path d="M8 14H24"/>
+      <path d="M12.5 14v1.8M16 14v1.8M19.5 14v1.8"/>
+    </g>
+
+    <!-- PD-2 方碗侧连 · 共脊刻尺：P 在左 D 在右并排，P 碗右缘竖段与 D 竖脊 x18 重叠为同一笔；
+         P 碗底直笔即刻度尺，腹下两道短刻。最直白的「PD」连读。 -->
+    <g id="pd-2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7 5V27"/>
+      <path d="M18 5V27"/>
+      <path d="M7 5h6c3.4 0 5 1.8 5 4.5V14"/>
+      <path d="M7 14h11"/>
+      <path d="M10 14v1.8M13.5 14v1.8"/>
+      <path d="M18 5c5.6 0 8.5 4.6 8.5 11S23.6 27 18 27"/>
+    </g>
+
+    <!-- PD-3 中脊对碗：中央 x15.5 一笔脊柱同时是 P 的竖（左侧镜像碗）与 D 的脊（右侧整碗）；
+         脊下半左侧三道刻线，脊柱即量尺。最抽象、最符号化的一版。 -->
+    <g id="pd-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15.5 5V27"/>
+      <path d="M15.5 5C9.8 5 6.5 7.3 6.5 10s3.3 5 9 5"/>
+      <path d="M15.5 5C22 5 25.5 9.6 25.5 16s-3.5 11-10 11"/>
+      <path d="M15.5 18h-1.9M15.5 21h-1.9M15.5 24h-1.9"/>
+    </g>
+
+    <!-- PD-4 顶梁卡尺 · PD 悬挂：顶梁 y6 兼作二字顶线，梁上两道刻线；左下内勾脚尖呼应现行卡尺固定爪，
+         P 碗右缘与 D 脊 x18 共笔。量具血缘最强、与 VS-11 现标过渡最顺的一版。 -->
+    <g id="pd-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 6h24"/>
+      <path d="M11 6V4.4M14 6V4.4"/>
+      <path d="M8 6V26"/>
+      <path d="M8 6h5.5C16.7 6 18 7.6 18 10.2S16.7 14.6 13.5 14.6H8"/>
+      <path d="M18 6V26"/>
+      <path d="M18 6c5.3 0 8 4.2 8 10s-2.7 10-8 10"/>
+      <path d="M8 26h3.4"/>
+    </g>
+  </defs>
+</svg>
+
+<script>
+const CANDIDATES = [
+  {
+    id: 'pd-1', code: 'PD-1', cn: '一碗双字 · 横切刻度尺',
+    desc: 'P 与 D 共用同一条竖脊和同一段上碗外弧；横切笔既是 P 碗底也是刻度尺，下垂三刻。',
+    verdict: 'watch', verdictText: '概念最强 / 小尺寸待验',
+    critique: [
+      ['16px', '横切笔把 D 碗切成上下两个负空间，16px 下两腔都不足 2px，与三道刻线一起糊成「D 里多一横」的密纹；需要在像素网格上手工减刻（三刻→一刻）或出 16px 专用简化档。'],
+      ['误读', '大尺寸最有「仪器/量规」相，且天然像数据库剖面（横层），与产品语义意外契合；小尺寸可能被读成货币符号（Ð/₫）或带横杠的 O，而非 PD 两个字母——因为两字被合并得最彻底。'],
+      ['结论', '设计含量最高的方向，值得精修；但它是「图形标」不是「字母连写」，是否接受 PD 可读性让位于符号性，需要用户先拍板。'],
+    ],
+  },
+  {
+    id: 'pd-2', code: 'PD-2', cn: '方碗侧连 · 共脊刻尺',
+    desc: '最直白的并排 PD：P 碗右缘竖段与 D 竖脊重叠为同一笔，P 碗底直笔带两道短刻。',
+    verdict: 'keep', verdictText: '优先保留',
+    critique: [
+      ['16px', '四版里字母识别最稳：双竖 + 左上碗 + 右大碗的骨架在 16px 仍读 PD；碗底两道短刻约 0.95px 会发虚，但位于 P 腹下开放区，不与其他笔画粘连。'],
+      ['误读', '无外框、无底梁，不读挂锁/徽章；风险是 P 碗右竖与 D 脊共笔后两竖间距仅 11 单位，16px 下中宫偏紧，远看略像 RD——需要在精修时把 D 弧右放 0.5–1 单位拉开。'],
+      ['结论', '最均衡的候选：命题（共笔 + 横笔刻度）与可读性都在。建议作为主推荐继续：刻线减为一道或两刻对齐像素，再做 16px 手工对齐变体。'],
+    ],
+  },
+  {
+    id: 'pd-3', code: 'PD-3', cn: '中脊对碗 · 脊侧刻线',
+    desc: '中央一笔脊柱兼作 P 的竖（左侧镜像碗）与 D 的脊（右侧整碗），脊下半带三道刻度。',
+    verdict: 'watch', verdictText: '最独特 / 可读性冒险',
+    critique: [
+      ['16px', '左右两个碗在 16px 缩成中脊两侧两个小弧，镜像 P 基本不可辨，整体更像蝴蝶/φ/波形图标；脊侧三刻全部并入中竖。'],
+      ['误读', '这是四版里最不像「PD 两个字母」的一版：P 被镜像到左侧，不符合正常阅读顺序，用户要求的「字母 P 和 D 结合」可能被判定为看不出 PD。'],
+      ['结论', '作为抽象品牌符号最有记忆点，也最适合做 App 图标；但若目标是字母标，风险最高。建议仅在用户明确想要「符号化、不要求读出 PD」时继续。'],
+    ],
+  },
+  {
+    id: 'pd-4', code: 'PD-4', cn: '顶梁卡尺 · PD 悬挂',
+    desc: 'PD 悬挂在贯通顶梁下，梁上刻线、左下内勾脚尖延续现行卡尺固定爪血缘。',
+    verdict: 'drop', verdictText: '建议淘汰 / 或仅取元素',
+    critique: [
+      ['16px', '笔画数最多（顶梁 + 双竖 + 两碗 + 脚尖 + 双刻），16px 顶部梁与刻线粘成粗黑边，P 碗和 D 碗糊成一团；是四版中 16px 最脏的。'],
+      ['误读', '顶梁 + 双竖 + 底脚尖构成「门框/货架」轮廓，PD 像挂在架子上；虽然量具血缘最强，但方框/装置感正是用户想摆脱的掉价来源。'],
+      ['结论', '不建议作为 PD 标继续；但「顶梁刻线」和「内勾脚尖」两个元素可拆出来，在 PD-2 精修时择一点缀，保留与 VS-11 卡尺标的连续性。'],
+    ],
+  },
+];
+
+const CURRENT = { id: 'mark-current', code: 'CUR', cn: '现行卡尺量柱标', desc: 'VS-11 定稿，本页仅同框对照；候选未选中前保持线上不变。' };
+const SIZES = [16, 24, 32, 48];
+
+function cell(markId, size, dark) {
+  const cls = dark ? 'cell dark-stage' : 'cell';
+  return `<td><div class="${cls}">
+    <svg width="${size}" height="${size}" viewBox="0 0 32 32" role="img" aria-label="${size}px 渲染">
+      <use href="#${markId}"></use>
+    </svg></div><span class="size-cap">${size}px</span></td>`;
+}
+
+function row(c, dark) {
+  const current = c.id === 'mark-current';
+  const trCls = current ? (dark ? 'row-current-dark' : 'row-current') : '';
+  const tag = current ? `<span class="${dark ? 'tag-current-dark' : 'tag-current'}">现行 / SHIPPED</span>` : '';
+  return `<tr class="${trCls}">
+    <td class="name">
+      <span class="id">${c.code}${tag}</span>
+      <span class="cn">${c.cn}</span>
+      <span class="desc">${c.desc}</span>
+    </td>
+    ${SIZES.map((s) => cell(c.id, s, dark)).join('')}
+  </tr>`;
+}
+
+document.getElementById('tbody-light').innerHTML =
+  CANDIDATES.map((c) => row(c, false)).join('') + row(CURRENT, false);
+document.getElementById('tbody-dark').innerHTML =
+  CANDIDATES.map((c) => row(c, true)).join('') + row(CURRENT, true);
+
+document.getElementById('notes-grid').innerHTML = CANDIDATES.map((c) => `
+  <article class="note note--${c.verdict}">
+    <h3><span class="nid">${c.code}</span>${c.cn}
+      <span class="verdict verdict--${c.verdict}">${c.verdictText}</span>
+    </h3>
+    ${c.critique.map(([lab, txt]) => `<p><span class="lab">${lab}</span>${txt}</p>`).join('')}
+  </article>`).join('');
+
+document.getElementById('rec-list').innerHTML = `
+  <li><b>主推荐 PD-2（方碗侧连·共脊刻尺）</b>：唯一同时满足「读出 PD + 共笔 + 横笔刻度 + 16px 不糊」的候选；下一轮只做像素精修（D 弧右放拉开中宫、刻线对齐像素网格、16px 手工简化档）。</li>
+  <li><b>备选 PD-1（一碗双字）</b>：设计概念最新、最像数据库剖面/量规，但本质是图形符号而非字母连写，且 16px 密纹；若用户更想要「有记忆点的图标」而非清楚的 PD 字标，选它并承担 favicon 专用变体成本。</li>
+  <li><b>PD-3 仅在「去字母化」时考虑</b>：镜像 P 破坏阅读顺序，当前命题下不推荐。</li>
+  <li><b>PD-4 建议淘汰</b>：笔画密度最高、16px 最脏且有门框/货架误读；其顶梁刻线与内勾脚尖可作为元素反哺 PD-2。</li>
+  <li><b>诚实边界：</b>16px 下 1.9 线宽的任何复杂共笔标都接近像素极限，没有「一个 master 直接缩放四档」的便宜方案——现行卡尺标本身也是 16px G 变体 + 32/48 精缩 C 变体的多资产契约，PD 标落地时应沿用。</li>
+  <li><b>流程：</b>本稿留在 <code>e2e-evidence/pd-mark-candidates/</code>；用户选定方向后再改 <code>public/brand/</code>、<code>BrandMark.vue</code>、favicon 与 design-system §15，并跑完整构建/截图/验收。当前线上资产与 AppHeader 引用零改动。</li>`;
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" color="#1d1a14" role="img" aria-label="pd-2 ink">
+  <g id="pd-2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+
+      <path d="M7 5V27"></path>
+      <path d="M18 5V27"></path>
+      <path d="M7 5h6c3.4 0 5 1.8 5 4.5V14"></path>
+      <path d="M7 14h11"></path>
+      <path d="M10 14v1.8M13.5 14v1.8"></path>
+      <path d="M18 5c5.6 0 8.5 4.6 8.5 11S23.6 27 18 27"></path>
+    
+  </g>
+</svg>

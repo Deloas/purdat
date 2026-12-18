@@ -1,0 +1,72 @@
+{
+  "badgeStyles": {
+    "link": {
+      "borderTop": "0px",
+      "borderBottom": "0px",
+      "borderLeft": "0px",
+      "borderRight": "0px",
+      "background": "rgba(0, 0, 0, 0)",
+      "boxShadow": "none",
+      "borderRadius": "0px",
+      "padding": "10px 1px 9px"
+    },
+    "label": {
+      "borderTop": "0px",
+      "borderBottom": "0px",
+      "borderLeft": "0px",
+      "borderRight": "0px",
+      "background": "rgba(0, 0, 0, 0)",
+      "boxShadow": "none",
+      "borderRadius": "0px",
+      "padding": "0px"
+    },
+    "activeWeight": "600",
+    "activeAfterTransform": "matrix(1, 0, 0, 1, 0, 0)",
+    "activeAfterHeight": "2px",
+    "inactiveAfterTransform": "matrix(0, 0, 0, 1, 0, 0)"
+  },
+  "structure": {
+    "navCount": 1,
+    "listTag": "OL",
+    "linkCount": 5,
+    "indexCount": 0,
+    "ariaCurrentCount": 1,
+    "linkInner": [
+      {
+        "href": "#sec-conclusion",
+        "childTags": [
+          "SPAN.toc__label"
+        ],
+        "text": "批次结论"
+      },
+      {
+        "href": "#sec-track",
+        "childTags": [
+          "SPAN.toc__label"
+        ],
+        "text": "阶段轨道"
+      },
+      {
+        "href": "#sec-impact",
+        "childTags": [
+          "SPAN.toc__label"
+        ],
+        "text": "QPS 影响"
+      },
+      {
+        "href": "#sec-statements",
+        "childTags": [
+          "SPAN.toc__label"
+        ],
+        "text": "语句与证据"
+      },
+      {
+        "href": "#sec-environment",
+        "childTags": [
+          "SPAN.toc__label"
+        ],
+        "text": "环境指纹"
+      }
+    ]
+  }
+}

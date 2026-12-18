@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" color="#ece4d3" role="img" aria-label="pd-4 reverse">
+  <g id="pd-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+
+      <path d="M4 6h24"></path>
+      <path d="M11 6V4.4M14 6V4.4"></path>
+      <path d="M8 6V26"></path>
+      <path d="M8 6h5.5C16.7 6 18 7.6 18 10.2S16.7 14.6 13.5 14.6H8"></path>
+      <path d="M18 6V26"></path>
+      <path d="M18 6c5.3 0 8 4.2 8 10s-2.7 10-8 10"></path>
+      <path d="M8 26h3.4"></path>
+    
+  </g>
+</svg>
