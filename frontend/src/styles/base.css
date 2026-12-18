@@ -119,7 +119,7 @@ samp {
    全页内容区分区线只保留三处：报告头收口、附录通栏顶线、页脚。 */
 .section {
   padding-block: clamp(56px, 8vh, 96px);
-  scroll-margin-top: calc(var(--header-h) + var(--subnav-h) + 12px);
+  scroll-margin-top: calc(var(--header-h) + var(--toc-h) + 12px);
 }
 
 .section--tight {
@@ -277,7 +277,7 @@ samp {
   padding-block: clamp(48px, 7vh, 80px) clamp(28px, 4vh, 44px);
   background: var(--paper-sunken);
   border-top: 1px solid var(--rule);
-  scroll-margin-top: calc(var(--header-h) + var(--subnav-h) + 12px);
+  scroll-margin-top: calc(var(--header-h) + var(--toc-h) + 12px);
 }
 
 .appendix .section-head {

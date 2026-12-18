@@ -1,0 +1,17 @@
+{
+  "passed": 6,
+  "total": 6,
+  "checks": {
+    "built-toc-rendered": true,
+    "built-click-land": true,
+    "built-spy-active": true,
+    "built-no-h-scroll-390": true,
+    "built-entry-renders": true,
+    "built-console-zero": true
+  },
+  "errors": [],
+  "metrics390": {
+    "sw": 390,
+    "cw": 390
+  }
+}

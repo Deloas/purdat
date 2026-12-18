@@ -1,0 +1,145 @@
+{
+  "mode": "after",
+  "passed": 29,
+  "total": 29,
+  "checks": {
+    "no-h-scroll-1440": true,
+    "no-h-scroll-768": true,
+    "no-h-scroll-390": true,
+    "nav-exists": true,
+    "nav-is-ordered-toc": true,
+    "five-items": true,
+    "exactly-one-current": true,
+    "click-land-sec-conclusion": true,
+    "click-spy-sec-conclusion": true,
+    "click-land-sec-track": true,
+    "click-spy-sec-track": true,
+    "click-land-sec-impact": true,
+    "click-spy-sec-impact": true,
+    "click-land-sec-statements": true,
+    "click-spy-sec-statements": true,
+    "click-land-sec-environment": true,
+    "click-spy-sec-environment": true,
+    "scrollspy-sec-conclusion": true,
+    "scrollspy-sec-track": true,
+    "scrollspy-sec-impact": true,
+    "scrollspy-sec-statements": true,
+    "scrollspy-sec-environment": true,
+    "keyboard-reaches-nav": true,
+    "focus-ring-visible": true,
+    "keyboard-enter-lands": true,
+    "reduced-motion-behavior-auto": true,
+    "reduced-motion-instant-land": true,
+    "header-same-component": true,
+    "console-zero-errors": true
+  },
+  "details": {
+    "hscroll-1440-top": {
+      "sw": 1440,
+      "cw": 1440,
+      "bsw": 1440
+    },
+    "hscroll-1440-bottom": {
+      "sw": 1440,
+      "cw": 1440,
+      "bsw": 1440
+    },
+    "hscroll-768-top": {
+      "sw": 768,
+      "cw": 768,
+      "bsw": 768
+    },
+    "hscroll-768-bottom": {
+      "sw": 768,
+      "cw": 768,
+      "bsw": 768
+    },
+    "hscroll-390-top": {
+      "sw": 390,
+      "cw": 390,
+      "bsw": 390
+    },
+    "hscroll-390-bottom": {
+      "sw": 390,
+      "cw": 390,
+      "bsw": 390
+    },
+    "structure": {
+      "navCount": 1,
+      "tocNav": true,
+      "listTag": "OL",
+      "linkCount": 5,
+      "ariaCurrent": 1
+    },
+    "hrefs": [
+      "#sec-conclusion",
+      "#sec-track",
+      "#sec-impact",
+      "#sec-statements",
+      "#sec-environment"
+    ],
+    "click-results": {
+      "#sec-conclusion": {
+        "sectionTop": 107.5625,
+        "active": "#sec-conclusion"
+      },
+      "#sec-track": {
+        "sectionTop": 107.578125,
+        "active": "#sec-track"
+      },
+      "#sec-impact": {
+        "sectionTop": 108.484375,
+        "active": "#sec-impact"
+      },
+      "#sec-statements": {
+        "sectionTop": 108.3125,
+        "active": "#sec-statements"
+      },
+      "#sec-environment": {
+        "sectionTop": 107.9375,
+        "active": "#sec-environment"
+      }
+    },
+    "scrollspy-results": {
+      "#sec-conclusion": "#sec-conclusion",
+      "#sec-track": "#sec-track",
+      "#sec-impact": "#sec-impact",
+      "#sec-statements": "#sec-statements",
+      "#sec-environment": "#sec-environment"
+    },
+    "keyboard": {
+      "reached": {
+        "tag": "A",
+        "cls": "toc__link",
+        "href": "#sec-conclusion"
+      },
+      "tabStops": 9
+    },
+    "focus-style": {
+      "width": "2px",
+      "style": "solid",
+      "color": "rgb(184, 73, 42)"
+    },
+    "keyboard-enter-top": 107.5625,
+    "reduced-motion": {
+      "scrollBehavior": "auto",
+      "sectionTop": 108.3125
+    },
+    "header-report": {
+      "count": 1,
+      "height": 56,
+      "bg": "rgb(246, 243, 234)",
+      "border": "1px solid rgb(225, 217, 196)",
+      "brandHref": "/"
+    },
+    "header-entry": {
+      "count": 1,
+      "height": 56,
+      "bg": "rgb(246, 243, 234)",
+      "border": "1px solid rgb(225, 217, 196)",
+      "brandHref": "/"
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": []
+}

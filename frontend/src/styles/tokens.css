@@ -103,6 +103,7 @@
   --d-draw: 900ms;
 
   --header-h: 56px;
-  --subnav-h: 46px;
+  /* VS-10：粘性目录索引条高度（原 --subnav-h 46px 的 tab 条降级为更细的目录条） */
+  --toc-h: 40px;
   --shell-w: 1180px;
 }

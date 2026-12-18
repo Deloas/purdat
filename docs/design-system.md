@@ -177,7 +177,7 @@ CSS 变量定义在 `frontend/src/styles/tokens.css`，组件只允许引用 `va
 | 阶段条 `scaleX(0→1)`，transform-origin:left，按序 stagger 80ms | 轨道进入视口 | 各阶段耗时长短的视觉编码 |
 | 英雄数字 count-up 800ms，仅一次 | 英雄区进入视口 | 测量值落定（必须用真实值，禁止假计数） |
 | 图表 crosshair/tooltip、scrubber 联动 | hover / 键盘方向键 | 精确读数 |
-| 小节导航激活指示条滑动（transform） | scroll-spy / 点击 | 当前位置 |
+| 目录索引当前节短指示线 scaleX（transform，`--d-fast`） | scroll-spy / 点击 | 当前位置（VS-10 起是书页目录的短指示线，不是 Tab 滑块） |
 | 状态切换（如图表 Tab 换序列） | 点击分段控件 | 数据集切换，200ms cross-fade |
 
 ### 4.3 禁止与降级
@@ -252,7 +252,7 @@ CSS 变量定义在 `frontend/src/styles/tokens.css`，组件只允许引用 `va
 1. **顶栏**（56px，实色 `--paper` + 底部 1px rule）：左侧产品字标 `DB Rehearsal` + 小型 `证据报告 / EVIDENCE REPORT` 眉标；右侧 runCode（mono）+ 来源标记。左侧含「返回新建」链接 `/`（VS-5 起为 Vue `EntryView` 提交入口）。
 2. **报告头（不对称 8/4）**：左：eyebrow `REHEARSAL REPORT · RH-20261217-0020`、h1（对象 + 动作的人话标题，如「`orders` 表 `FORCE` 重建」）、结论导语（`workloadImpact.conclusion` 原文）；右：状态组（编排 SUCCEEDED / 结论级别 MEASURED / 判决 AVAILABLE 三枚小胶囊）+ 生成时间（`Intl.DateTimeFormat('zh-CN', …)`）。
 3. **英雄指标行（L1）**：无框开放排版的 4 列 Rule Row：QPS 跌幅 `41.2%`（`.metric--drop`，`--fs-lead` 赭橙，全页唯一最大）、恢复 `11.9 s`（`.metric--recovery`，`--fs-lead-sub` 墨色）、谷底 `906.53 QPS` 与 DDL 等待 `25.97 s`（`.metric--support`，`--fs-support`）；每个带 `.t-label` 小标签与 `.t-note` 口径副文；组间仅一根竖发丝线。
-4. **粘性小节导航**（sticky top:56px，实色纸底 + 底边线）：结论 / 阶段轨道 / 性能曲线 / 语句与证据 / 环境指纹；scroll-spy 激活态；锚点 `scroll-margin-top:120px`。
+4. **粘性报告目录（VS-10：索引语义，不是 Tab 条）**：组件 `components/SectionNav.vue`，结构 `nav.toc[aria-label="报告目录"] > .toc__inner > span.toc__caption（「目录」眉标）+ ol.toc__list > li.toc__item > a.toc__link`，条目为 01 批次结论 / 02 阶段轨道 / 03 QPS 影响 / 04 语句与证据 / 05 环境指纹。sticky `top:var(--header-h)`、条高 `--toc-h:40px`、实色纸底 + 1px 底边线。视觉语言对齐书页目录：**无等宽底色块**，hover 只变字色（无按钮底/位移/阴影）；序号 `.toc__index` 是第三层级（10px、`--ink-4`、IBM Plex Mono + tnum、与标签 gap 5px，激活时也不升级为强调色），像页码而非编号按钮；当前节 = 字重 600 + `--ink` 墨色 + 与条底边分离（bottom:3px）的 2px 赭橙短指示线（`::after` scaleX）+ `aria-current="location"`，颜色不是唯一信道。scroll-spy 判定线 = `.app-header` 与 `.toc` 的**运行时实测高度** + 16px 呼吸间距（不写死魔数）；点击走原生锚点 + CSS 平滑滚动，`.section`/`.appendix` 的 `scroll-margin-top: calc(var(--header-h) + var(--toc-h) + 12px)`。≤640px 隐藏「目录」眉标与其右分隔线，`ol` 横向滚动（滚动条隐藏，边缘裁切提示可滑），链接触摸高度 ≥40px。入口页与报告页共用 `AppHeader`（`App.vue` 全局挂载同一组件），页头天然一致；入口 hero 内的 01/02/03 是静态步骤说明，不是导航组件，不要改成锚点。
 5. **01 批次结论**：Stat Rule Row（总计/已生效/失败/跳过，数字来自 `report.batch`）+ 批次 warning/halfApplied 诚实条带 + `longTransactionPrecheck` 状态（CLEAN 也要展示阈值与 warning 原文）。
 6. **02 阶段耗时轨道**（§5.3）。
 7. **03 QPS 影响测量**：复现参数条（image/threads/duration/warmup/interval/seed/恢复判据，definition 网格）→ 主图 + Tab + scrubber + 峰值指标行（连接/运行/MDL/锁等待）→ 口径 caveats 列表 → 可折叠 sysbench 原始日志（`<details>` + 深色 `<pre>`，最大高 420px 内滚）。
@@ -281,7 +281,7 @@ CSS 变量定义在 `frontend/src/styles/tokens.css`，组件只允许引用 `va
 ## 9. 可访问性基线（WCAG 2.2 AA）
 
 - 跳转链接 `.skip-link` 到 `#main`；**所有 `<main>` 分支（报告主体 / loading / error / 非终态）都必须渲染 `id="main" tabindex="-1"`**（VS-4 前只有主体分支有，导致 skip-link 目标缺失）；语义地标 `header/nav/main/footer`；每页恰好一个 h1，标题层级不跳。
-- 所有交互元素是原生 `<button>`/`<a>`/`<input type="range">`/`<details>`；图标按钮必须有 `aria-label`；导航用 `<a :href>`（支持中键/Ctrl 新标签），不用 div click。
+- 所有交互元素是原生 `<button>`/`<a>`/`<input type="range">`/`<details>`；图标按钮必须有 `aria-label`；导航用 `<a :href>`（支持中键/Ctrl 新标签），不用 div click。报告目录用有序列表 `ol > li > a` 表达线性阅读顺序，当前节标 `aria-current="location"`（VS-10）；它是页内锚点目录，**不要**加 `role="tablist"/tab/tabpanel`——单页线性报告不存在面板切换，套 Tab 语义会误导屏幕阅读器。
 - 焦点：`:focus-visible { outline:2px solid var(--accent-line); outline-offset:2px; border-radius:var(--r-xs); }`；禁止无替代的 `outline:none`。sticky 导航不得遮挡锚点焦点（`scroll-margin-top`）。
 - 颜色对比：正文 ≥ 4.5:1，大数字/大标题 ≥ 3:1；状态不靠颜色 alone。
 - 图表：键盘可逐点浏览（range 或方向键）、有视觉隐藏数据表、SVG 有标题与描述；动画遵守 §4.3。
@@ -370,6 +370,21 @@ rehearsal/
 5. **无障碍实证修复**：四个 `<main>` 分支补齐 `id="main" tabindex="-1"`（skip-link 目标）；subnav 改实色底防滚动透字。
 6. **证据**：Playwright 16 项断言全过 + before/after 录像与对照图，目录 `e2e-evidence/vs4-ui-review/`。
 7. **明确未做**：三个 sysbench 深色原始日志块仍平铺（规范要求的 `<details>` 折叠留待 VS-5，见 REVIEW 遗留 1）；未改任何后端 API 契约。
+
+---
+
+## 14. VS-10 修订记录（2026-12-18，顶部导航去 Tab 化：tab 条 → 粘性目录索引）
+
+触发：用户反馈「01 批次结论 / 02 阶段轨道 / … 看起来像 tab，但点击只是同页滚动；数字前缀像编号按钮，不专业」。已定结论：保持单页线性报告与证据链连续，**不拆六个独立页面**，只改导航的视觉语义与组件结构；Logo 重设计另案处理，本轮不动。
+
+1. **语义/结构**：`.subnav` 平铺链接条改为 `nav.toc > span.toc__caption（目录）+ ol.toc__list > li.toc__item > a.toc__link`；`aria-label` 由「报告小节导航」改为「报告目录」，激活态在 `.is-active` 之外补 `aria-current="location"`；明确不使用 `tablist/tab` 角色（无面板切换）。
+2. **序号降级为第三层级**：`.toc__index` 从 10.5px / 字距 .08em / 激活变赭橙，改为 10px、`--ink-4`、IBM Plex Mono + tnum、与标签间距收紧到 5px 的「书页页码」；激活时序号也不升级为强调色，强调只给字重/墨色/指示线。
+3. **去除 tab 视觉语言**：删掉与目录条底边重合的 2px 激活边框（经典 tab 指示）和 12px 14px 的按钮式 padding；激活 = 字重 600 + `--ink` 墨色 + 距条底边 3px、与文字等宽的 2px 赭橙短指示线（`::after` `scaleX(0→1)`，`--d-fast`）；hover 仅颜色变化，无底色块/位移/阴影。新增「目录」眉标与右侧 1px 发丝分隔（≤640px 隐藏）。
+4. **高度与滚动联动**：token `--subnav-h:46px` 由 `--toc-h:40px` 取代；`.section`/`.appendix` 的 `scroll-margin-top` 同步引用新 token；scroll-spy 判定线改为运行时测量 `.app-header` + `.toc` 的 `offsetHeight` + 16px 呼吸间距，替代写死的 132，条改版/换行后不漂移；滚到底部强制收口最后一节。
+5. **顺手修复 390 横向滚动（既有缺陷，非目录引入）**：`.chart-card__head` 的文本 flex 子项补 `flex:1 1 240px; min-width:0`、`.chart-subtitle` 加 `overflow-wrap:anywhere`，修复口径说明中 `Com_select+Com_insert+…` 不可断长 token 把头部顶到 452px、文档 scrollWidth=487 的问题；`.data-table` 仍在 `.table-scroll` 内内部滚动，符合 §12「数据表允许内部滚动」例外。
+6. **页头一致性核查**：入口页 `/`（`EntryView`）与报告页 `/runs/:code`（`ReportView`）本就由 `App.vue` 全局挂载同一个 `components/AppHeader.vue`，同一 bundle、同一组件实例，无需合并；Playwright 断言两页 `.app-header` 数量/高度/底色/brand href 一致。入口 hero 的 `01 粘贴与解析切分 / 02 克隆并真跑 / 03 证据报告与可逆性判定` 是静态步骤说明，保持非导航。
+7. **证据**：`e2e-evidence/vs10-toc-nav/`：`nav_check.py`（before/after 双模式）产出改前/改后同名截图与四张上下拼接对照图（1440/768/390 导航 + 入口页）；after 29/29 通过——五节点击落位 `top≈107.5px`（区间 55–185）、五节 scrollspy 全对、三视口顶/底均无横向滚动、键盘 Tab 可达目录链接且 `:focus-visible` 2px 焦点环可见、Enter 落位、`prefers-reduced-motion: reduce` 下 `scroll-behavior:auto` 且瞬时落位、两页页头一致、console/pageerror 为零。`built_smoke.py` + `serve_built.py` 对 `npm run build` 回灌产物（:8099 模拟 `WebConfig` 的 `/runs/* → report.html` forward）6/6 通过。
+8. **明确未做**：不改后端/API 契约、不改报告内容区结构、不铺新页面、不动 Logo；纯前端改动，未跑 MySQL 容器与性能基准（遵守 AGENTS 规则 1/2/5）。
 
 ---
 

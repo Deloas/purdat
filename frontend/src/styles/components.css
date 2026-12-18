@@ -134,8 +134,12 @@
   padding: 1px 6px;
 }
 
-/* ---------------- 小节粘性导航 ---------------- */
-.subnav {
+/* ---------------- 小节粘性目录（索引，不是 Tab） ----------------
+   VS-10：视觉语义从「等宽底色块 + 贴条底边的激活下划线」的 tab 条，
+   改为书目录式索引：无按钮色块、hover 只变字色；序号降级为第三层级
+   （10px mono 页码感，激活时也不升级为强调色）；当前节用字重 + 墨色
+   + 与条底边分离的短指示线表达。结构是 nav > ol > li > a。 */
+.toc {
   position: sticky;
   top: var(--header-h);
   z-index: 40;
@@ -144,51 +148,123 @@
   border-bottom: 1px solid var(--rule);
 }
 
-.subnav__inner {
+.toc__inner {
   display: flex;
-  align-items: stretch;
-  gap: 4px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  align-items: center;
+  gap: 16px;
+  min-height: var(--toc-h);
 }
 
-.subnav__inner::-webkit-scrollbar {
+.toc__caption {
+  flex: none;
+  align-self: stretch;
+  display: inline-flex;
+  align-items: center;
+  padding-right: 14px;
+  border-right: 1px solid var(--rule);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--ink-4);
+  white-space: nowrap;
+}
+
+.toc__list {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 22px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.toc__list::-webkit-scrollbar {
   display: none;
 }
 
-.subnav__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 14px 11px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink-3);
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  white-space: nowrap;
-  touch-action: manipulation;
+.toc__item {
+  flex: none;
 }
 
-.subnav__link:hover {
+.toc__link {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 10px 1px 9px;
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--ink-3);
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: color var(--d-fast) var(--ease-out);
+}
+
+/* 索引链接不使用全局下划线 hover，避免读成正文链接/按钮 */
+.toc__link:hover {
   color: var(--ink);
   text-decoration: none;
 }
 
-.subnav__link.is-active {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
+/* 当前节：字重差 + 墨色（颜色不是唯一信道，另有指示线与 aria-current） */
+.toc__link.is-active {
+  color: var(--ink);
+  font-weight: 600;
 }
 
-.subnav__index {
+/* 短指示线：宽度只包住本条目录文字，与目录条底边分离，不是 tab 边框 */
+.toc__link::after {
+  content: '';
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  bottom: 3px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--d-fast) var(--ease-out);
+}
+
+.toc__link.is-active::after {
+  transform: scaleX(1);
+}
+
+/* 序号：第三层级页码——更小、更浅、等宽、收紧间距；激活态不换强调色 */
+.toc__index {
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.03em;
   color: var(--ink-4);
+  font-variant-numeric: tabular-nums;
 }
 
-.subnav__link.is-active .subnav__index {
-  color: var(--accent);
+@media (max-width: 640px) {
+  .toc__inner {
+    gap: 0;
+  }
+
+  .toc__caption {
+    display: none;
+  }
+
+  .toc__list {
+    gap: 16px;
+  }
+
+  /* 40px 条高下保持足够触摸高度，横向滚动区不出现滚动条 */
+  .toc__link {
+    padding-block: 11px 10px;
+  }
 }
 
 /* ---------------- 报告头 / Hero ---------------- */
@@ -1019,6 +1095,13 @@
   margin-bottom: 14px;
 }
 
+/* 口径说明里含 Com_select+Com_insert+… 这类不可断 ASCII 长串，
+   flex 文本子项必须允许收缩，否则 390 视口会被顶出横向滚动（VS-10）。 */
+.chart-card__head > div:first-child {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
 .chart-title {
   font-size: var(--fs-h3);
   font-weight: 600;
@@ -1029,6 +1112,8 @@
   font-size: var(--fs-caption);
   color: var(--ink-3);
   margin-top: 3px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .segmented {
