@@ -257,7 +257,8 @@ public class RehearsalOrchestrator {
                     cc.bufferPoolBytes(), cc.containerNamePrefix(), cc.startupTimeoutS(),
                     cc.batchSize(), cc.fetchSize(),
                     effectiveRequestedMethod, cc.logicalFallback(),
-                    cc.sourceContainer(), cc.donorCloneBase(), cc.stageVolume());
+                    cc.sourceContainer(), cc.donorCloneBase(), cc.stageVolume(),
+                    cc.warmDatadirEnabled(), cc.warmVolume());
             handle = provisioner.provision(cloneRequest);
             var stats = handle.stats();
             // clone_method 落实际路径（CLONE/LOGICAL）；降级时与请求路径不同，报告另存 fallbackReason

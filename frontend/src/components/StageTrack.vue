@@ -3,9 +3,18 @@ import { computed } from 'vue'
 import type { StageTrackItem } from '../types'
 import { fmtMs, fmt1 } from '../lib/format'
 
-const props = defineProps<{ items: StageTrackItem[] | null | undefined }>()
+const props = defineProps<{
+  items: StageTrackItem[] | null | undefined
+  /** 真实 sysbench 负载总时长（秒）；null/缺省时图例不得谎称「含 75 s 负载」 */
+  loadSeconds?: number | null
+}>()
 
 const items = computed(() => props.items ?? [])
+const executeLegend = computed(() =>
+  props.loadSeconds != null && props.loadSeconds > 0
+    ? `EXECUTE 执行窗口（含 ${fmt1(props.loadSeconds)} s sysbench 负载）`
+    : 'EXECUTE 执行窗口（顺序执行语句）',
+)
 const total = computed(() => items.value.reduce((s, i) => s + (i.durationMs ?? 0), 0))
 const max = computed(() => Math.max(1, ...items.value.map((i) => i.durationMs ?? 0)))
 
@@ -42,7 +51,7 @@ function totalPct(ms: number | null): string {
         <span class="stage-legend__swatch" style="background: #8a9a6b"></span>环境准备 · 克隆 · 校验 · 聚合
       </span>
       <span class="stage-legend__item">
-        <span class="stage-legend__swatch" style="background: var(--accent-line)"></span>EXECUTE 执行窗口（含 75 s 负载）
+        <span class="stage-legend__swatch" style="background: var(--accent-line)"></span>{{ executeLegend }}
       </span>
     </div>
 

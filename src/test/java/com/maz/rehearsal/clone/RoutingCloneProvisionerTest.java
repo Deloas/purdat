@@ -21,7 +21,8 @@ class RoutingCloneProvisionerTest {
     private CloneRequest req(String requestedMethod, boolean fallbackAllowed) {
         return new CloneRequest("RH-TEST-0001", null, List.of(), "exp3", "mysql:8.0",
                 "pw", 0, 512L, "rh-run-", 1, 100, 100,
-                requestedMethod, fallbackAllowed, "slice-src", "/clone-target", "slice-clone-stage");
+                requestedMethod, fallbackAllowed, "slice-src", "/clone-target", "slice-clone-stage",
+                false, "rh-warm-datadir");
     }
 
     private CloneHandle logicalHandle() {
@@ -55,7 +56,7 @@ class RoutingCloneProvisionerTest {
         CloneHandle result;
 
         StubLogical() {
-            super(null, null, null);
+            super(null, null, null, null);
         }
 
         @Override
