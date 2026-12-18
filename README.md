@@ -15,6 +15,33 @@
 
 技术栈：Java 21 + Spring Boot 3.5.0 + Maven；`/` 提交页与 `/runs/{runCode}` 报告页均为 Vue 3 + TypeScript + Vite 双入口 MPA（构建产物已回灌 `static/` 并纳入 git，日常运行无需 npm；改动任一前端入口后需要 Node 20+ 重新构建，见 §5）。VS-6 为 LOGICAL 路径增加预热 datadir 模板；已在 Windows + Docker Desktop（WSL2）、JDK 21.0.10、Maven 3.9.14、`mysql:8.0.46` 上实测。
 
+> **朴数 Purdat 是什么**：数据库 DDL 变更的「预演（rehearsal）」工具——在一次性 MySQL 8.0 容器里克隆真实量级数据，按序真跑你粘贴的 DDL，产出带环境指纹、Stage 证据序列、锁/重建判决、QPS 影响曲线与可逆性边界的 JSON/Markdown 报告。它不是 ER 建模工具，也不是变更审批平台。
+
+## 三分钟跑起来
+
+前置：Docker Desktop 已启动、JDK 21+（首次冷启需拉取 `mysql:8.0` 镜像并灌入 10 万行示例数据，耗时取决于网络）。
+
+```powershell
+git clone https://github.com/Deloas/purdat.git
+cd purdat
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start-demo.ps1
+```
+
+看到 `DB Rehearsal is ready.` 后打开 <http://localhost:18080/>，粘贴 `ALTER TABLE exp3.orders FORCE;` 提交即可；完整三步演示见 [QUICKSTART.md](QUICKSTART.md)。
+
+> **演示口令说明**：仓库中出现的 `exp` / `meta` / `rh` / `rhbench` 等口令均为**本机一次性 Docker 容器的演示默认值**（见 `scripts/setup-*.ps1` 与 `src/main/resources/application.yml`，均可通过环境变量覆盖），只服务于本地一次性容器，不对应任何真实数据库或业务系统，请勿在真实环境复用。
+
+## 与 Navicat Data Modeler / Bytebase 的定位差异
+
+| 维度 | **Purdat 朴数（本仓库）** | Navicat Data Modeler | Bytebase |
+| --- | --- | --- | --- |
+| 解决的问题 | 这条 DDL 在同构 MySQL 实例上**真跑会发生什么**：锁等待、是否重建、耗时、QPS 掉点/恢复、首败后的半成品 | 数据库**模型设计与逆向**：ER 图、表结构、模型文档、结构同步 | 团队级数据库**变更管理**：工单、审批、发布流水线、审计与回滚 |
+| 执行环境 | 每次预演新建并最终销毁的一次性 MySQL 8.0 容器 + 10 万行真实数据，可叠加 sysbench 负载 | 连接已有数据库做建模/同步，不提供隔离预演副本 | 在团队配置的目标实例/环境上执行已审批的变更 |
+| 核心产物 | 不可变预演报告（JSON/MD）：H1–H4 判决、`TABLE_ID` 聚合、1845/1846 message 解析、stage 序列、`sql_mode`、环境指纹、影响曲线 | ER/模型文件、DDL 脚本、设计文档 | 工单、审批与发布记录、审计日志 |
+| 使用形态 | 本地自托管的单用户演示/验证工具（Spring Boot + Vue 3），无外部依赖服务 | 商业桌面软件 | 商业平台，可自托管 |
+
+一句话：**Navicat Data Modeler 管「模型长什么样」，Bytebase 管「变更由谁审批、发布到哪些库」，Purdat 管「发布之前，先在一次性副本里把变更真跑一遍并量出后果」。**
+
 ---
 
 ## 1. 起依赖：slice-src 源库与 rehearsal-meta 元数据库
@@ -26,7 +53,7 @@
 在仓库根目录或本目录执行：
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File <repo-root>\scripts\setup-source.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup-source.ps1
 ```
 
 脚本幂等：不存在则创建两个命名卷 `slice-src-data`（挂 `/var/lib/mysql`，datadir）与 `slice-clone-stage`（挂 `/clone-target`，VS-2.1 物理克隆共享落点），再 `docker run` 起名为 `slice-src` 的 `mysql:8.0` 容器（root 密码 `exp`，`innodb_buffer_pool_size=512MiB`），等待就绪后加载仓库 `experiments/exp3_setup.sql`、`exp3_fill.sql` 并调用 `CALL exp3.exp3_fill(100000)`。完成后 `exp3.orders` 为 100000 行。重复执行会 TRUNCATE 重灌；已存在但缺少 `/clone-target` 挂载的旧容器会被告警提示（CLONE 路径此时自动降级 LOGICAL，重建容器后获得直写能力）。
@@ -48,7 +75,7 @@ docker run -d --name rehearsal-meta -p 13307:3306 -e MYSQL_ROOT_PASSWORD=meta my
 ## 2. 跑后端 / 前端 / 测试
 
 ```powershell
-cd <repo-root>
+# 先 cd 到仓库根目录（含 pom.xml 的目录）
 
 # 开发运行（依赖已缓存时用 -o 离线；新机器去掉 -o）
 mvn -o spring-boot:run
@@ -182,7 +209,7 @@ docker stop slice-src rehearsal-meta
 ### 5.1 本地开发
 
 ```powershell
-cd <repo-root>\frontend
+cd frontend
 npm.cmd install        # 仅首次或 package.json 依赖变更时
 npm.cmd run dev        # http://localhost:5173
 ```

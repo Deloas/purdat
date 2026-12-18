@@ -5,7 +5,7 @@
 ## 1. 启动
 
 ```powershell
-cd <repo-root>
+# cd 到 clone 后的仓库根目录（含 pom.xml 的目录）
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start-demo.ps1
 ```
 
