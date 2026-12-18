@@ -140,6 +140,43 @@ samp {
   line-height: 1.4;
 }
 
+/* VS-12：小节编号从导航移到节标题。窄屏在 eyebrow 行内（01 / LABEL）；
+   ≥1200px 绝对定位于标题左页边的统一编号列——tier-3、10.5px mono、无框无底色，
+   是书页切口页码/仪器刻线，不是徽章。编号 aria-hidden：节身份由 h2 与 aria-labelledby 承担。 */
+.section-head .eyebrow {
+  position: relative;
+}
+
+.section-num {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--ink-index);
+  font-variant-numeric: tabular-nums;
+}
+
+.eyebrow__sep {
+  margin-inline: 8px;
+  font-weight: 400;
+  color: var(--rule-strong);
+}
+
+@media (min-width: 1200px) {
+  .section-head .eyebrow .section-num {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 18px);
+    width: 26px;
+    text-align: right;
+    transform: translateY(-50%);
+  }
+
+  .section-head .eyebrow .eyebrow__sep {
+    display: none;
+  }
+}
+
 .section-head {
   display: flex;
   align-items: flex-end;
