@@ -66,6 +66,30 @@ export function fmtDateTime(iso: string | null | undefined): string {
   return dateTime.format(d)
 }
 
+/**
+ * VS-9 测量时刻：本地格式化 + ISO 自带 UTC 偏移 + IANA 时区。
+ * 旧版报告的无时区字符串（如 2026-12-18T08:25:13.655）按原始字面值格式化，
+ * 不伪造偏移后缀；调用方需另行展示「旧版未记录时区」说明。
+ */
+export function fmtMeasuredAt(
+  iso: string | null | undefined,
+  zoneId?: string | null,
+): string {
+  if (!iso) return '—'
+  const base = fmtDateTime(iso)
+  const m = iso.match(/([+-]\d{2}:\d{2}|Z)$/)
+  const offset = m ? (m[1] === 'Z' ? 'UTC' : m[1]) : null
+  const parts = [offset, zoneId && zoneId !== offset ? zoneId : null].filter(Boolean) as string[]
+  return parts.length ? `${base}（${parts.join(' · ')}）` : base
+}
+
+/** 从 ISO 字符串取偏移标识（+08:00 / Z）；无时区后缀返回 null。 */
+export function isoOffset(iso: string | null | undefined): string | null {
+  if (!iso) return null
+  const m = iso.match(/([+-]\d{2}:\d{2}|Z)$/)
+  return m ? m[1] : null
+}
+
 export function fmtOffsetMs(ms: number | null | undefined): string {
   if (ms === null || ms === undefined || Number.isNaN(ms)) return '—'
   return `${num2.format(ms / 1000)} s`

@@ -61,16 +61,26 @@ public class RepeatAggregator {
             String fingerprintSha256,
             String cloneMethod,
             // 六要素指纹 + seed/sql_mode/cloneMethod，有序键
-            Map<String, String> fingerprint) {}
+            Map<String, String> fingerprint,
+            // VS-9：该轮完成时刻（带偏移 ISO-8601）
+            String measuredAt) {}
 
-    public Report.RepeatMeasurement aggregate(int requestedRepeats, List<Observation> observations) {
+    /**
+     * @param batchId           批次标识（repeat&gt;1 时为父 runCode）
+     * @param batchStartedAtIso 批次开始时刻（带偏移 ISO-8601）
+     * @param batchFinishedAtIso 批次结束时刻（带偏移 ISO-8601）
+     */
+    public Report.RepeatMeasurement aggregate(int requestedRepeats, List<Observation> observations,
+                                              String batchId, String batchStartedAtIso,
+                                              String batchFinishedAtIso) {
         List<Report.RepeatAttempt> attempts = new ArrayList<>();
         List<Observation> succeeded = new ArrayList<>();
         for (Observation o : observations) {
             Map<String, BigDecimal> metrics = o.metrics() == null ? Map.of() : o.metrics();
             Map<String, String> fp = o.fingerprint() == null ? Map.of() : o.fingerprint();
             attempts.add(new Report.RepeatAttempt(o.index(), o.runCode(), o.status(), o.errorCode(),
-                    o.wallDurationMs(), metrics, o.fingerprintSha256(), o.cloneMethod(), fp));
+                    o.wallDurationMs(), metrics, o.fingerprintSha256(), o.cloneMethod(), fp,
+                    o.measuredAt()));
             if ("SUCCEEDED".equals(o.status())) {
                 succeeded.add(o);
             }
@@ -97,7 +107,12 @@ public class RepeatAggregator {
                 reasons,
                 basis,
                 List.copyOf(attempts),
-                stats);
+                stats,
+                batchId,
+                batchStartedAtIso,
+                batchFinishedAtIso,
+                Report.MeasurementContext.systemZoneId(),
+                Report.MeasurementContext.BATCH_NOTICE);
     }
 
     /** 指纹逐字段比对；任何字段在轮次间出现两个及以上非空取值即漂移（含缺失 vs 有值）。 */

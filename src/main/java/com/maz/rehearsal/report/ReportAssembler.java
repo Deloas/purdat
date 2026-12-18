@@ -72,7 +72,12 @@ public class ReportAssembler {
             LongTransactionPrecheck.Snapshot precheckSnapshot,
             MdlEvidence mdlEvidence,
             // VS-3：QPS_IMPACT 场景证据（非该场景为 null）
-            WorkloadEvidence workloadEvidence
+            WorkloadEvidence workloadEvidence,
+            // VS-9：批次归属。parentRunCode 非空表示本报告是 repeat>1 批次的子轮；
+            // repeatIndex 从 1 开始；repeatCount 为请求轮数（单次运行为 1）
+            String parentRunCode,
+            Integer repeatIndex,
+            int repeatCount
     ) {}
 
     public Report assemble(AssemblyContext ctx) {
@@ -156,6 +161,7 @@ public class ReportAssembler {
         Report.LongTrxPrecheck precheckView = toReportPrecheck(ctx.precheckSnapshot());
         Report.MdlScenario mdlView = toMdlScenario(ctx.mdlEvidence());
         Report.WorkloadImpact workloadView = toWorkloadImpact(ctx.workloadEvidence());
+        Report.MeasurementContext measurementContext = measurementContext(ctx);
 
         Report draft = new Report(
                 "0.1", ctx.runCode(), ctx.runStatus(), conclusionLevel, verdictStatus,
@@ -166,14 +172,37 @@ public class ReportAssembler {
                 new Report.Drift(ctx.drift(), ctx.driftNote()),
                 new Report.Load("NONE", null, null),
                 batch, statements, List.of(), fingerprint, null, ctx.stageTrack(),
-                precheckView, mdlView, workloadView, null);
+                precheckView, mdlView, workloadView, null, measurementContext);
 
         String markdown = markdownRenderer.render(draft);
         return new Report(draft.schemaVersion(), draft.runCode(), draft.status(),
                 draft.conclusionLevel(), draft.verdictStatus(), draft.createdAt(), draft.changeSet(),
                 draft.environment(), draft.cloneSection(), draft.drift(), draft.load(), draft.batch(),
                 draft.statements(), draft.timeline(), draft.fingerprint(), markdown, draft.stageTrack(),
-                draft.longTransactionPrecheck(), draft.mdlScenario(), draft.workloadImpact(), null);
+                draft.longTransactionPrecheck(), draft.mdlScenario(), draft.workloadImpact(), null,
+                measurementContext);
+    }
+
+    /**
+     * VS-9：构造可比性标注。子轮（parentRunCode 非空）批次标识=父 runCode 并带轮次；
+     * 单次运行以自身 runCode 作为单轮批次，使用单次声明。
+     */
+    private Report.MeasurementContext measurementContext(AssemblyContext ctx) {
+        boolean child = ctx.parentRunCode() != null && !ctx.parentRunCode().isBlank();
+        int count = Math.max(1, ctx.repeatCount());
+        if (child) {
+            return new Report.MeasurementContext(
+                    Report.MeasurementContext.nowIso(),
+                    Report.MeasurementContext.systemZoneId(),
+                    ctx.parentRunCode(), ctx.parentRunCode(),
+                    ctx.repeatIndex(), count,
+                    Report.MeasurementContext.BATCH_NOTICE);
+        }
+        return new Report.MeasurementContext(
+                Report.MeasurementContext.nowIso(),
+                Report.MeasurementContext.systemZoneId(),
+                ctx.runCode(), null, null, 1,
+                Report.MeasurementContext.SINGLE_NOTICE);
     }
 
     /**
@@ -189,6 +218,13 @@ public class ReportAssembler {
         Report.Fingerprint fp = representative.fingerprint() == null ? null
                 : new Report.Fingerprint(representative.fingerprint().sha256(),
                         fingerprintService.reproduceCommand(parentCode, seed));
+        // VS-9：父报告是批次汇总视图，其可比性标注是批次级（无轮次序号，批次标识=父 runCode），
+        // 不复用代表轮子报告的标注。
+        Report.MeasurementContext parentContext = new Report.MeasurementContext(
+                Report.MeasurementContext.nowIso(),
+                Report.MeasurementContext.systemZoneId(),
+                parentCode, null, null, measurement.requestedRepeats(),
+                Report.MeasurementContext.BATCH_NOTICE);
         Report draft = new Report(
                 representative.schemaVersion(), parentCode, representative.status(),
                 representative.conclusionLevel(), representative.verdictStatus(),
@@ -197,14 +233,15 @@ public class ReportAssembler {
                 representative.drift(), representative.load(), representative.batch(),
                 representative.statements(), representative.timeline(), fp, null,
                 representative.stageTrack(), representative.longTransactionPrecheck(),
-                representative.mdlScenario(), representative.workloadImpact(), measurement);
+                representative.mdlScenario(), representative.workloadImpact(), measurement,
+                parentContext);
         String markdown = markdownRenderer.render(draft);
         return new Report(draft.schemaVersion(), draft.runCode(), draft.status(),
                 draft.conclusionLevel(), draft.verdictStatus(), draft.createdAt(), draft.changeSet(),
                 draft.environment(), draft.cloneSection(), draft.drift(), draft.load(), draft.batch(),
                 draft.statements(), draft.timeline(), fp, markdown, draft.stageTrack(),
                 draft.longTransactionPrecheck(), draft.mdlScenario(), draft.workloadImpact(),
-                measurement);
+                measurement, parentContext);
     }
 
     /** lock 包预检快照 → 报告契约；null（未走到预检）保持 null，不补 CLEAN 冒充测量。 */

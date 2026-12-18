@@ -43,7 +43,15 @@ class RepeatAggregatorTest {
         }
         return new RepeatAggregator.Observation(index, "RH-X-" + index + "-R" + index,
                 status, "FAILED".equals(status) ? "X" : null, 90000L,
-                metrics, hash, "LOGICAL", fingerprint);
+                metrics, hash, "LOGICAL", fingerprint,
+                "2026-12-18T17:0" + index + ":30+08:00");
+    }
+
+    /** VS-9：测试统一补批次标识与带时区的批次起止时刻。 */
+    private Report.RepeatMeasurement aggregate(int requested,
+                                               List<RepeatAggregator.Observation> list) {
+        return aggregator.aggregate(requested, list, "RH-TEST-BATCH",
+                "2026-12-18T17:00:00+08:00", "2026-12-18T17:03:00+08:00");
     }
 
     @Test
@@ -54,7 +62,7 @@ class RepeatAggregatorTest {
                 obs(2, "SUCCEEDED", "41.1", fp("8.0.46", "200"), "h1"),
                 obs(3, "SUCCEEDED", "52.6", fp("8.0.46", "200"), "h1"));
 
-        Report.RepeatMeasurement rm = aggregator.aggregate(3, obs);
+        Report.RepeatMeasurement rm = aggregate(3, obs);
 
         assertEquals(3, rm.requestedRepeats());
         assertEquals(3, rm.completedRepeats());
@@ -62,6 +70,15 @@ class RepeatAggregatorTest {
         assertEquals(RepeatAggregator.COMPARABLE, rm.comparabilityStatus());
         assertTrue(rm.incomparableReasons().isEmpty());
         assertEquals(3, rm.attempts().size(), "逐轮原始观测必须全部保留");
+
+        // VS-9：批次标识/时刻/时区/可比声明/逐轮测量时刻
+        assertEquals("RH-TEST-BATCH", rm.batchId());
+        assertEquals("2026-12-18T17:00:00+08:00", rm.batchStartedAt());
+        assertEquals("2026-12-18T17:03:00+08:00", rm.batchFinishedAt());
+        assertEquals(Report.MeasurementContext.systemZoneId(), rm.zoneId());
+        assertFalse(rm.zoneId().isBlank());
+        assertTrue(rm.comparabilityNotice().contains("本结果仅在本次批次内可比"));
+        assertEquals("2026-12-18T17:01:30+08:00", rm.attempts().get(0).measuredAt());
 
         Report.MetricStat drop = rm.stats().get(RepeatAggregator.DROP_PCT);
         assertEquals(3, drop.n());
@@ -82,7 +99,7 @@ class RepeatAggregatorTest {
 
     @Test
     void singleRunDoesNotAssessDispersionButKeepsRawValue() {
-        Report.RepeatMeasurement rm = aggregator.aggregate(1,
+        Report.RepeatMeasurement rm = aggregate(1,
                 List.of(obs(1, "SUCCEEDED", "37.3", fp("8.0.46", "200"), "h1")));
 
         assertEquals(1, rm.sampleCount());
@@ -98,7 +115,7 @@ class RepeatAggregatorTest {
 
     @Test
     void twoRunsDoNotAssessDispersion() {
-        Report.RepeatMeasurement rm = aggregator.aggregate(2, List.of(
+        Report.RepeatMeasurement rm = aggregate(2, List.of(
                 obs(1, "SUCCEEDED", "37.3", fp("8.0.46", "200"), "h1"),
                 obs(2, "SUCCEEDED", "41.1", fp("8.0.46", "200"), "h1")));
 
@@ -114,7 +131,7 @@ class RepeatAggregatorTest {
     void fingerprintDriftMarksIncomparableAndNeverMerges() {
         Map<String, String> fpA = fp("8.0.46", "200");
         Map<String, String> fpB = fp("8.4.3", "200");
-        Report.RepeatMeasurement rm = aggregator.aggregate(3, List.of(
+        Report.RepeatMeasurement rm = aggregate(3, List.of(
                 obs(1, "SUCCEEDED", "37.3", fpA, "h1"),
                 obs(2, "SUCCEEDED", "41.1", fpB, "h2"),
                 obs(3, "SUCCEEDED", "52.6", fpA, "h1")));
@@ -133,7 +150,7 @@ class RepeatAggregatorTest {
     void missingFingerprintValueVsPresentCountsAsDrift() {
         Map<String, String> fpA = fp("8.0.46", "200");
         Map<String, String> fpMissingIo = fp("8.0.46", null);
-        Report.RepeatMeasurement rm = aggregator.aggregate(2, List.of(
+        Report.RepeatMeasurement rm = aggregate(2, List.of(
                 obs(1, "SUCCEEDED", "37.3", fpA, "h1"),
                 obs(2, "SUCCEEDED", "41.1", fpMissingIo, "h1")));
 
@@ -144,7 +161,7 @@ class RepeatAggregatorTest {
 
     @Test
     void failedAttemptsAreExcludedFromSampleButListed() {
-        Report.RepeatMeasurement rm = aggregator.aggregate(3, List.of(
+        Report.RepeatMeasurement rm = aggregate(3, List.of(
                 obs(1, "SUCCEEDED", "37.3", fp("8.0.46", "200"), "h1"),
                 obs(2, "FAILED", null, fp("8.0.46", "200"), null),
                 obs(3, "SUCCEEDED", "52.6", fp("8.0.46", "200"), "h1")));
@@ -160,7 +177,7 @@ class RepeatAggregatorTest {
 
     @Test
     void allFailedYieldsNoStatsAndIncomparable() {
-        Report.RepeatMeasurement rm = aggregator.aggregate(2, List.of(
+        Report.RepeatMeasurement rm = aggregate(2, List.of(
                 obs(1, "FAILED", null, Map.of(), null),
                 obs(2, "FAILED", null, Map.of(), null)));
 

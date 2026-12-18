@@ -258,6 +258,20 @@ export interface ReportBody {
   mdlScenario?: unknown | null
   workloadImpact?: WorkloadImpact | null
   repeatMeasurement?: RepeatMeasurement | null
+  // VS-9：测量时刻（含时区）/批次标识/批次内可比声明；VS-9 之前的历史 run 为 null
+  measurementContext?: MeasurementContext | null
+}
+
+// ---------------- VS-9 可比性标注 ----------------
+
+export interface MeasurementContext {
+  measuredAt?: string | null
+  zoneId?: string | null
+  batchId?: string | null
+  parentRunCode?: string | null
+  repeatIndex?: number | null
+  repeatCount?: number | null
+  notice?: string | null
 }
 
 // ---------------- VS-8 重复测量协议 ----------------
@@ -284,6 +298,8 @@ export interface RepeatAttempt {
   fingerprintSha256?: string | null
   cloneMethod?: string | null
   fingerprint?: Record<string, string | null> | null
+  // VS-9：该轮完成时刻（带偏移 ISO-8601）
+  measuredAt?: string | null
 }
 
 export interface RepeatMeasurement {
@@ -295,6 +311,12 @@ export interface RepeatMeasurement {
   statisticBasis?: string | null
   attempts?: RepeatAttempt[] | null
   stats?: Record<string, RepeatMetricStat> | null
+  // VS-9：批次标识（父 runCode）/批次起止时刻（带偏移）/时区/可比声明
+  batchId?: string | null
+  batchStartedAt?: string | null
+  batchFinishedAt?: string | null
+  zoneId?: string | null
+  comparabilityNotice?: string | null
 }
 
 export interface RunViewResponse {

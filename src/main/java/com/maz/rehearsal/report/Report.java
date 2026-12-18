@@ -35,8 +35,57 @@ public record Report(
         // VS-3：QPS_IMPACT 场景的负载影响测量（非该场景为 null）
         WorkloadImpact workloadImpact,
         // VS-8：同一 ChangeSet 的独立克隆重复测量汇总；repeat=1 也带 n=1 块，旧 run 反序列化为 null
-        RepeatMeasurement repeatMeasurement
+        RepeatMeasurement repeatMeasurement,
+        // VS-9：可比性标注（测量时刻含时区/批次标识/批次内可比声明）；VS-9 之前的旧 JSON 反序列化为 null
+        MeasurementContext measurementContext
 ) {
+
+    /**
+     * VS-9 可比性标注。每份新报告（含 repeat=1 单次 run 与每个 -Rk 子 run）都必须携带；
+     * VS-9 之前落盘的历史报告反序列化时为 null，由 Markdown/前端走「旧报告」兜底表达。
+     *
+     * <p>{@code measuredAt} 为带 UTC 偏移的 ISO-8601 时刻（报告装配完成瞬间，JVM 默认时区）；
+     * {@code batchId} 是测量批次标识：repeat&gt;1 的整组与每个子轮都等于父 runCode，
+     * 单次运行等于自身 runCode；{@code parentRunCode}/{@code repeatIndex} 仅子轮非空。
+     */
+    public record MeasurementContext(
+            String measuredAt,
+            String zoneId,
+            String batchId,
+            String parentRunCode,
+            Integer repeatIndex,
+            Integer repeatCount,
+            String notice) {
+
+        /** 重复批次（含父报告与子轮）统一声明：跨批次/跨时段不得直接比较。 */
+        public static final String BATCH_NOTICE =
+                "本结果仅在本次批次内可比：同一批次内各轮共享 ChangeSet、seed、参数与环境指纹；"
+                        + "跨批次、跨时段的运行受机器负载与环境漂移影响，历史跨时段测量已观测到显著波动，"
+                        + "不得直接比较或合并。";
+
+        /** 单次运行（repeat=1 或历史 run）声明：它自己就是一个单轮批次，不与其他时段比较。 */
+        public static final String SINGLE_NOTICE =
+                "本结果为单次测量，仅在本次运行所属批次（其自身 runCode）内可比；"
+                        + "不与其他时段、其他批次的运行直接比较或合并。";
+
+        private static final java.time.format.DateTimeFormatter ISO_OFFSET =
+                java.time.format.DateTimeFormatter.ISO_OFFSET_DATE_TIME;
+
+        public static String nowIso() {
+            return java.time.OffsetDateTime.now(java.time.ZoneId.systemDefault()).format(ISO_OFFSET);
+        }
+
+        public static String epochIso(long epochMillis) {
+            return java.time.OffsetDateTime.ofInstant(
+                            java.time.Instant.ofEpochMilli(epochMillis),
+                            java.time.ZoneId.systemDefault())
+                    .format(ISO_OFFSET);
+        }
+
+        public static String systemZoneId() {
+            return java.time.ZoneId.systemDefault().getId();
+        }
+    }
 
     public record ChangeSetSection(
             String sourceType, String sourceRef, String targetRef, int statementCount,
@@ -233,7 +282,13 @@ public record Report(
             String statisticBasis,
             List<RepeatAttempt> attempts,
             // key 为 RepeatAggregator 的指标键（dropPct/baselineQps/...）；不可比或无有效样本时为 null
-            java.util.Map<String, MetricStat> stats) {}
+            java.util.Map<String, MetricStat> stats,
+            // VS-9：批次标识（=父 runCode）、批次起止时刻（带偏移 ISO）、时区与批次内可比声明
+            String batchId,
+            String batchStartedAt,
+            String batchFinishedAt,
+            String zoneId,
+            String comparabilityNotice) {}
 
     /** 单轮（独立子 run）的真实观测摘要；metrics 只放该轮 Report 中实际存在的数值。 */
     public record RepeatAttempt(
@@ -245,7 +300,9 @@ public record Report(
             java.util.Map<String, BigDecimal> metrics,
             String fingerprintSha256,
             String cloneMethod,
-            java.util.Map<String, String> fingerprint) {}
+            java.util.Map<String, String> fingerprint,
+            // VS-9：该轮完成时刻（带偏移 ISO-8601），证明三次重复是同批次内连续测量
+            String measuredAt) {}
 
     /**
      * 同一指标跨轮的描述统计。n&lt;3 时 {@link #dispersionAssessed}=false 且
