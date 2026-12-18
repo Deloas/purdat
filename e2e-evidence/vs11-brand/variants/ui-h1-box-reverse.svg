@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="#ece4d3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="朴数 Purdat 卡尺量柱标识（UI 小尺寸变体 H，深底反白）">
+  <!-- UI 小尺寸变体 H 的深底反白固定色版，几何与 purdat-mark-ui.svg 完全一致；用于深色证物块/深色文档。 -->
+  <path d="M4 8.5H28"/>
+  <path d="M4 8.5V23"/>
+  <path d="M4 23H8"/>
+  <path d="M23.2 8.5V23"/>
+  <path d="M23.2 23H19.2"/>
+  <path d="M13.6 10.4V12.4"/>
+  <ellipse cx="13.6" cy="16" rx="4.4" ry="1.7"/>
+  <path d="M9.2 16V21.6"/>
+  <path d="M18 16V21.6"/>
+  <path d="M9.2 21.6a4.4 1.7 0 0 0 8.8 0"/>
+</svg>

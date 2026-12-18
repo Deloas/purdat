@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- favicon B：A 的柱位换成微型柱体（顶椭圆+竖笔），语义更强但更密 -->
+  <rect width="16" height="16" rx="3.2" fill="#f6f3ea"/>
+  <g fill="none" stroke="#1d1a14" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2.4 4.2H13.6"/>
+    <path d="M4.3 4.2V12"/>
+    <path d="M4.3 12H6.5"/>
+    <path d="M11.7 4.2V12"/>
+    <path d="M11.7 12H9.5"/>
+    <ellipse cx="8" cy="7" rx="1.55" ry="0.62"/>
+    <path d="M6.45 7V11.4"/>
+    <path d="M9.55 7V11.4"/>
+    <path d="M6.45 11.4a1.55.62 0 0 0 3.1 0"/>
+  </g>
+</svg>

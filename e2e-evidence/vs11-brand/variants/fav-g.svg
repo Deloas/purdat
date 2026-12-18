@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- favicon G：简化柱体版（无脚尖/中腰环），横梁+双爪+微缩圆柱 -->
+  <rect width="16" height="16" rx="3" fill="#f6f3ea"/>
+  <g fill="none" stroke="#1d1a14" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2.5 4H13.5" stroke-width="1.5"/>
+    <path d="M4.6 4V12.2" stroke-width="1.5"/>
+    <path d="M11.4 4V12.2" stroke-width="1.5"/>
+    <ellipse cx="8" cy="7.2" rx="1.9" ry="0.7" stroke-width="1.2"/>
+    <path d="M6.1 7.2V11.2M9.9 7.2V11.2" stroke-width="1.2"/>
+    <path d="M6.1 11.2a1.9 0.7 0 0 0 3.8 0" stroke-width="1.2"/>
+  </g>
+</svg>

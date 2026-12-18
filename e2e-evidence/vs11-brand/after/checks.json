@@ -1,0 +1,243 @@
+{
+  "passed": 40,
+  "total": 40,
+  "checks": {
+    "asset-200 /favicon.svg": true,
+    "asset-200 /favicon.ico": true,
+    "asset-200 /favicon-16.png": true,
+    "asset-200 /favicon-32.png": true,
+    "asset-200 /favicon-48.png": true,
+    "asset-200 /apple-touch-icon.png": true,
+    "asset-200 /brand/purdat-lockup-horizontal.svg": true,
+    "asset-200 /brand/purdat-lockup-horizontal-reverse.svg": true,
+    "no-hscroll-report-390": true,
+    "no-hscroll-entry-390": true,
+    "no-hscroll-report-768": true,
+    "no-hscroll-entry-768": true,
+    "no-hscroll-report-1280": true,
+    "no-hscroll-entry-1280": true,
+    "title-report-branded": true,
+    "title-entry-branded": true,
+    "header-aria-label": true,
+    "header-zh": true,
+    "header-en": true,
+    "header-tag-kept": true,
+    "header-mark-geometry": true,
+    "header-mark-ink-color": true,
+    "header-brand-href": true,
+    "header-brand-identical-across-pages": true,
+    "link-tag /favicon.ico": true,
+    "link-tag /favicon.svg": true,
+    "link-tag /favicon-16.png": true,
+    "link-tag /favicon-32.png": true,
+    "link-tag /favicon-48.png": true,
+    "link-tag /apple-touch-icon.png": true,
+    "kicker-purdat-report": true,
+    "footer-branded": true,
+    "footer-has-mark": true,
+    "entry-eyebrow": true,
+    "no-visible-db-rehearsal-report": true,
+    "no-visible-db-rehearsal-entry": true,
+    "no-visible-rehearsal-report-en": true,
+    "no-visible-new-rehearsal": true,
+    "header-height-match": true,
+    "console-zero-errors": true
+  },
+  "details": {
+    "viewports": {
+      "report-390": {
+        "top": {
+          "sw": 390,
+          "cw": 390,
+          "bsw": 390,
+          "innerW": 390
+        },
+        "bottom": {
+          "sw": 390,
+          "cw": 390,
+          "bsw": 390,
+          "innerW": 390
+        }
+      },
+      "entry-390": {
+        "top": {
+          "sw": 390,
+          "cw": 390,
+          "bsw": 390,
+          "innerW": 390
+        },
+        "bottom": {
+          "sw": 390,
+          "cw": 390,
+          "bsw": 390,
+          "innerW": 390
+        }
+      },
+      "report-768": {
+        "top": {
+          "sw": 768,
+          "cw": 768,
+          "bsw": 768,
+          "innerW": 768
+        },
+        "bottom": {
+          "sw": 768,
+          "cw": 768,
+          "bsw": 768,
+          "innerW": 768
+        }
+      },
+      "entry-768": {
+        "top": {
+          "sw": 768,
+          "cw": 768,
+          "bsw": 768,
+          "innerW": 768
+        },
+        "bottom": {
+          "sw": 768,
+          "cw": 768,
+          "bsw": 768,
+          "innerW": 768
+        }
+      },
+      "report-1280": {
+        "top": {
+          "sw": 1280,
+          "cw": 1280,
+          "bsw": 1280,
+          "innerW": 1280
+        },
+        "bottom": {
+          "sw": 1280,
+          "cw": 1280,
+          "bsw": 1280,
+          "innerW": 1280
+        }
+      },
+      "entry-1280": {
+        "top": {
+          "sw": 1280,
+          "cw": 1280,
+          "bsw": 1280,
+          "innerW": 1280
+        },
+        "bottom": {
+          "sw": 1280,
+          "cw": 1280,
+          "bsw": 1280,
+          "innerW": 1280
+        }
+      }
+    },
+    "assets": {
+      "/favicon.svg": {
+        "status": 200,
+        "contentType": "image/svg+xml",
+        "bytes": 1158
+      },
+      "/favicon.ico": {
+        "status": 200,
+        "contentType": "image/x-icon",
+        "bytes": 2665
+      },
+      "/favicon-16.png": {
+        "status": 200,
+        "contentType": "image/png",
+        "bytes": 419
+      },
+      "/favicon-32.png": {
+        "status": 200,
+        "contentType": "image/png",
+        "bytes": 865
+      },
+      "/favicon-48.png": {
+        "status": 200,
+        "contentType": "image/png",
+        "bytes": 1327
+      },
+      "/apple-touch-icon.png": {
+        "status": 200,
+        "contentType": "image/png",
+        "bytes": 2645
+      },
+      "/brand/purdat-lockup-horizontal.svg": {
+        "status": 200,
+        "contentType": "image/svg+xml",
+        "bytes": 1514
+      },
+      "/brand/purdat-lockup-horizontal-reverse.svg": {
+        "status": 200,
+        "contentType": "image/svg+xml",
+        "bytes": 1318
+      }
+    },
+    "titles": {
+      "report": "朴数 Purdat · 数据库变更预演报告",
+      "entry": "朴数 Purdat · 新建数据库变更预演"
+    },
+    "header-brand-report": {
+      "ariaLabel": "朴数 Purdat，返回新建预演页",
+      "zh": "朴数",
+      "en": "Purdat",
+      "tag": "变更预演 · 证据报告",
+      "markTag": "svg",
+      "markPaths": 10,
+      "markEllipses": 1,
+      "markColor": "rgb(29, 26, 20)",
+      "markBox": {
+        "w": 32,
+        "h": 32
+      },
+      "href": "/"
+    },
+    "brand-html-identical": true,
+    "favicon-links": [
+      {
+        "rel": "icon",
+        "sizes": "16x32x48",
+        "type": null,
+        "href": "/favicon.ico"
+      },
+      {
+        "rel": "icon",
+        "sizes": null,
+        "type": "image/svg+xml",
+        "href": "/favicon.svg"
+      },
+      {
+        "rel": "icon",
+        "sizes": "16x16",
+        "type": "image/png",
+        "href": "/favicon-16.png"
+      },
+      {
+        "rel": "icon",
+        "sizes": "32x32",
+        "type": "image/png",
+        "href": "/favicon-32.png"
+      },
+      {
+        "rel": "icon",
+        "sizes": "48x48",
+        "type": "image/png",
+        "href": "/favicon-48.png"
+      },
+      {
+        "rel": "apple-touch-icon",
+        "sizes": null,
+        "type": null,
+        "href": "/apple-touch-icon.png"
+      }
+    ],
+    "kicker": "PURDAT REPORT · RH-20261217-0020",
+    "footer-brand": "朴数\nPurdat",
+    "entry-eyebrow": "PURDAT · 新建预演",
+    "header-height": {
+      "report": 56,
+      "entry": 56
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": []
+}

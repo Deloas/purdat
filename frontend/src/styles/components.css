@@ -1,5 +1,5 @@
 /* ============================================================
-   DB Rehearsal 报告页组件样式 —— 暖纸证据仪器 v1
+   朴数 Purdat（DB Rehearsal）报告页组件样式 —— 暖纸证据仪器 v1
    类名即设计契约；颜色/间距/字号必须引用 tokens.css
    ============================================================ */
 
@@ -34,18 +34,39 @@
 }
 
 .brand__mark {
-  width: 22px;
-  height: 22px;
   flex: none;
-  color: var(--accent);
+  color: var(--ink);
 }
 
 .brand__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.brand__zh {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+}
+
+.brand__sep {
+  width: 1px;
+  height: 15px;
+  flex: none;
+  background: var(--rule-strong);
+}
+
+.brand__en {
   font-family: var(--font-serif);
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 500;
   letter-spacing: 0.01em;
-  line-height: 1;
+  color: var(--ink);
 }
 
 .brand__tag {
@@ -2007,10 +2028,29 @@
 }
 
 .site-footer__brand {
-  font-family: var(--font-serif);
-  font-size: 17px;
-  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-bottom: 8px;
+  color: var(--ink);
+}
+
+.site-footer__mark {
+  flex: none;
+  color: var(--ink);
+}
+
+.site-footer__zh {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.site-footer__en {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 500;
 }
 
 .site-footer p {
@@ -2186,7 +2226,38 @@
 }
 
 @media (max-width: 640px) {
+  .brand {
+    gap: 8px;
+  }
+
+  .brand__mark {
+    width: 28px;
+    height: 28px;
+  }
+
+  .brand__name {
+    gap: 7px;
+  }
+
+  .brand__zh {
+    font-size: 15px;
+    letter-spacing: 0.1em;
+  }
+
+  .brand__sep {
+    height: 13px;
+  }
+
+  .brand__en {
+    font-size: 17px;
+  }
+
   .brand__tag {
+    display: none;
+  }
+
+  /* runCode 在报告 hero kicker 与页脚各有一份，窄屏页头不再重复，避免挤压品牌位 */
+  .app-header__code {
     display: none;
   }
 

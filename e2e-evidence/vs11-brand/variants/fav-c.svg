@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- favicon C：v5 主标 0.5 精确缩到 16 网格（全细节） -->
+  <rect width="16" height="16" rx="3" fill="#f6f3ea"/>
+  <g fill="none" stroke="#1d1a14" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2 4.2H14"/>
+    <path d="M2 4.2V12"/>
+    <path d="M2 12H3.85"/>
+    <path d="M11.8 4.2V12"/>
+    <path d="M11.8 12H9.95"/>
+    <path d="M6.9 5.2V6.2"/>
+    <ellipse cx="6.9" cy="7.8" rx="2.15" ry="0.8"/>
+    <path d="M4.75 7.8V11.2"/>
+    <path d="M9.05 7.8V11.2"/>
+    <path d="M4.75 9.6a2.15 0.8 0 0 0 4.3 0"/>
+    <path d="M4.75 11.2a2.15 0.8 0 0 0 4.3 0"/>
+  </g>
+</svg>

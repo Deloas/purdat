@@ -24,6 +24,7 @@ import StatusPill from '../components/StatusPill.vue'
 import EvidenceBlock from '../components/EvidenceBlock.vue'
 import CopyButton from '../components/CopyButton.vue'
 import RunProgress from '../components/RunProgress.vue'
+import BrandMark from '../components/BrandMark.vue'
 import Icon from '../components/Icon.vue'
 
 const props = defineProps<{ runCode: string }>()
@@ -330,7 +331,7 @@ onBeforeUnmount(stopPolling)
       <div class="shell hero-grid">
         <div>
           <p class="hero-kicker">
-            <span class="hero-kicker__run" translate="no">REHEARSAL REPORT · {{ report.runCode ?? runCode }}</span>
+            <span class="hero-kicker__run" translate="no">PURDAT REPORT · {{ report.runCode ?? runCode }}</span>
             <StatusPill :tone="heroPill.tone" :icon="heroPill.icon">{{ data.status }}</StatusPill>
           </p>
           <h1 class="hero-title">{{ heroTitle }}</h1>
@@ -830,7 +831,11 @@ onBeforeUnmount(stopPolling)
     <footer class="site-footer">
       <div class="shell site-footer__grid">
         <div>
-          <p class="site-footer__brand">DB Rehearsal</p>
+          <p class="site-footer__brand">
+            <BrandMark :size="20" class="site-footer__mark" />
+            <span class="site-footer__zh">朴数</span>
+            <span class="site-footer__en" translate="no">Purdat</span>
+          </p>
           <p>
             一次性 MySQL <span class="num">{{ env?.mysqlVersion ?? '版本未采集' }}</span> 容器 + 本次临时数据卷，CLONE 物理克隆隔离演练；不连接、不操作真实业务库。本页为
             GET /api/runs/{runCode} 的只读渲染，不改变后端 API 契约。

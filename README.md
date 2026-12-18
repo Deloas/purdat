@@ -1,4 +1,15 @@
-# DB Rehearsal · VS-6
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="frontend/public/brand/purdat-lockup-horizontal-reverse.png" />
+    <img
+      src="frontend/public/brand/purdat-lockup-horizontal.png"
+      alt="朴数 Purdat 横排锁版：卡尺量柱标识 + 朴数 + Purdat —— 改库前先量一遍"
+      width="360"
+    />
+  </picture>
+</p>
+
+# 朴数 Purdat · DB Rehearsal VS-6
 
 数据库变更预演的可运行垂直切片：在一次性 MySQL 8.0 容器中克隆 10 万行 `orders`，按序真跑用户粘贴的 DDL，产出状态分离的报告 JSON/Markdown，并持久化到元数据库 6 张表。下文 §3 保留 VS-1 的 3 条确定性失败批次与冷启实测，VS-6 的默认 CLONE、warm LOGICAL 与两分钟演示入口见 §4、§5 及 `e2e-evidence/vs6-warm/`。
 

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- favicon E：极端简化（任务允许），横梁+双量爪+中央柱笔，四笔 -->
+  <rect width="16" height="16" rx="3" fill="#f6f3ea"/>
+  <g fill="none" stroke="#1d1a14" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2.8 4H13.2"/>
+    <path d="M5 4V12.2"/>
+    <path d="M11 4V12.2"/>
+    <path d="M8 6.6V12"/>
+  </g>
+</svg>

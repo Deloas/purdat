@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="朴数 Purdat 卡尺量柱标识（UI 小尺寸变体 H2 开口版）">
+  <!--
+    UI 小尺寸变体 H2「开口版」（VS-11 候选，与 purdat-mark-ui.svg 封框版对比）：
+    小尺寸下内勾脚尖会与柱体闭合成「方框+挂锁」误读，故去掉脚尖、钳爪只到柱身中段，
+    柱体底弧伸出爪端之外，保持底部开口；横梁右端保留滑动爪悬臂，维持非对称卡尺语义。
+  -->
+  <!-- 横梁：左端与固定爪一体转弯，右端悬臂 -->
+  <path d="M4 8H28"/>
+  <!-- 固定爪（梁端一体） -->
+  <path d="M4 8V20.5"/>
+  <!-- 滑动爪 -->
+  <path d="M22.5 8V20.5"/>
+  <!-- 负空间刻度 -->
+  <path d="M13.25 9.8V11.6"/>
+  <!-- 数据库柱体（向下伸出爪端） -->
+  <ellipse cx="13.25" cy="15" rx="4.2" ry="1.6"/>
+  <path d="M9.05 15V22.6"/>
+  <path d="M17.45 15V22.6"/>
+  <path d="M9.05 22.6a4.2 1.6 0 0 0 8.4 0"/>
+</svg>

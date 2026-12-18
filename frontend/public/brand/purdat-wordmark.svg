@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 40" fill="none" role="img" aria-label="朴数 Purdat 纯字标">
+  <!-- 朴数 Purdat · 纯字标（无图形），用于页脚、报告页眉等图形标记已在邻近位置出现的场景 -->
+  <text x="0" y="28" font-family="'IBM Plex Sans','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="22" font-weight="600" letter-spacing="2.5" fill="#1d1a14">朴数</text>
+  <line x1="58" y1="10" x2="58" y2="30" stroke="#c7bda2" stroke-width="1"/>
+  <text x="68" y="29" font-family="Newsreader,'Source Han Serif SC','Noto Serif SC',Georgia,'Times New Roman',serif" font-size="25" font-weight="500" letter-spacing="0.4" fill="#1d1a14">Purdat</text>
+</svg>

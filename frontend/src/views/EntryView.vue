@@ -259,7 +259,7 @@ onBeforeUnmount(() => {
   <main id="main" tabindex="-1" class="entry">
     <!-- 页头：编号叙事，不做 hero 渐变 -->
     <section class="entry__hero shell">
-      <p class="eyebrow entry__eyebrow">NEW REHEARSAL · 新建预演</p>
+      <p class="eyebrow entry__eyebrow">PURDAT · 新建预演</p>
       <h1 class="entry__title">在一次性克隆实例上，<br />真跑这次数据库变更。</h1>
       <p class="entry__lead">
         粘贴一条或多条 DDL，后端拉起独立的一次性 MySQL 容器（版本以运行实例指纹为准），克隆源库后按顺序真实执行；

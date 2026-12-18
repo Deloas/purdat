@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="朴数 Purdat 卡尺量柱标识（UI 小尺寸变体 H）">
+  <!--
+    朴数 Purdat · 卡尺量柱 · UI 小尺寸变体 H（VS-11）
+    适用 18–36px 页面品牌位（页头/页脚）：由主标 purdat-mark-current.svg 简化——
+    去掉柱体中腰弧（小尺寸下与顶/底弧叠成「面」字网格）、悬浮刻度与柱顶间隙加大、
+    线宽 1.9→2.2 保证 26–30px 盒（字形约 20–23px）下笔画不粘。
+    语义与主标一致：横梁 + 固定/滑动双爪 + 内勾脚尖 + 负空间刻度 + 数据库柱体。
+    ≥40px 印刷/锁版用主标；16px favicon 用 /favicon.svg 变体 G，不要三档混用。
+  -->
+  <!-- 卡尺横梁（右端留出滑动爪的悬臂） -->
+  <path d="M4 8.5H28"/>
+  <!-- 固定爪 + 内勾脚尖 -->
+  <path d="M4 8.5V23"/>
+  <path d="M4 23H8"/>
+  <!-- 滑动爪 + 内勾脚尖 -->
+  <path d="M23.2 8.5V23"/>
+  <path d="M23.2 23H19.2"/>
+  <!-- 负空间刻度（与柱顶留 ≥1.7 网格间隙，避免粘连成竖茎） -->
+  <path d="M13.6 10.4V12.4"/>
+  <!-- 简化柱体：顶椭圆 + 柱身 + 底弧（无中腰弧） -->
+  <ellipse cx="13.6" cy="16" rx="4.4" ry="1.7"/>
+  <path d="M9.2 16V21.6"/>
+  <path d="M18 16V21.6"/>
+  <path d="M9.2 21.6a4.4 1.7 0 0 0 8.8 0"/>
+</svg>

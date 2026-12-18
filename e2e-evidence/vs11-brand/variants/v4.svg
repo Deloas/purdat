@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="#1d1a14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- v4: 卡尺斜置经典轮廓（梁斜向），两爪朝下夹柱；探索方向 -->
+  <g transform="rotate(-18 16 16)">
+    <path d="M5 10H27"/>
+    <path d="M8 10V23"/>
+    <path d="M8 23H10.6"/>
+    <path d="M24 10V23"/>
+    <path d="M24 23H21.4"/>
+    <path d="M16 11.6V13.4"/>
+  </g>
+  <!-- 柱体保持直立（不随卡尺旋转），中心 16 -->
+  <ellipse cx="16" cy="15.5" rx="3.6" ry="1.4"/>
+  <path d="M12.4 15.5V23.5"/>
+  <path d="M19.6 15.5V23.5"/>
+  <path d="M12.4 19.6a3.6 1.4 0 0 0 7.2 0"/>
+  <path d="M12.4 23.5a3.6 1.4 0 0 0 7.2 0"/>
+</svg>
