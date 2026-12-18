@@ -13,7 +13,11 @@ import Icon from './Icon.vue'
 import StatusPill from './StatusPill.vue'
 import type { RunViewResponse, StageTrackItem } from '../types'
 
-const props = defineProps<{ data: RunViewResponse; pollError?: string | null }>()
+const props = withDefaults(
+  defineProps<{ data: RunViewResponse; pollError?: string | null; pollIntervalMs?: number }>(),
+  { pollError: null, pollIntervalMs: 1000 },
+)
+const pollIntervalS = computed(() => props.pollIntervalMs / 1000)
 defineEmits<{ (e: 'refresh'): void }>()
 
 interface PhaseDef {
@@ -27,7 +31,7 @@ interface PhaseDef {
 // 与后端 RehearsalOrchestrator 的真实阶段码一一对应（顺序即已知执行顺序）。
 const PHASES: PhaseDef[] = [
   { code: 'PREFLIGHT', label: '预检与基线抓取', hint: '连接源实例、读取 sql_mode、计算对象级基线 hash', match: [] },
-  { code: 'START_CONTAINER', label: '起一次性临时实例', hint: 'docker run 一个 MySQL 8.0 克隆目标容器', match: ['START_CONTAINER'] },
+  { code: 'START_CONTAINER', label: '起一次性临时实例', hint: 'docker run 一个一次性 MySQL 克隆目标容器（版本以环境指纹为准）', match: ['START_CONTAINER'] },
   { code: 'CLONE', label: '克隆源库', hint: '物理 CLONE（失败可降级逻辑克隆）+ datadir 准备', match: ['PHYSICAL_CLONE', 'LOGICAL_CLONE', 'DATADIR_PREPARE'] },
   { code: 'VERIFY', label: '克隆校验', hint: 'ANALYZE 后对关键表做 COUNT / CHECKSUM 一致性比对', match: ['VERIFY'] },
   { code: 'EXECUTE', label: '顺序执行变更', hint: '在克隆实例上按提交顺序真跑 SQL，首败即停', match: ['EXECUTE'] },
@@ -173,7 +177,7 @@ const rawPoints = computed(() => props.data.stageTrack ?? [])
         <Icon name="pulse" :size="14" />
         本页已等待
         <span class="num rp__elapsed-clock">{{ pageElapsed }}</span>
-        <span class="rp__elapsed-note">（浏览器按 1 秒轮询观测，非服务端进度）</span>
+        <span class="rp__elapsed-note">（浏览器按 {{ pollIntervalS }} 秒轮询观测，非服务端进度）</span>
       </p>
     </header>
 
@@ -243,7 +247,7 @@ const rawPoints = computed(() => props.data.stageTrack ?? [])
 
     <p v-if="pollError" class="rp__pollerr" role="status">
       <Icon name="warning" :size="14" />
-      最近一次状态轮询失败：{{ pollError }}；页面将继续按 1 秒间隔重试。
+      最近一次状态轮询失败：{{ pollError }}；页面将继续按 {{ pollIntervalS }} 秒间隔重试。
     </p>
 
     <div class="rp__actions">

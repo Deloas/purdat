@@ -34,6 +34,8 @@ const error = ref<string | null>(null)
 const pollError = ref<string | null>(null)
 
 const TERMINAL_STATUSES = new Set(['SUCCEEDED', 'FAILED', 'TIMEOUT'])
+/** 运行态轮询间隔（ms）；RunProgress 的「按 N 秒轮询」文案由同一常量下发，避免写死。 */
+const POLL_INTERVAL_MS = 1000
 let pollTimer: number | undefined
 let pollInFlight = false
 
@@ -57,8 +59,8 @@ const stageItems = computed(() => report.value?.stageTrack ?? data.value?.stageT
 
 /**
  * 「两个时间口径」提示仅在 QPS_IMPACT 负载报告中出现，数字全部绑定真实报告字段；
- * 无负载的普通 DDL 运行不渲染（VS-5 联调发现：此前模板硬编码了快照 RH-20261217-0020
- * 的 EXECUTE 82.74s / 75s sysbench / elapsedClientMs 25971ms，会在每个真实 run 上误显）。
+ * 无负载的普通 DDL 运行不渲染。禁止在此注释或模板中写入任何历史 run 的特征数值：
+ * 历史值只允许存在于 e2e-evidence/ 冻结证据与 fixtures 响应快照中。
  */
 const timeScope = computed(() => {
   const wi = w.value
@@ -184,7 +186,7 @@ async function start() {
   // 用 load 的返回值启动轮询，避免 data.value = null 后的控制流窄化跨 await 保留。
   const current = await load()
   if (source.value === 'api' && current && !isTerminal(current.status)) {
-    pollTimer = window.setInterval(() => void pollTick(), 1000)
+    pollTimer = window.setInterval(() => void pollTick(), POLL_INTERVAL_MS)
   }
 }
 
@@ -245,6 +247,7 @@ onBeforeUnmount(stopPolling)
     v-else-if="data && !report && !terminalWithoutReport"
     :data="data"
     :poll-error="pollError"
+    :poll-interval-ms="POLL_INTERVAL_MS"
     @refresh="manualRefresh"
   />
 
@@ -357,17 +360,22 @@ onBeforeUnmount(stopPolling)
           <p class="metric__value">
             {{ fmt1(w.recoverySeconds) }}<span class="metric__unit">s</span>
           </p>
-          <p class="metric__sub">DDL 结束后连续 3 点 ≥ 基线 90%</p>
+          <p class="metric__sub">{{ w.recoveryCriterion ?? '恢复判据未记录' }}</p>
         </div>
         <div class="metric metric--support">
           <p class="metric__label">QPS 谷底</p>
           <p class="metric__value">{{ fmt2(w.troughQps) }}</p>
-          <p class="metric__sub">约为基线的 58.8%</p>
+          <p class="metric__sub">
+            约为基线的 {{ w.baselineQps && w.baselineQps > 0 && w.troughQps != null ? fmt1((w.troughQps / w.baselineQps) * 100) : '—' }}%
+          </p>
         </div>
         <div class="metric metric--support">
           <p class="metric__label">DDL 客户端等待</p>
           <p class="metric__value">{{ fmtMs(w.ddlWaitedClientMs) }}</p>
-          <p class="metric__sub">锁等待上限 {{ w.ddlLockWaitTimeoutCapS ?? 30 }} s · 锁已获得</p>
+          <p class="metric__sub">
+            锁等待上限 {{ w.ddlLockWaitTimeoutCapS == null ? '—' : `${w.ddlLockWaitTimeoutCapS} s` }} ·
+            {{ w.lockAcquired === false ? '未获得 MDL' : w.lockAcquired ? '锁已获得' : '锁获取状态未记录' }}
+          </p>
         </div>
       </div>
     </div>
@@ -451,7 +459,7 @@ onBeforeUnmount(stopPolling)
           <div class="section-head" v-reveal>
             <div>
               <p class="eyebrow">02 / Stage Track</p>
-              <h2 id="h-track">六阶段耗时轨道</h2>
+              <h2 id="h-track">{{ stageItems.length ? `${stageItems.length} 阶段耗时轨道` : '阶段耗时轨道' }}</h2>
             </div>
             <p class="section-aside">阶段耗时来自编排器 stageTrack；条长按各段相对最大值编码，顶部堆叠条按总耗时占比。</p>
           </div>
@@ -471,7 +479,7 @@ onBeforeUnmount(stopPolling)
                   <template v-if="timeScope.waitedMs !== null">
                     语句 #1 的
                     <code class="mono">elapsedClientMs = {{ fmtInt(timeScope.waitedMs) }} ms</code>
-                    是客户端等待 DDL 返回的时间（其中主要为 MDL 排队）。二者是包含关系，不是同一条语句的两个耗时。
+                    是客户端等待 DDL 返回的墙钟时间，包含锁/MDL 排队与 DDL 执行本身<template v-if="w?.peakMdlPending != null">；本次 MDL 排队峰值为 {{ fmtInt(w.peakMdlPending) }}（见 03 节），峰值为 0 时该等待来自 DDL 执行而非锁排队，不得写成「主要为 MDL 排队」</template>。二者是包含关系，不是同一条语句的两个耗时。
                   </template>
                 </p>
               </div>
@@ -512,8 +520,13 @@ onBeforeUnmount(stopPolling)
               <div class="ditem">
                 <dt>锁获取</dt>
                 <dd>
-                  <StatusPill :tone="w.lockAcquired ? 'ok' : 'fail'">{{ w.lockAcquired ? '已获得 MDL' : '未获得' }}</StatusPill>
-                  <span class="small muted" style="margin-left: 8px">上限 {{ w.ddlLockWaitTimeoutCapS }} s</span>
+                  <StatusPill :tone="w.lockAcquired === false ? 'fail' : w.lockAcquired ? 'ok' : 'unknown'">
+                    {{ w.lockAcquired === false ? '未获得 MDL' : w.lockAcquired ? '已获得 MDL' : '锁获取状态未记录' }}
+                  </StatusPill>
+                  <span class="small muted" style="margin-left: 8px">
+                    <template v-if="w.ddlLockWaitTimeoutCapS != null">上限 {{ w.ddlLockWaitTimeoutCapS }} s</template>
+                    <template v-else>上限未记录</template>
+                  </span>
                 </dd>
               </div>
               <div class="ditem">
@@ -665,11 +678,24 @@ onBeforeUnmount(stopPolling)
               <p class="mono" style="font-size: 12px">{{ env.missingFields.join('、') }}</p>
             </div>
           </div>
-          <div v-else-if="env" class="callout callout--ok callout--quiet" style="margin-top: 18px" v-reveal>
+          <div v-else-if="w?.fingerprint?.complete" class="callout callout--ok callout--quiet" style="margin-top: 18px" v-reveal>
             <Icon name="check" />
             <div>
-              <p class="callout__title">六要素指纹完整</p>
-              <p>版本、buffer pool、flush method、io capacity、磁盘、并发度均已记录（并发度见 03 节 threads=8）。</p>
+              <p class="callout__title">六要素指纹完整（负载并发度 {{ w.fingerprint.concurrency ?? w.threads ?? '—' }}）</p>
+              <p>
+                版本、buffer pool、flush method、io capacity、磁盘来自实例环境；并发度来自 03 节 QPS_IMPACT 负载指纹
+                （threads={{ w.fingerprint.concurrency ?? w.threads ?? '—' }}）。
+              </p>
+            </div>
+          </div>
+          <div v-else-if="env" class="callout callout--unknown callout--quiet" style="margin-top: 18px" v-reveal>
+            <Icon name="info" />
+            <div>
+              <p class="callout__title">实例指纹字段已记录；六要素尚缺负载并发度</p>
+              <p>
+                版本、buffer pool、flush method、io capacity、磁盘已采集；本次 workloadImpact 为空或负载指纹不完整，
+                并发度未采集——不声称「六要素完整」，也不给出带指纹前提的 QPS 性能结论。
+              </p>
             </div>
           </div>
 
@@ -749,7 +775,7 @@ onBeforeUnmount(stopPolling)
         <div>
           <p class="site-footer__brand">DB Rehearsal</p>
           <p>
-            一次性 MySQL 8.0 容器 + 本次临时数据卷，CLONE 物理克隆隔离演练；不连接、不操作真实业务库。本页为
+            一次性 MySQL <span class="num">{{ env?.mysqlVersion ?? '版本未采集' }}</span> 容器 + 本次临时数据卷，CLONE 物理克隆隔离演练；不连接、不操作真实业务库。本页为
             GET /api/runs/{runCode} 的只读渲染，不改变后端 API 契约。
           </p>
         </div>

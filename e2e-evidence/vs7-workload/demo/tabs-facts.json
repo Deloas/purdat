@@ -1,0 +1,8 @@
+{
+  "runCode": "RH-20261218-0015",
+  "clientSubtitle": "客户端口径：sysbench 1.0.17 每秒上报的语句数（orders_read_write，8 线程）；通常高于服务端差分 QPS。",
+  "p99Subtitle": "延迟口径：sysbench 每秒桶的 P99（ms）；整轮 P99 65.7 ms 来自 sysbench 末段显式统计行（非直方图近似；P95 才是直方图近似）。",
+  "p99Annos": [
+    "峰值 5"
+  ]
+}

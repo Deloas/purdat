@@ -25,7 +25,8 @@ import java.util.Locale;
  *   <li>前置：donor 在线；共享克隆卷已挂到 {@code donorCloneBase}（默认 /clone-target）且 mysql(999) 可写；
  *       目标末级目录必须不存在；donor 已装 clone 插件、账号具备 BACKUP_ADMIN；</li>
  *   <li>在 donor 内执行 {@code CLONE LOCAL DATA DIRECTORY='<共享卷挂载点>/rh-clone-<suffix>'}，
- *       数据直接写入命名卷（本地克隆不经网络，binlog/redo 不计入体积，但有 110–190MB 固定税）；</li>
+ *       数据直接写入命名卷（本地克隆不经网络，binlog/redo 不计入体积，但包含系统表空间等
+ *       固定开销；具体体积随版本与配置变化，由克隆完成后的实测目录取值，代码与文案不得写死区间）；</li>
  *   <li>在 donor 内删除副本的 auto.cnf/pid/sock（解决与 donor 的 server_uuid 冲突）；
  *       文件由 mysql 自己写出，属主天然正确，无需 chown，也无宿主搬运；</li>
  *   <li>一次性实例把同一共享卷挂到 /var/lib/mysql，以卷内副本子目录作为 --datadir 启动

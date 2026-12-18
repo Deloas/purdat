@@ -1,0 +1,71 @@
+[
+  {
+    "shot": "01-entry",
+    "atSec": 3.9,
+    "note": "入口页加载，目标实例 REACHABLE"
+  },
+  {
+    "shot": "02-paste-parse",
+    "atSec": 8.88,
+    "note": "解析为 1 条，表 ['exp3.orders']"
+  },
+  {
+    "shot": "03-workload-enabled",
+    "atSec": 14.15,
+    "note": "负载面板开启 {'enabled': True, 'duration': '45', 'warmup': '10', 'threads': '8', 'fixed': 'script=orders_read_write · exp3.orders · interval=1s · seed=42'}"
+  },
+  {
+    "shot": "04-presubmit",
+    "atSec": 19.6,
+    "note": "提交前：单条 FORCE + QPS_IMPACT(45/10/8)"
+  },
+  {
+    "shot": "05-submitted",
+    "atSec": 21.4,
+    "note": "跳转运行页 RH-20261218-0015；请求体 scenario={\"type\": \"QPS_IMPACT\", \"targetSchema\": \"exp3\", \"targetTable\": \"orders\", \"workload\": {\"source\": \"SYSBENCH\", \"threads\": 8, \"durationS\": 45, \"warmupS\": 10, \"script\": \"orders_read_write\", \"reportIntervalS\": 1, \"seed\": 42}}"
+  },
+  {
+    "shot": "06-waiting-early",
+    "atSec": 24.16,
+    "note": "等待早期 {'stage': '起临时实例', 'elapsed': '00:02', 'note': '（浏览器按 1 秒轮询观测，非服务端进度）', 'honest': '页面只展示服务端真实返回的阶段与耗时；在阶段点落库前，不会把任何阶段标记为完成，也不提供百分比或预计剩余时间。'}"
+  },
+  {
+    "shot": "07-waiting-execute",
+    "atSec": 39.4,
+    "note": "等待中段 {'stage': '顺序执行 1 条', 'elapsed': '00:17'}"
+  },
+  {
+    "shot": "08-hero",
+    "atSec": 88.9,
+    "note": "报告 hero 与批次结论"
+  },
+  {
+    "shot": "09-metrics",
+    "atSec": 93.68,
+    "note": "指标行：跌幅/恢复/谷底/DDL 等待全部绑定 workloadImpact"
+  },
+  {
+    "shot": "10-impact-curve",
+    "atSec": 100.43,
+    "note": "曲线标注 ['谷底 785.07 · −37.3%', '1.7 s 恢复', '峰值 5'] DDL标签=DDL 窗口 28.1 s"
+  },
+  {
+    "shot": "11-statement",
+    "atSec": 106.68,
+    "note": "语句级结论（真实算法/重建/TABLE_ID/耗时）"
+  },
+  {
+    "shot": "12-evidence-chain",
+    "atSec": 113.74,
+    "note": "探针/证据链：errno/message/stage/evidenceRef"
+  },
+  {
+    "shot": "13-environment",
+    "atSec": 119.58,
+    "note": "环境指纹六要素 + sql_mode + 克隆校验"
+  },
+  {
+    "shot": "__end__",
+    "atSec": 122.79
+  }
+]

@@ -5,7 +5,7 @@ import { fmtMs, fmt1 } from '../lib/format'
 
 const props = defineProps<{
   items: StageTrackItem[] | null | undefined
-  /** 真实 sysbench 负载总时长（秒）；null/缺省时图例不得谎称「含 75 s 负载」 */
+  /** 真实 sysbench 负载总时长（秒，取自 workloadImpact.durationS）；null/缺省时图例不得声称含负载窗口 */
   loadSeconds?: number | null
 }>()
 
@@ -36,7 +36,7 @@ function totalPct(ms: number | null): string {
 
 <template>
   <div v-reveal>
-    <div class="stage-total" role="img" :aria-label="`六阶段总耗时 ${fmtMs(total)}，执行段占 ${fmt1(((items.find((i) => i.code === 'EXECUTE')?.durationMs ?? 0) / (total || 1)) * 100)}%`">
+    <div class="stage-total" role="img" :aria-label="`${items.length} 个阶段总耗时 ${fmtMs(total)}，执行段占 ${fmt1(((items.find((i) => i.code === 'EXECUTE')?.durationMs ?? 0) / (total || 1)) * 100)}%`">
       <div
         v-for="(item, idx) in items"
         :key="`total-${item.code}-${idx}`"

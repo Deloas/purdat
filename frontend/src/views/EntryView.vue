@@ -19,12 +19,16 @@ import { fmtDateTime, fmtMs } from '../lib/format'
 
 const router = useRouter()
 
-// 与 VS-1 相同的确定性三条批次（应用 1 / 重复列失败 #2 / 跳过 1），便于联调与验收。
+// 与 VS-1 相同的确定性多语句批次（应用 1 / 重复列失败 #2 / 跳过 1），便于联调与验收。
 const EXAMPLE_SQL = [
   "ALTER TABLE orders ADD COLUMN channel VARCHAR(32) NOT NULL DEFAULT 'web';",
   "ALTER TABLE orders ADD COLUMN channel VARCHAR(32) NOT NULL DEFAULT 'web';",
   'CREATE TABLE slice_should_skip (id INT PRIMARY KEY);',
 ].join('\n')
+
+// 示例批次的真实语句数（由常量本身推导，避免文案写死「三条」后与 SQL 脱节）。
+const EXAMPLE_STATEMENT_COUNT = EXAMPLE_SQL.split(';').filter((s) => s.trim().length > 0).length
+const PREVIEW_DEBOUNCE_MS = 300
 
 const sql = ref(EXAMPLE_SQL)
 const title = ref('')
@@ -33,6 +37,17 @@ const sqlMode = ref('')
 const declaredHash = ref('')
 const cloneMethod = ref<'' | 'CLONE' | 'LOGICAL'>('')
 const showAdvanced = ref(false)
+
+// VS-7 QPS_IMPACT 负载场景：默认关闭；开启后提交体携带真实 workload 参数，
+// 报告 03 节的 QPS 曲线才有数据。下列数值是请求参数（会原样落报告/指纹），不是展示文案。
+const workloadEnabled = ref(false)
+const wlThreads = ref(8)
+const wlDurationS = ref(45)
+const wlWarmupS = ref(10)
+// 与打包进 sysbench 镜像的自定义 Lua、后端采样间隔对齐的固定协议参数；
+// 属于请求协议常量（提交后原样落报告），不是从历史 run 抄来的展示数字。
+const WL_SCRIPT = 'orders_read_write'
+const WL_REPORT_INTERVAL_S = 1
 
 const target = ref<TargetStatus | null>(null)
 const targetError = ref<string | null>(null)
@@ -61,6 +76,11 @@ const allIssues = computed(() => {
   ]
 })
 
+// 负载目标表：取解析结果中第一条带对象名的语句（与后端「first object row」选择规则一致）。
+const firstTableName = computed(
+  () => preview.value?.statements?.find((s) => s.objectName)?.objectName ?? null,
+)
+
 const canSubmit = computed(
   () => !submitting.value && !sqlEmpty.value && hasStatements.value && targetReachable.value !== false,
 )
@@ -71,7 +91,7 @@ const cloneOptions = [
   {
     value: '',
     label: '跟随服务端默认',
-    detail: '使用 application.yml 的 app.clone.method（当前默认 CLONE，失败自动降级 LOGICAL）',
+    detail: '不指定时由服务端 application.yml 的 app.clone.method 决定；CLONE 失败按服务端策略降级 LOGICAL',
   },
   { value: 'CLONE', label: '强制物理克隆 CLONE', detail: 'CLONE LOCAL + 共享命名卷直写，适合较大库；前置条件不满足时不会自动降级' },
   { value: 'LOGICAL', label: '强制逻辑克隆 LOGICAL', detail: 'SHOW CREATE + 批量 INSERT，兼容性最好，大库较慢' },
@@ -86,7 +106,7 @@ function schedulePreview() {
     return
   }
   previewLoading.value = true
-  previewTimer = window.setTimeout(runPreview, 300)
+  previewTimer = window.setTimeout(runPreview, PREVIEW_DEBOUNCE_MS)
 }
 
 async function runPreview() {
@@ -155,8 +175,25 @@ async function onSubmit() {
       sqlMode: sqlMode.value.trim() || null,
       declaredSchemaHash: declaredHash.value.trim() || null,
       cloneMethod: cloneMethod.value || null,
+      scenario: workloadEnabled.value
+        ? {
+            type: 'QPS_IMPACT',
+            // 显式绑定探测到的默认 schema；表名取解析结果第一条对象，避免后端隐式回退歧义。
+            targetSchema: target.value?.defaultSchema ?? null,
+            targetTable: firstTableName.value,
+            workload: {
+              source: 'SYSBENCH',
+              threads: wlThreads.value,
+              durationS: wlDurationS.value,
+              warmupS: wlWarmupS.value,
+              script: WL_SCRIPT,
+              reportIntervalS: WL_REPORT_INTERVAL_S,
+              seed: seed.value,
+            },
+          }
+        : null,
     })
-    // 提交成功即跳转；等待反馈由 ReportView 的 1s 轮询 + RunProgress 承担。
+    // 提交成功即跳转；等待反馈由 ReportView 的 POLL_INTERVAL_MS 轮询 + RunProgress 承担。
     await router.push(`/runs/${encodeURIComponent(res.runCode)}`)
   } catch (e) {
     if (e instanceof RunFetchError) {
@@ -216,7 +253,7 @@ onBeforeUnmount(() => {
       <p class="eyebrow entry__eyebrow">NEW REHEARSAL · 新建预演</p>
       <h1 class="entry__title">在一次性克隆实例上，<br />真跑这次数据库变更。</h1>
       <p class="entry__lead">
-        粘贴一条或多条 DDL，后端拉起独立的 MySQL 8.0 容器，克隆源库后按顺序真实执行；
+        粘贴一条或多条 DDL，后端拉起独立的一次性 MySQL 容器（版本以运行实例指纹为准），克隆源库后按顺序真实执行；
         全程不连接、不修改真实业务库，报告只陈述可观测证据。
       </p>
       <ol class="entry__flow" aria-label="预演流程">
@@ -259,14 +296,14 @@ onBeforeUnmount(() => {
             placeholder="ALTER TABLE orders ADD COLUMN …;"
           ></textarea>
           <p id="sql-help" class="field-hint">
-            示例批次为三条确定性语句：重复加同一列将在第 2 条失败，第 3 条因「首败即停」被跳过。
+            示例批次为 {{ EXAMPLE_STATEMENT_COUNT }} 条确定性语句：重复加同一列将在第 2 条失败，第 3 条因「首败即停」被跳过。
           </p>
 
           <!-- 解析切分反馈：数字来自 /api/parse-preview 真实响应 -->
           <div id="parse-status" class="parse" :class="{ 'parse--empty': sqlEmpty, 'parse--error': !!previewError }" aria-live="polite">
             <template v-if="sqlEmpty">
               <Icon name="doc" :size="15" />
-              <span>等待输入 —— 粘贴后约 300 ms 自动请求解析预览。</span>
+              <span>等待输入 —— 粘贴后约 {{ PREVIEW_DEBOUNCE_MS }} ms 自动请求解析预览。</span>
             </template>
             <template v-else-if="previewLoading && !preview">
               <span class="parse__bar" aria-hidden="true" />
@@ -365,6 +402,66 @@ onBeforeUnmount(() => {
           </fieldset>
         </section>
 
+        <!-- VS-7 QPS_IMPACT 负载场景：开启后提交体携带真实 sysbench workload 参数 -->
+        <section class="panel" id="workload-panel" aria-labelledby="workload-label">
+          <div class="panel__head wl-head">
+            <div>
+              <p class="eyebrow">OPTIONAL / QPS WORKLOAD</p>
+              <h2 id="workload-label" class="panel__title">负载测量（sysbench 直连克隆实例）</h2>
+            </div>
+            <label class="wl-switch" :class="{ 'wl-switch--on': workloadEnabled }">
+              <input
+                id="workload-enabled"
+                data-testid="workload-toggle"
+                type="checkbox"
+                v-model="workloadEnabled"
+                aria-controls="workload-fields"
+              />
+              <span class="wl-switch__track" aria-hidden="true"><span class="wl-switch__thumb" /></span>
+              <span class="wl-switch__text">{{ workloadEnabled ? '已开启' : '关闭' }}</span>
+            </label>
+          </div>
+
+          <div v-if="workloadEnabled" id="workload-fields" data-testid="workload-fields" class="wl-body">
+            <p class="field-hint wl-intro">
+              提交体将携带 <code>scenario.type=QPS_IMPACT</code>：后端在自建 Docker 网络内启动 sysbench
+              容器，对本次克隆实例的目标表持续压测，DDL 落在负载窗口内；QPS 曲线、谷底与恢复时间全部来自真实采样并落报告 JSON。
+            </p>
+            <div class="wl-grid">
+              <div class="wl-field">
+                <label for="wl-duration" class="field-label">压测总时长 durationS（秒，建议 40–45）</label>
+                <input id="wl-duration" v-model.number="wlDurationS" class="text-input" type="number"
+                       min="20" max="180" step="1" data-testid="wl-duration" />
+              </div>
+              <div class="wl-field">
+                <label for="wl-warmup" class="field-label">DDL 前预热 warmupS（秒，建议约 10）</label>
+                <input id="wl-warmup" v-model.number="wlWarmupS" class="text-input" type="number"
+                       min="0" max="60" step="1" data-testid="wl-warmup" />
+              </div>
+              <div class="wl-field">
+                <label for="wl-threads" class="field-label">并发线程 threads（=指纹并发度）</label>
+                <input id="wl-threads" v-model.number="wlThreads" class="text-input" type="number"
+                       min="1" max="64" step="1" data-testid="wl-threads" />
+              </div>
+              <div class="wl-field wl-field--fixed">
+                <span class="field-label">固定协议参数（来自打包脚本/采样器）</span>
+                <p class="wl-fixed num">
+                  script={{ WL_SCRIPT }} · {{ target?.defaultSchema ?? '—' }}.{{ firstTableName ?? '待解析' }}
+                  · interval={{ WL_REPORT_INTERVAL_S }}s · seed={{ seed ?? '—' }}
+                </p>
+              </div>
+            </div>
+            <p class="field-hint wl-budget">
+              窗口预算：warmup {{ Number.isFinite(wlWarmupS) ? wlWarmupS : '—' }}s 后执行 DDL，DDL 等待与恢复观察须落在
+              durationS={{ Number.isFinite(wlDurationS) ? wlDurationS : '—' }}s 内；若窗口结束前未满足恢复判据，
+              报告会如实标记 <code>recovered=false</code> 并保留全部采样点，不补造恢复。
+            </p>
+          </div>
+          <p v-else class="field-hint">
+            关闭时提交不带 <code>scenario</code>，报告 03 节为真实空态（<code>workloadImpact=null</code>）。
+          </p>
+        </section>
+
         <section class="panel panel--advanced">
           <details :open="showAdvanced" @toggle="showAdvanced = ($event.target as HTMLDetailsElement).open">
             <summary class="panel__title panel__title--summary">
@@ -410,8 +507,8 @@ onBeforeUnmount(() => {
           </button>
           <p class="entry__submit-note">
             <Icon name="info" :size="14" />
-            提交后立即跳转到运行页；后端异步执行，页面每秒轮询真实阶段。典型耗时 20–60 秒，冷启动容器可能更久——
-            等待期间只显示已观测时间，不显示伪造进度百分比。
+            提交后立即跳转到运行页；后端异步执行，页面每秒轮询真实阶段。
+            等待期间只显示已观测时间，不显示伪造进度百分比；开启负载时总时长以真实克隆耗时与负载窗口为准。
           </p>
         </div>
       </form>
@@ -936,6 +1033,112 @@ onBeforeUnmount(() => {
   color: var(--ink-3);
 }
 
+/* ---- VS-7 负载开关面板 ---- */
+.wl-head {
+  margin-bottom: 0;
+}
+
+.wl-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  flex: none;
+  padding-top: 2px;
+}
+
+.wl-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.wl-switch__track {
+  width: 38px;
+  height: 21px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--rule-strong);
+  background: var(--paper-sunken);
+  position: relative;
+  transition: background-color var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
+}
+
+.wl-switch__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--ink-4);
+  transition: transform var(--d-fast) var(--ease-out), background-color var(--d-fast) var(--ease-out);
+}
+
+.wl-switch--on .wl-switch__track {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+
+.wl-switch--on .wl-switch__thumb {
+  transform: translateX(17px);
+  background: var(--accent);
+}
+
+.wl-switch input:focus-visible + .wl-switch__track {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 2px;
+}
+
+.wl-switch__text {
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+  min-width: 2.2em;
+}
+
+.wl-body {
+  margin-top: var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.wl-intro code,
+.wl-budget code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  background: var(--paper-sunken);
+  padding: 1px 5px;
+  border-radius: var(--r-xs);
+}
+
+.wl-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 150px)) minmax(0, 1fr);
+  gap: var(--sp-4);
+  align-items: end;
+}
+
+.wl-field {
+  min-width: 0;
+}
+
+.wl-fixed {
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.wl-budget {
+  margin: 0;
+}
+
 /* ---- 高级参数 ---- */
 .panel--advanced {
   padding: 0;
@@ -1218,6 +1421,10 @@ onBeforeUnmount(() => {
 
   .adv-field:first-child {
     grid-column: auto;
+  }
+
+  .wl-grid {
+    grid-template-columns: 1fr;
   }
 
   .entry__submit {

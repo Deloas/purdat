@@ -1,0 +1,254 @@
+{
+  "runCode": "RH-20261218-0015",
+  "generatedAt": "2026-12-18T05:09:10.457412+00:00",
+  "passCount": 26,
+  "totalCount": 26,
+  "rows": [
+    {
+      "item": "运行终态",
+      "jsonPath": "status",
+      "jsonValue": "SUCCEEDED",
+      "uiSource": "运行页跳转 + 报告 hero",
+      "uiExcerpt": "REHEARSAL REPORT · RH-20261218-0015\nSUCCEEDED\n\n「orders」表 FORCE 重建\n\nDDL 已执行（客户端耗时 28111 ms）。QPS 从 1252 掉到 785.07（-37.3%），",
+      "match": "PASS",
+      "matchedToken": "SUCCEEDED"
+    },
+    {
+      "item": "恢复标记",
+      "jsonPath": "report.workloadImpact.recovered",
+      "jsonValue": true,
+      "uiSource": "指标行「恢复用时」/ 曲线恢复标注",
+      "uiExcerpt": "谷底 785.07 · -37.3% | 1.7 s 恢复 | 峰值 5",
+      "match": "PASS",
+      "matchedToken": "True"
+    },
+    {
+      "item": "提交体 durationS",
+      "jsonPath": "POST /api/runs scenario.workload.durationS",
+      "jsonValue": 45,
+      "uiSource": "03-workload-enabled 面板 #wl-duration",
+      "uiExcerpt": "45",
+      "match": "PASS",
+      "matchedToken": "45"
+    },
+    {
+      "item": "提交体 warmupS",
+      "jsonPath": "scenario.workload.warmupS",
+      "jsonValue": 10,
+      "uiSource": "#wl-warmup",
+      "uiExcerpt": "10",
+      "match": "PASS",
+      "matchedToken": "10"
+    },
+    {
+      "item": "提交体 threads",
+      "jsonPath": "scenario.workload.threads",
+      "jsonValue": 8,
+      "uiSource": "#wl-threads",
+      "uiExcerpt": "8",
+      "match": "PASS",
+      "matchedToken": "8"
+    },
+    {
+      "item": "提交体 script",
+      "jsonPath": "scenario.workload.script",
+      "jsonValue": "orders_read_write",
+      "uiSource": ".wl-fixed 固定协议参数",
+      "uiExcerpt": "script=orders_read_write · exp3.orders · interval=1s · seed=42",
+      "match": "PASS",
+      "matchedToken": "orders_read_write"
+    },
+    {
+      "item": "QPS 跌幅（指标卡）",
+      "jsonPath": "workloadImpact.dropPct",
+      "jsonValue": 37.3,
+      "uiSource": ".metric--drop",
+      "uiExcerpt": "QPS 跌幅 · 服务端差分 37.3% 基线 1252.00 → 谷底 785.07 QPS 恢复用时 1.7s DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90% QPS 谷底 785.07 约为基线的 62.7% DDL 客户端等待 28.11 s 锁等待上限 30 s · 锁已获得",
+      "match": "PASS",
+      "matchedToken": "37.3"
+    },
+    {
+      "item": "基线 QPS（指标卡 sub）",
+      "jsonPath": "workloadImpact.baselineQps",
+      "jsonValue": 1252.0,
+      "uiSource": ".metric--drop .metric__sub",
+      "uiExcerpt": "QPS 跌幅 · 服务端差分 37.3% 基线 1252.00 → 谷底 785.07 QPS 恢复用时 1.7s DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90% QPS 谷底 785.07 约为基线的 62.7% DDL 客户端等待 28.11 s 锁等待上限 30 s · 锁已获得",
+      "match": "PASS",
+      "matchedToken": "1252.00"
+    },
+    {
+      "item": "谷底 QPS（指标卡 + 曲线标注）",
+      "jsonPath": "workloadImpact.troughQps",
+      "jsonValue": 785.07,
+      "uiSource": ".metric--support / .chart-anno--accent",
+      "uiExcerpt": "QPS 跌幅 · 服务端差分 37.3% 基线 1252.00 → 谷底 785.07 QPS 恢复用时 1.7s DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90% QPS 谷底 785.07 约为基线的 62.7% DDL 客户端等待 28.11 s 锁等待上限 30 s · 锁已获得 || 谷底 785.07 · -37.3% | 1.7 s 恢复 | 峰值 5",
+      "match": "PASS",
+      "matchedToken": "785.07"
+    },
+    {
+      "item": "曲线谷底标注文本",
+      "jsonPath": "troughQps + dropPct 格式化",
+      "jsonValue": "谷底 785.07 · -37.3%",
+      "uiSource": "SVG text.chart-anno--accent",
+      "uiExcerpt": "谷底 785.07 · -37.3% | 1.7 s 恢复 | 峰值 5",
+      "match": "PASS",
+      "matchedToken": "谷底 785.07 · -37.3%"
+    },
+    {
+      "item": "恢复用时（指标卡）",
+      "jsonPath": "workloadImpact.recoverySeconds",
+      "jsonValue": 1.7,
+      "uiSource": ".metric--recovery",
+      "uiExcerpt": "QPS 跌幅 · 服务端差分 37.3% 基线 1252.00 → 谷底 785.07 QPS 恢复用时 1.7s DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90% QPS 谷底 785.07 约为基线的 62.7% DDL 客户端等待 28.11 s 锁等待上限 30 s · 锁已获得",
+      "match": "PASS",
+      "matchedToken": "1.7"
+    },
+    {
+      "item": "曲线恢复标注文本",
+      "jsonPath": "recoverySeconds 格式化",
+      "jsonValue": "1.7 s 恢复",
+      "uiSource": "SVG text.chart-anno--ok",
+      "uiExcerpt": "谷底 785.07 · -37.3% | 1.7 s 恢复 | 峰值 5",
+      "match": "PASS",
+      "matchedToken": "1.7 s 恢复"
+    },
+    {
+      "item": "恢复判据原文",
+      "jsonPath": "workloadImpact.recoveryCriterion",
+      "jsonValue": "DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90%",
+      "uiSource": ".metric--recovery .metric__sub + #sec-impact .dgrid",
+      "uiExcerpt": "QPS 跌幅 · 服务端差分 37.3% 基线 1252.00 → 谷底 785.07 QPS 恢复用时 1.7s DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90% QPS 谷底 785.07 约为基线的 62.7% DDL 客户端等待 28.11 s 锁等待上限 30 s · 锁已获得 || 负载镜像 / 脚本 severalnines/sysbench:latest orders_read_write 线程 / 时长 / 预热 8 线程 · 45 s ",
+      "match": "PASS",
+      "matchedToken": "DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90%"
+    },
+    {
+      "item": "DDL 窗口标注（end-start）",
+      "jsonPath": "ddlEndOffsetMs-ddlStartOffsetMs",
+      "jsonValue": "28.1",
+      "uiSource": "SVG text.chart-ddl-label",
+      "uiExcerpt": "DDL 窗口 28.1 s",
+      "match": "PASS",
+      "matchedToken": "28.1"
+    },
+    {
+      "item": "DDL 客户端等待",
+      "jsonPath": "workloadImpact.ddlWaitedClientMs",
+      "jsonValue": "28111 ms（画面 28.11 s）",
+      "uiSource": ".metric--support 第 4 卡 .metric__value（fmtMs）",
+      "uiExcerpt": "QPS 跌幅 · 服务端差分 37.3% 基线 1252.00 → 谷底 785.07 QPS 恢复用时 1.7s DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90% QPS 谷底 785.07 约为基线的 62.7% DDL 客户端等待 28.11 s 锁等待上限 30 s · 锁已获得",
+      "match": "PASS",
+      "matchedToken": "28.11"
+    },
+    {
+      "item": "MDL 排队峰值",
+      "jsonPath": "workloadImpact.peakMdlPending",
+      "jsonValue": 5,
+      "uiSource": ".peak-row + MDL 子图 aria-label",
+      "uiExcerpt": "10 峰值连接 11 运行线程峰值 5 MDL 排队峰值 0 锁等待峰值",
+      "match": "PASS",
+      "matchedToken": "5"
+    },
+    {
+      "item": "sysbench 版本",
+      "jsonPath": "workloadImpact.sysbenchVersion",
+      "jsonValue": "1.0.17",
+      "uiSource": "#sec-impact .section-aside（+ client tab 口径注记）",
+      "uiExcerpt": "服务端口径：SHOW GLOBAL STATUS 差分 QPS=Δ(Com_select+Com_insert+Com_update+Com_delete+Com_replace)，TPS=Δ(Com_commit+Com_rollback)，采样间隔 1 s；与 sysbench 客户端 QPS 统计口径不同，二者不可互换。 03 / WORKLOAD IMPACT QPS 掉点、恢复曲线与 MDL 排队峰值 负载源 SYSBENCH · sysbench 1.0.17 负",
+      "match": "PASS",
+      "matchedToken": "1.0.17"
+    },
+    {
+      "item": "全程 P99（P99 tab 口径注记）",
+      "jsonPath": "workloadImpact.p99WholeRunMs",
+      "jsonValue": "65.65 ms（画面 65.7 ms）",
+      "uiSource": ".chart-subtitle（P99 延迟 tab，见 09c-impact-p99.png）",
+      "uiExcerpt": "延迟口径：sysbench 每秒桶的 P99（ms）；整轮 P99 65.7 ms 来自 sysbench 末段显式统计行（非直方图近似；P95 才是直方图近似）。",
+      "match": "PASS",
+      "matchedToken": "65.7"
+    },
+    {
+      "item": "线程/时长/预热/间隔 dgrid",
+      "jsonPath": "threads/durationS/warmupS/reportIntervalS",
+      "jsonValue": "8/45/10/1",
+      "uiSource": "#sec-impact .dgrid",
+      "uiExcerpt": "负载镜像 / 脚本 severalnines/sysbench:latest orders_read_write 线程 / 时长 / 预热 8 线程 · 45 s · 预热 10 s · 间隔 1 s 目标表 / 规模 exp3.orders · 100000 行 · seed 42 DDL 偏移（相对负载起点） start 10.17 s / end 38.29 s 锁获取 已获得 MDL上限 30 s 恢复判据 DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线",
+      "match": "PASS",
+      "matchedToken": "负载镜像 / 脚本 severalnines/sysbench:latest orders_read_write 线程 / 时长 / 预热 8 线程 · 45 s · 预热 10 s · 间隔 1 s 目标表 / 规模 exp3.orders · 100000 行 · seed 42 DDL 偏移（相对负载起点） st"
+    },
+    {
+      "item": "指纹完整标记",
+      "jsonPath": "workloadImpact.fingerprint.complete",
+      "jsonValue": true,
+      "uiSource": "#sec-environment 指纹 callout",
+      "uiExcerpt": "附录 / ENVIRONMENT & INTEGRITY 环境指纹、克隆校验与报告产物 性能数字必须与六要素环境指纹同屏（AGENTS 规则 2）；缺字段时显式列出，不得声称“实测完整”。 MySQL 版本 8.0.46 · MySQL Community Server - GPL innodb_buffer_pool_size 512.00 MB innodb_flush_method fsync innodb_io_capacity 200 磁盘类型 / 取证 docke",
+      "match": "PASS",
+      "matchedToken": "True"
+    },
+    {
+      "item": "指纹并发度",
+      "jsonPath": "fingerprint.concurrency ?? threads",
+      "jsonValue": 8,
+      "uiSource": "#sec-environment",
+      "uiExcerpt": "附录 / ENVIRONMENT & INTEGRITY 环境指纹、克隆校验与报告产物 性能数字必须与六要素环境指纹同屏（AGENTS 规则 2）；缺字段时显式列出，不得声称“实测完整”。 MySQL 版本 8.0.46 · MySQL Community Server - GPL innodb_buffer_pool_size 512.00 MB innodb_flush_method fsync innodb_io_capacity 200 磁盘类型 / 取证 docke",
+      "match": "PASS",
+      "matchedToken": "8"
+    },
+    {
+      "item": "语句 #1 执行状态",
+      "jsonPath": "report.statements[0].execution.status",
+      "jsonValue": "APPLIED",
+      "uiSource": "#sec-statements .statement",
+      "uiExcerpt": "01 exp3.orders ALTER · 通用/其他变更 APPLIED 原始 SQL · RAWSQL 复制 ALTER TABLE exp3.orders FORCE 执行事实 APPLIED 客户端耗时 28.11 s 锁等待超时上限 30 s errno 无 SQLSTATE 无 重建判决 AVAILABLE 是否重建 是 · 表被重建 TABLE_ID 1071 → 1078 算法细分 判定不可用 STAGE_EVIDENCE_MISSING 未采集到 stag",
+      "match": "PASS",
+      "matchedToken": "APPLIED"
+    },
+    {
+      "item": "语句 #1 客户端耗时",
+      "jsonPath": "statements[0].execution.elapsedClientMs",
+      "jsonValue": "28111 ms（画面 28.11 s）",
+      "uiSource": ".statement 执行事实",
+      "uiExcerpt": "01 exp3.orders ALTER · 通用/其他变更 APPLIED 原始 SQL · RAWSQL 复制 ALTER TABLE exp3.orders FORCE 执行事实 APPLIED 客户端耗时 28.11 s 锁等待超时上限 30 s errno 无 SQLSTATE 无 重建判决 AVAILABLE 是否重建 是 · 表被重建 TABLE_ID 1071 → 1078 算法细分 判定不可用 STAGE_EVIDENCE_MISSING 未采集到 stag",
+      "match": "PASS",
+      "matchedToken": "28.11"
+    },
+    {
+      "item": "TABLE_ID 变化（只表述重建）",
+      "jsonPath": "statements[0].reconstruction.tableId",
+      "jsonValue": "1071 → 1078",
+      "uiSource": ".statement 重建判决",
+      "uiExcerpt": "01 exp3.orders ALTER · 通用/其他变更 APPLIED 原始 SQL · RAWSQL 复制 ALTER TABLE exp3.orders FORCE 执行事实 APPLIED 客户端耗时 28.11 s 锁等待超时上限 30 s errno 无 SQLSTATE 无 重建判决 AVAILABLE 是否重建 是 · 表被重建 TABLE_ID 1071 → 1078 算法细分 判定不可用 STAGE_EVIDENCE_MISSING 未采集到 stag",
+      "match": "PASS",
+      "matchedToken": "1071 → 1078"
+    },
+    {
+      "item": "重建标记",
+      "jsonPath": "reconstruction.rebuilt",
+      "jsonValue": "YES（画面本地化：是 · 表被重建）",
+      "uiSource": ".statement「是否重建」",
+      "uiExcerpt": "01 exp3.orders ALTER · 通用/其他变更 APPLIED 原始 SQL · RAWSQL 复制 ALTER TABLE exp3.orders FORCE 执行事实 APPLIED 客户端耗时 28.11 s 锁等待超时上限 30 s errno 无 SQLSTATE 无 重建判决 AVAILABLE 是否重建 是 · 表被重建 TABLE_ID 1071 → 1078 算法细分 判定不可用 STAGE_EVIDENCE_MISSING 未采集到 stag",
+      "match": "PASS",
+      "matchedToken": "是"
+    },
+    {
+      "item": "H3 算法判定不可用（stage 缺失）",
+      "jsonPath": "reconstruction.actualAlgorithm + unavailableReasons",
+      "jsonValue": "UNKNOWN / ['STAGE_EVIDENCE_MISSING']",
+      "uiSource": ".statement 算法细分 + 纪律注记",
+      "uiExcerpt": "01 exp3.orders ALTER · 通用/其他变更 APPLIED 原始 SQL · RAWSQL 复制 ALTER TABLE exp3.orders FORCE 执行事实 APPLIED 客户端耗时 28.11 s 锁等待超时上限 30 s errno 无 SQLSTATE 无 重建判决 AVAILABLE 是否重建 是 · 表被重建 TABLE_ID 1071 → 1078 算法细分 判定不可用 STAGE_EVIDENCE_MISSING 未采集到 stag",
+      "match": "PASS",
+      "matchedToken": "判定不可用"
+    }
+  ],
+  "independentRecompute": {
+    "seriesMinQps": 785.07,
+    "seriesMinOffsetMs": 12023,
+    "troughQpsMatches": true,
+    "dropPctRecomputed": 37.3,
+    "dropPctMatches": true,
+    "recoveryFirstPointOffsetMs": 40030,
+    "recoverySecondsRecomputedFromDdlEnd": 1.7,
+    "recoverySecondsJson": 1.7,
+    "recoveryWithin2s": true
+  },
+  "consoleErrors": []
+}
