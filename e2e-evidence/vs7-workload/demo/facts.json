@@ -17,7 +17,7 @@
     "threads": "8",
     "fixed": "script=orders_read_write · exp3.orders · interval=1s · seed=42"
   },
-  "runCode": "RH-20261218-0015",
+  "runCode": "RH-20261218-0018",
   "submitRequest": {
     "sql": "ALTER TABLE exp3.orders FORCE;",
     "title": "VS-7 带负载正式演示：FORCE 重建落在 45s sysbench 窗口",
@@ -50,111 +50,145 @@
     "stage": "顺序执行 1 条",
     "elapsed": "00:17"
   },
-  "hero": "REHEARSAL REPORT · RH-20261218-0015\nSUCCEEDED\n\n「orders」表 FORCE 重建\n\nDDL 已执行（客户端耗时 28111 ms）。QPS 从 1252 掉到 785.07（-37.3%），恢复用了 1.7 秒。\n\n生成时间\n2026/12/18 05:01:20\n目标实例\nlocal-docker-80\n变更来源\nPASTE · 1 条\n基线 Schema\n2cee380c0945abb5360199963ec930c0fa21fe1e8e998326a2c283851cd0eb79\n编排状态\nSUCCEEDED\n结论级别\n实测结论\n判决状态\nAVAILABLE",
+  "hero": "REHEARSAL REPORT · RH-20261218-0018\nSUCCEEDED\n\n「orders」表 FORCE 重建\n\nDDL 已执行（客户端耗时 28767 ms）。QPS 从 1298.7 掉到 615.54（-52.6%），恢复用了 3 秒。\n\n生成时间\n2026/12/18 07:00:31\n目标实例\nlocal-docker-80\n变更来源\nPASTE · 1 条\n基线 Schema\n2cee380c0945abb5360199963ec930c0fa21fe1e8e998326a2c283851cd0eb79\n编排状态\nSUCCEEDED\n结论级别\n实测结论\n判决状态\nAVAILABLE",
   "metrics": [
-    "QPS 跌幅 · 服务端差分\n\n37.3%\n\n基线 1,252.00 → 谷底 785.07 QPS",
-    "恢复用时\n\n1.7s\n\nDDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90%",
-    "QPS 谷底\n\n785.07\n\n约为基线的 62.7%",
-    "DDL 客户端等待\n\n28.11 s\n\n锁等待上限 30 s · 锁已获得"
+    "QPS 跌幅 · 服务端差分\n\n52.6%\n\n基线 1,298.70 → 谷底 615.54 QPS",
+    "恢复用时\n\n3.0s\n\nDDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90%",
+    "QPS 谷底\n\n615.54\n\n约为基线的 47.4%",
+    "DDL 客户端等待\n\n28.77 s\n\n锁等待上限 30 s · 锁已获得"
   ],
   "impact": {
-    "section": "03 / WORKLOAD IMPACT\n\nQPS 掉点、恢复曲线与 MDL 排队峰值\n\n负载源 SYSBENCH · sysbench 1.0.17\n\n负载镜像 / 脚本\nseveralnines/sysbench:latest\norders_read_write\n线程 / 时长 / 预热\n8 线程 · 45 s · 预热 10 s · 间隔 1 s\n目标表 / 规模\nexp3.orders · 100,000 行 · seed 42\nDDL 偏移（相对负载起点）\nstart 10.17 s / end 38.29 s\n锁获取\n已获得 MDL上限 30 s\n恢复判据\nDDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90%\nQPS 掉点与恢复曲线\n\n服务端口径：SHOW GLOBAL STATUS 差分 QPS=Δ(Com_select+Com_insert+Com_update+Com_delete+Com_replace)，TPS=Δ(Com_commit+Com_rollback)，采样间隔 1 s；与 sysbench 客户端 QPS 统计口径不同，二者不可互换。\n\n服务端 QPS\n客户端 QPS\nP99 延迟\n0\n500\n1,000\n1,500\n2,000\nQPS\n0s\n10s\n20s\n30s\n40s\nDDL 窗口 28.1 s\n谷底 785.07 · −37.3%\n1.7 s 恢复\n图表采样点键盘浏览\n← 键盘方向键逐点浏览\n使用左右方向键逐点浏览\n测量序列\n基线\n1,252.0\n/\n90.0% 恢复线\n1,126.8\nDDL 窗口\nMDL 排队（Threads_waiting_for_metadata_lock）\n峰值 5 · 锁等待峰值 0\n峰值 5\n0\n查看 46 个秒级采样点（无障碍数据表）\n\n10\n\n峰值连接\n\n11\n\n运行线程峰值\n\n5\n\nMDL 排队峰值\n\n0\n\n锁等待峰值\n\n服务端 QPS=Δ(Com_select+Com_insert+Com_update+Com_delete+Com_replace)、TPS=Δ(Com_commit+Com_rollback)，来自 SHOW GLOBAL STATUS（MySQL 8.0 的 performance_schema.global_status 不含 Com_* 计数器）；采样器自身约 2 次 Com_select/秒（MDL/锁等待查询），对 QPS 有 ≤2 的微污染；该口径与 sysbench 客户端 qps（含 BEGIN/COMMIT 等 other 语句）不同，两列不可直接互换\n客户端 P99 interval 与 DDL 窗口按秒级时钟对齐，容器/线程启动引入 ≤2s 偏移\n1 个服务端采样点不完整（对应指标为 null，未补零）\nP95 由 sysbench histogram 桶累计近似（桶上界粒度）；P99=99 为末段显式统计行，非近似\nsysbench 运行命令 · runCommand\n1 行 · 482 字符\nsysbench 原始输出 · sysbenchRawLog\n386 行 · 24147 字符\nprepare 阶段说明 · prepareLog\n55 行 · 1615 字符",
+    "section": "03 / WORKLOAD IMPACT\n\nQPS 掉点、恢复曲线与 MDL 排队峰值\n\n负载源 SYSBENCH · sysbench 1.0.17\n\n负载镜像 / 脚本\nseveralnines/sysbench:latest\norders_read_write\n线程 / 时长 / 预热\n8 线程 · 45 s · 预热 10 s · 间隔 1 s\n目标表 / 规模\nexp3.orders · 100,000 行 · seed 42\nDDL 偏移（相对负载起点）\nstart 10.20 s / end 38.98 s\n锁获取\n已获得 MDL上限 30 s\n恢复判据\nDDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90%\nQPS 掉点与恢复曲线\n\n服务端口径：SHOW GLOBAL STATUS 差分 QPS=Δ(Com_select+Com_insert+Com_update+Com_delete+Com_replace)，TPS=Δ(Com_commit+Com_rollback)，采样间隔 1 s；与 sysbench 客户端 QPS 统计口径不同，二者不可互换。\n\n服务端 QPS\n客户端 QPS\nP99 延迟\n0\n500\n1,000\n1,500\n2,000\nQPS\n0s\n10s\n20s\n30s\n40s\nDDL 窗口 28.8 s\n谷底 615.54 · −52.6%\n3.0 s 恢复\n图表采样点键盘浏览\n← 键盘方向键逐点浏览\n使用左右方向键逐点浏览\n测量序列\n基线\n1,298.7\n/\n90.0% 恢复线\n1,168.8\nDDL 窗口\nMDL 排队（Threads_waiting_for_metadata_lock）\n峰值 0 · 锁等待峰值 0\n0\n查看 46 个秒级采样点（无障碍数据表）\n\n11\n\n峰值连接\n\n11\n\n运行线程峰值\n\n0\n\nMDL 排队峰值\n\n0\n\n锁等待峰值\n\n服务端 QPS=Δ(Com_select+Com_insert+Com_update+Com_delete+Com_replace)、TPS=Δ(Com_commit+Com_rollback)，来自 SHOW GLOBAL STATUS（MySQL 8.0 的 performance_schema.global_status 不含 Com_* 计数器）；采样器自身约 2 次 Com_select/秒（MDL/锁等待查询），对 QPS 有 ≤2 的微污染；该口径与 sysbench 客户端 qps（含 BEGIN/COMMIT 等 other 语句）不同，两列不可直接互换\n客户端 P99 interval 与 DDL 窗口按秒级时钟对齐，容器/线程启动引入 ≤2s 偏移\n1 个服务端采样点不完整（对应指标为 null，未补零）\nP95 由 sysbench histogram 桶累计近似（桶上界粒度）；P99=99 为末段显式统计行，非近似\nsysbench 运行命令 · runCommand\n1 行 · 482 字符\nsysbench 原始输出 · sysbenchRawLog\n412 行 · 25674 字符\nprepare 阶段说明 · prepareLog\n55 行 · 1615 字符",
     "subtitle": "服务端口径：SHOW GLOBAL STATUS 差分 QPS=Δ(Com_select+Com_insert+Com_update+Com_delete+Com_replace)，TPS=Δ(Com_commit+Com_rollback)，采样间隔 1 s；与 sysbench 客户端 QPS 统计口径不同，二者不可互换。",
-    "legend": "测量序列\n基线\n1,252.0\n/\n90.0% 恢复线\n1,126.8\nDDL 窗口",
-    "ddlLabel": "DDL 窗口 28.1 s",
+    "legend": "测量序列\n基线\n1,298.7\n/\n90.0% 恢复线\n1,168.8\nDDL 窗口",
+    "ddlLabel": "DDL 窗口 28.8 s",
     "annos": [
-      "谷底 785.07 · −37.3%",
-      "1.7 s 恢复",
-      "峰值 5"
+      "谷底 615.54 · −52.6%",
+      "3.0 s 恢复"
     ],
     "svgs": [
-      "QPS 影响曲线：基线 1,252.00，谷底 785.07（下降 37.3%），DDL 窗口 28.1 秒，1.7 秒恢复（恢复判据：DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90%）；MDL 排队峰值 5。",
-      "MDL 排队柱状图，全序列峰值 5；柱条与主图共享时间轴，DDL 窗口以衬底标出"
+      "QPS 影响曲线：基线 1,298.70，谷底 615.54（下降 52.6%），DDL 窗口 28.8 秒，3.0 秒恢复（恢复判据：DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90%）；MDL 排队峰值 0。",
+      "MDL 排队柱状图，全序列峰值 0；柱条与主图共享时间轴，DDL 窗口以衬底标出"
     ],
-    "dgrid": "负载镜像 / 脚本\nseveralnines/sysbench:latest\norders_read_write\n线程 / 时长 / 预热\n8 线程 · 45 s · 预热 10 s · 间隔 1 s\n目标表 / 规模\nexp3.orders · 100,000 行 · seed 42\nDDL 偏移（相对负载起点）\nstart 10.17 s / end 38.29 s\n锁获取\n已获得 MDL上限 30 s\n恢复判据\nDDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90%",
-    "peakRow": "10\n\n峰值连接\n\n11\n\n运行线程峰值\n\n5\n\nMDL 排队峰值\n\n0\n\n锁等待峰值"
+    "dgrid": "负载镜像 / 脚本\nseveralnines/sysbench:latest\norders_read_write\n线程 / 时长 / 预热\n8 线程 · 45 s · 预热 10 s · 间隔 1 s\n目标表 / 规模\nexp3.orders · 100,000 行 · seed 42\nDDL 偏移（相对负载起点）\nstart 10.20 s / end 38.98 s\n锁获取\n已获得 MDL上限 30 s\n恢复判据\nDDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90%",
+    "peakRow": "11\n\n峰值连接\n\n11\n\n运行线程峰值\n\n0\n\nMDL 排队峰值\n\n0\n\n锁等待峰值"
   },
-  "statement": "01\nexp3.orders\nALTER · 通用/其他变更\nAPPLIED\n原始 SQL · RAWSQL\n复制\nALTER TABLE exp3.orders FORCE\n执行事实\nAPPLIED\n客户端耗时\n28.11 s\n锁等待超时上限\n30 s\nerrno\n无\nSQLSTATE\n无\n重建判决\nAVAILABLE\n是否重建\n是 · 表被重建\nTABLE_ID\n1071 → 1078\n算法细分\n判定不可用\nSTAGE_EVIDENCE_MISSING\n未采集到 stage 序列，算法细分不可用\nevidence: statement_run#1\n\n判决纪律（H3）：TABLE_ID 变化只能表述为「表被重建了」；在缺少 stage 序列时，不得据此判定 COPY 或 INPLACE。算法结论只来自下方探针返回的 errno 与服务端 message。\n\n探测阶梯 · ALGORITHM 探针实测\n先 INSTANT，再 INPLACE/LOCK=NONE，最后 COPY；errno 1845 解析 message 中的 Try 建议\nALGORITHM=INSTANT\n不支持 · errno 1845\n\nALGORITHM=INSTANT is not supported for this operation. Try ALGORITHM=COPY/INPLACE.\n\nALGORITHM=INPLACE, LOCK=NONE\n支持\n\n探针执行成功，服务端未返回错误。\n\nALGORITHM=COPY\n支持\n\n探针执行成功，服务端未返回错误。\n\nBinlog 证据\nDDL 自身字节\n3.11 MB\n并发 DML 字节\n未采集\n位点 Before\nbinlog.000001:4364\n位点 After\nbinlog.000001:3263456\n可逆性与数据损失\nREVERSIBLE_REBUILD\n是否可逆\n可逆\n截断行数估计\n无截断风险证据\n结论绑定的会话 sql_mode（AGENTS 规则 4）\n\n语句级性能字段未回填\n\nperformance.qpsAvg / qpsMin / p99Ms = null；本语句的性能结论以「03 · QPS 影响测量」的秒级负载数据与 workload 指纹为准，不用空字段伪造语句级数字。",
+  "statement": "01\nexp3.orders\nALTER · 通用/其他变更\nAPPLIED\n原始 SQL · RAWSQL\n复制\nALTER TABLE exp3.orders FORCE\n执行事实\nAPPLIED\n客户端耗时\n28.77 s\n锁等待超时上限\n30 s\nerrno\n无\nSQLSTATE\n无\n重建判决\nAVAILABLE\n是否重建\n是 · 表被重建\nTABLE_ID\n1071 → 1078\n算法细分\nINPLACE_REBUILD\n\n判决纪律（H3）：TABLE_ID 变化只能表述为「表被重建了」；在缺少 stage 序列时，不得据此判定 COPY 或 INPLACE。算法结论只来自 stage 序列与下方探针返回的 errno、服务端 message。\n\nStage 证据序列 · performance_schema stages\n按 EVENT_ID 累积去重；同名 stage 可能对应不同事件，逐条保留\n展开完整 stage 序列（19 条）\n探测阶梯 · ALGORITHM 探针实测\n先 INSTANT，再 INPLACE/LOCK=NONE，最后 COPY；errno 1845 解析 message 中的 Try 建议\nALGORITHM=INSTANT\n不支持 · errno 1845\n\nALGORITHM=INSTANT is not supported for this operation. Try ALGORITHM=COPY/INPLACE.\n\nALGORITHM=INPLACE, LOCK=NONE\n支持\n\n探针执行成功，服务端未返回错误。\n\nALGORITHM=COPY\n支持\n\n探针执行成功，服务端未返回错误。\n\nBinlog 证据\nDDL 自身字节\n3.15 MB\n并发 DML 字节\n未采集\n位点 Before\nbinlog.000001:4364\n位点 After\nbinlog.000001:3303098\n可逆性与数据损失\nREVERSIBLE_REBUILD\n是否可逆\n可逆\n截断行数估计\n无截断风险证据\n结论绑定的会话 sql_mode（AGENTS 规则 4）\n\n语句级性能字段未回填\n\nperformance.qpsAvg / qpsMin / p99Ms = null；本语句的性能结论以「03 · QPS 影响测量」的秒级负载数据与 workload 指纹为准，不用空字段伪造语句级数字。",
+  "stageSequence": {
+    "expanded": true,
+    "summary": "展开完整 stage 序列（19 条）",
+    "count": 19,
+    "items": [
+      "stage/sql/altering table",
+      "stage/innodb/alter table (read PK and internal sort)",
+      "stage/innodb/alter table (read PK and internal sort)",
+      "stage/innodb/alter table (read PK and internal sort)",
+      "stage/innodb/alter table (read PK and internal sort)",
+      "stage/innodb/alter table (merge sort)",
+      "stage/innodb/alter table (merge sort)",
+      "stage/innodb/alter table (insert)",
+      "stage/innodb/alter table (merge sort)",
+      "stage/innodb/alter table (insert)",
+      "stage/innodb/alter table (end)",
+      "stage/innodb/alter table (end)",
+      "stage/innodb/alter table (end)",
+      "stage/innodb/alter table (end)",
+      "stage/innodb/alter table (log apply table)",
+      "stage/sql/altering table",
+      "stage/sql/committing alter table to storage engine",
+      "stage/innodb/alter table (end)",
+      "stage/innodb/alter table (log apply table)"
+    ],
+    "algoText": "重建判决\nAVAILABLE\n是否重建\n是 · 表被重建\nTABLE_ID\n1071 → 1078\n算法细分\nINPLACE_REBUILD\n\n判决纪律（H3）：TABLE_ID 变化只能表述为「表被重建了」；在缺少 stage 序列时，不得据此判定 COPY 或 INPLACE。算法结论只来自 stage 序列与下方探针返回的 errno、服务端 message。"
+  },
   "evidence": "探测阶梯 · ALGORITHM 探针实测\n先 INSTANT，再 INPLACE/LOCK=NONE，最后 COPY；errno 1845 解析 message 中的 Try 建议\nALGORITHM=INSTANT\n不支持 · errno 1845\n\nALGORITHM=INSTANT is not supported for this operation. Try ALGORITHM=COPY/INPLACE.\n\nALGORITHM=INPLACE, LOCK=NONE\n支持\n\n探针执行成功，服务端未返回错误。\n\nALGORITHM=COPY\n支持\n\n探针执行成功，服务端未返回错误。",
-  "environment": "附录 / ENVIRONMENT & INTEGRITY\n\n环境指纹、克隆校验与报告产物\n\n性能数字必须与六要素环境指纹同屏（AGENTS 规则 2）；缺字段时显式列出，不得声称“实测完整”。\n\nMySQL 版本\n8.0.46 · MySQL Community Server - GPL\ninnodb_buffer_pool_size\n512.00 MB\ninnodb_flush_method\nfsync\ninnodb_io_capacity\n200\n磁盘类型 / 取证\ndocker-desktop/WSL2 overlayfs, 未独立标定\nchange_buffering\nall\n克隆方式\nCLONE\n\n六要素指纹完整（负载并发度 8）\n\n版本、buffer pool、flush method、io capacity、磁盘来自实例环境；并发度来自 03 节 QPS_IMPACT 负载指纹 （threads=8）。\n\n克隆模式 / 行数\nFULL · 100,000 行\n数据 / 索引\n8.52 MB / 5.55 MB\n表 / buffer pool\n2.75%\n克隆耗时（总 / 物理 / 准备 / 校验）\n5.00 s / 831 ms / 491 ms / 325 ms\n物理克隆字节\n122.37 MB\n请求 / 实际方式\nCLONE → CLONE\n\n克隆校验\n\nCOUNT 一致 · CHECKSUM 一致；校验耗时 325 ms。\n\n报告指纹 · SHA256\n复制\n4b1f8406629e29bfbb4248fcfda1b935461f0e5c42fe390d10e4a2b88cfe5007\n复现命令 · FINGERPRINT.REPRODUCECOMMAND\n复制\nrehearse --run RH-20261218-0015 --seed 42\n复制完整 Markdown 报告\n下载 RH-20261218-0015-report.md",
+  "environment": "附录 / ENVIRONMENT & INTEGRITY\n\n环境指纹、克隆校验与报告产物\n\n性能数字必须与六要素环境指纹同屏（AGENTS 规则 2）；缺字段时显式列出，不得声称“实测完整”。\n\nMySQL 版本\n8.0.46 · MySQL Community Server - GPL\ninnodb_buffer_pool_size\n512.00 MB\ninnodb_flush_method\nfsync\ninnodb_io_capacity\n200\n磁盘类型 / 取证\ndocker-desktop/WSL2 overlayfs, 未独立标定\nchange_buffering\nall\n克隆方式\nCLONE\n\n六要素指纹完整（负载并发度 8）\n\n版本、buffer pool、flush method、io capacity、磁盘来自实例环境；并发度来自 03 节 QPS_IMPACT 负载指纹 （threads=8）。\n\n克隆模式 / 行数\nFULL · 100,000 行\n数据 / 索引\n8.52 MB / 5.55 MB\n表 / buffer pool\n2.75%\n克隆耗时（总 / 物理 / 准备 / 校验）\n4.71 s / 757 ms / 402 ms / 203 ms\n物理克隆字节\n122.37 MB\n请求 / 实际方式\nCLONE → CLONE\n\n克隆校验\n\nCOUNT 一致 · CHECKSUM 一致；校验耗时 203 ms。\n\n报告指纹 · SHA256\n复制\n4b1f8406629e29bfbb4248fcfda1b935461f0e5c42fe390d10e4a2b88cfe5007\n复现命令 · FINGERPRINT.REPRODUCECOMMAND\n复制\nrehearse --run RH-20261218-0018 --seed 42\n复制完整 Markdown 报告\n下载 RH-20261218-0018-report.md",
   "timeline": [
     {
       "shot": "01-entry",
-      "atSec": 3.9,
+      "atSec": 3.83,
       "note": "入口页加载，目标实例 REACHABLE"
     },
     {
       "shot": "02-paste-parse",
-      "atSec": 8.88,
+      "atSec": 8.76,
       "note": "解析为 1 条，表 ['exp3.orders']"
     },
     {
       "shot": "03-workload-enabled",
-      "atSec": 14.15,
+      "atSec": 14.05,
       "note": "负载面板开启 {'enabled': True, 'duration': '45', 'warmup': '10', 'threads': '8', 'fixed': 'script=orders_read_write · exp3.orders · interval=1s · seed=42'}"
     },
     {
       "shot": "04-presubmit",
-      "atSec": 19.6,
+      "atSec": 19.56,
       "note": "提交前：单条 FORCE + QPS_IMPACT(45/10/8)"
     },
     {
       "shot": "05-submitted",
-      "atSec": 21.4,
-      "note": "跳转运行页 RH-20261218-0015；请求体 scenario={\"type\": \"QPS_IMPACT\", \"targetSchema\": \"exp3\", \"targetTable\": \"orders\", \"workload\": {\"source\": \"SYSBENCH\", \"threads\": 8, \"durationS\": 45, \"warmupS\": 10, \"script\": \"orders_read_write\", \"reportIntervalS\": 1, \"seed\": 42}}"
+      "atSec": 21.38,
+      "note": "跳转运行页 RH-20261218-0018；请求体 scenario={\"type\": \"QPS_IMPACT\", \"targetSchema\": \"exp3\", \"targetTable\": \"orders\", \"workload\": {\"source\": \"SYSBENCH\", \"threads\": 8, \"durationS\": 45, \"warmupS\": 10, \"script\": \"orders_read_write\", \"reportIntervalS\": 1, \"seed\": 42}}"
     },
     {
       "shot": "06-waiting-early",
-      "atSec": 24.16,
+      "atSec": 24.08,
       "note": "等待早期 {'stage': '起临时实例', 'elapsed': '00:02', 'note': '（浏览器按 1 秒轮询观测，非服务端进度）', 'honest': '页面只展示服务端真实返回的阶段与耗时；在阶段点落库前，不会把任何阶段标记为完成，也不提供百分比或预计剩余时间。'}"
     },
     {
       "shot": "07-waiting-execute",
-      "atSec": 39.4,
+      "atSec": 39.35,
       "note": "等待中段 {'stage': '顺序执行 1 条', 'elapsed': '00:17'}"
     },
     {
       "shot": "08-hero",
-      "atSec": 88.9,
+      "atSec": 90.99,
       "note": "报告 hero 与批次结论"
     },
     {
       "shot": "09-metrics",
-      "atSec": 93.68,
+      "atSec": 95.8,
       "note": "指标行：跌幅/恢复/谷底/DDL 等待全部绑定 workloadImpact"
     },
     {
       "shot": "10-impact-curve",
-      "atSec": 100.43,
-      "note": "曲线标注 ['谷底 785.07 · −37.3%', '1.7 s 恢复', '峰值 5'] DDL标签=DDL 窗口 28.1 s"
+      "atSec": 102.57,
+      "note": "曲线标注 ['谷底 615.54 · −52.6%', '3.0 s 恢复'] DDL标签=DDL 窗口 28.8 s"
     },
     {
       "shot": "11-statement",
-      "atSec": 106.68,
+      "atSec": 108.86,
       "note": "语句级结论（真实算法/重建/TABLE_ID/耗时）"
     },
     {
+      "shot": "11a-stage-open",
+      "atSec": 116.13,
+      "note": "stage 序列展开 19 条；算法块含 INPLACE_REBUILD"
+    },
+    {
+      "shot": "11b-stage-tail",
+      "atSec": 122.87,
+      "note": "stage 序列尾部；10d-stage-full.png 为全条目元素截图"
+    },
+    {
       "shot": "12-evidence-chain",
-      "atSec": 113.74,
+      "atSec": 129.13,
       "note": "探针/证据链：errno/message/stage/evidenceRef"
     },
     {
       "shot": "13-environment",
-      "atSec": 119.58,
+      "atSec": 135.02,
       "note": "环境指纹六要素 + sql_mode + 克隆校验"
     },
     {
       "shot": "__end__",
-      "atSec": 122.79
+      "atSec": 138.23
     }
   ],
   "consoleErrors": [],
   "tabs": {
-    "runCode": "RH-20261218-0015",
+    "runCode": "RH-20261218-0018",
     "clientSubtitle": "客户端口径：sysbench 1.0.17 每秒上报的语句数（orders_read_write，8 线程）；通常高于服务端差分 QPS。",
-    "p99Subtitle": "延迟口径：sysbench 每秒桶的 P99（ms）；整轮 P99 65.7 ms 来自 sysbench 末段显式统计行（非直方图近似；P95 才是直方图近似）。",
-    "p99Annos": [
-      "峰值 5"
-    ]
+    "p99Subtitle": "延迟口径：sysbench 每秒桶的 P99（ms）；整轮 P99 68.1 ms 来自 sysbench 末段显式统计行（非直方图近似；P95 才是直方图近似）。",
+    "p99Annos": []
   }
 }

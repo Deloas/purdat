@@ -70,6 +70,16 @@ const probes = computed(() => {
   ]
 })
 
+/**
+ * DDL 目标线程的 performance_schema stage 证据序列（StageEvidenceWatcher 旁路高频轮询
+ * 累积 + history_long 合并去重）。只读收敛为非空字符串；为空时不渲染序列块，
+ * 「算法细分」的不可用结论由 unavailableReasons 在重建判决内诚实表达。
+ */
+const stageEvents = computed<string[]>(() => {
+  const raw = props.stmt.reconstruction?.stageEvents
+  return Array.isArray(raw) ? raw.filter((e): e is string => typeof e === 'string' && e.length > 0) : []
+})
+
 const reversible = computed(() => props.stmt.reversibility)
 const binlog = computed(() => props.stmt.binlog)
 const perfNull = computed(() => props.stmt.performance?.qpsAvg == null)
@@ -161,8 +171,40 @@ const perfNull = computed(() => props.stmt.performance?.qpsAvg == null)
 
         <p class="t-foot stmt-discipline">
           判决纪律（H3）：TABLE_ID 变化只能表述为「表被重建了」；在缺少 stage 序列时，不得据此判定 COPY 或
-          INPLACE。算法结论只来自下方探针返回的 errno 与服务端 message。
+          INPLACE。算法结论只来自 stage 序列与下方探针返回的 errno、服务端 message。
         </p>
+      </section>
+
+      <!-- Stage 证据序列：算法细分（COPY / INPLACE_REBUILD）的直接观测证据，默认收起，展开后逐条完整呈现 -->
+      <section
+        v-if="stageEvents.length"
+        class="verdict-block verdict-block--full"
+        aria-label="Stage 证据序列"
+      >
+        <div class="verdict-block__head">
+          <span class="verdict-block__title">Stage 证据序列 · performance_schema stages</span>
+          <span class="small muted">按 EVENT_ID 累积去重；同名 stage 可能对应不同事件，逐条保留</span>
+        </div>
+        <details class="log-details stage-seq">
+          <summary>
+            <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M6 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            展开完整 stage 序列（{{ stageEvents.length }} 条）
+          </summary>
+          <ol class="stage-seq__list">
+            <li v-for="(event, idx) in stageEvents" :key="`stage-event-${idx}`" class="stage-seq__item">
+              <span class="stage-seq__idx num">{{ String(idx + 1).padStart(2, '0') }}</span>
+              <code class="stage-seq__name" translate="no">{{ event }}</code>
+            </li>
+          </ol>
+          <p class="t-foot stage-seq__note">
+            采集口径：DDL 执行期间由独立旁路连接按固定高频间隔轮询目标 THREAD_ID 的
+            events_stages_current / events_stages_history，按 EVENT_ID 累积，并在 DDL 返回后立即收口、
+            再与 events_stages_history_long 合并去重；轮询间隔以后端配置
+            app.execution.stage-poll-interval-ms 为准。
+          </p>
+        </details>
       </section>
 
       <!-- 探测阶梯证据链 -->

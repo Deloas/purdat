@@ -2,11 +2,12 @@
 """
 VS-7 带真实 sysbench 负载的正式演示录制（1440x900，不是 fixture）。
 
-镜头顺序（与根文档 §5.2.1 VS-7 版一一对应）：
+镜头顺序（与根文档 §5.2.1 VS-7 重录版一一对应）：
   入口页 -> 粘贴单条 ALTER TABLE exp3.orders FORCE -> 开启真实负载面板（45/10/8）
   -> 填标题提交 -> 诚实等待态（阶段 ladder + 浏览器轮询时钟）
   -> 报告 hero/指标行 -> 03 QPS 曲线真实塌陷与恢复（谷底/恢复标注）
-  -> 04 语句级结论 -> 探针证据链 -> 05 环境指纹。
+  -> 04 语句级结论（actualAlgorithm=INPLACE_REBUILD 药丸）
+  -> 展开 Stage 证据序列（逐条完整条目，10b/10c/10d 三帧）-> 探针证据链 -> 05 环境指纹。
 
 与脚本同目录产出：
   videos/vs7-workload-demo-1440.webm
@@ -54,6 +55,8 @@ DWELL = {
     "metrics": 3800,
     "curve": 5200,
     "statement": 6000,
+    "stage_algo": 5600,   # INPLACE_REBUILD 药丸与展开后的序列顶部同框停留
+    "stage_tail": 5200,   # 缓慢滚到序列尾部，保证视频拍到最后一条与采集口径脚注
     "evidence": 4800,
     "environment": 3200,
 }
@@ -341,6 +344,75 @@ def run_record(base: str) -> None:
             mark("11-statement", "语句级结论（真实算法/重建/TABLE_ID/耗时）")
             page.wait_for_timeout(DWELL["statement"])
 
+            # ---------- 10b Stage 证据序列展开（a70e9bf 修复后的关键证据帧） ----------
+            # 关键路径硬断言：修复后的带负载 run 必须有可展开的 stage 序列；
+            # 找不到就直接让录制失败（禁止 try/except 吞掉后产出「形式完整」的视频）。
+            stage_section = page.locator(
+                "#sec-statements section[aria-label='Stage 证据序列']"
+            ).first
+            stage_section.wait_for(state="visible", timeout=15000)
+            stage_details = stage_section.locator("details.stage-seq")
+            assert stage_details.count() == 1, "语句卡缺少 details.stage-seq（前端未渲染或 reconstruction.stageEvents 缺失）"
+            stage_details.locator("summary").click()
+            page.wait_for_function(
+                "() => document.querySelector('#sec-statements details.stage-seq')?.hasAttribute('open') === true",
+                timeout=5000,
+            )
+            page.wait_for_timeout(450)
+            stage_items = stage_details.locator(".stage-seq__item")
+            stage_n = stage_items.count()
+            assert stage_n > 0, "stage 证据序列已展开但 .stage-seq__item 条目数为 0"
+
+            # 同框帧：右列「算法细分 INPLACE_REBUILD」药丸 + 序列标题/展开态/前若干条
+            page.evaluate(
+                """() => {
+                    const blocks = document.querySelectorAll('#sec-statements .statement .verdict-block');
+                    for (const b of blocks) {
+                        if (b.innerText.includes('算法细分')) { b.scrollIntoView({block:'start'}); break; }
+                    }
+                    window.scrollBy(0, -64);
+                }"""
+            )
+            page.wait_for_timeout(550)
+            page.screenshot(path=str(SHOTS / "10b-algo-stage.png"))
+
+            stage_facts = page.evaluate(
+                """() => {
+                    const root = document.querySelector('#sec-statements details.stage-seq');
+                    const items = Array.from(root.querySelectorAll('.stage-seq__item'))
+                        .map(li => li.querySelector('.stage-seq__name')?.textContent?.trim() || '');
+                    const stmtEl = document.querySelector('#sec-statements .statement');
+                    const algoBlock = Array.from(stmtEl.querySelectorAll('.verdict-block'))
+                        .find(b => b.innerText.includes('算法细分'));
+                    return {
+                        expanded: root.hasAttribute('open'),
+                        summary: root.querySelector('summary')?.textContent?.replace(/\\s+/g, ' ').trim() || '',
+                        count: items.length,
+                        items,
+                        algoText: (algoBlock?.innerText || '').slice(0, 800)
+                    };
+                }"""
+            )
+            facts["stageSequence"] = stage_facts
+            assert stage_facts["expanded"] is True and stage_facts["count"] == stage_n
+            assert "INPLACE_REBUILD" in norm(stage_facts["algoText"]), (
+                f"同框帧算法块未显示 INPLACE_REBUILD：{stage_facts['algoText']!r}"
+            )
+            mark(
+                "11a-stage-open",
+                f"stage 序列展开 {stage_facts['count']} 条；算法块含 INPLACE_REBUILD",
+            )
+            page.wait_for_timeout(DWELL["stage_algo"])
+
+            # 序列尾部帧：滚到 details 底部，视频中拍到最后一条与采集口径脚注
+            stage_details.evaluate("el => el.scrollIntoView({block:'end'})")
+            page.wait_for_timeout(700)
+            page.screenshot(path=str(SHOTS / "10c-stage-tail.png"))
+            # 元素级全量截图：整张序列（全部条目 + 脚注）作为逐条核对物证
+            stage_section.screenshot(path=str(SHOTS / "10d-stage-full.png"))
+            mark("11b-stage-tail", "stage 序列尾部；10d-stage-full.png 为全条目元素截图")
+            page.wait_for_timeout(DWELL["stage_tail"])
+
             # ---------- 11 证据链（探针阶梯/原始 errno） ----------
             page.evaluate(
                 """() => {
@@ -604,6 +676,52 @@ def build_curve_checks(run_code: str, api: dict, facts: dict) -> None:
                 ".statement 算法细分 + 纪律注记", statement_text[:900], h3_ok,
                 "判定不可用" if h3_ok else "UI 未诚实显示")
 
+        # 修复后正例（a70e9bf + 新增 stage 序列渲染）：actualAlgorithm 必须是具体算法，
+        # 且展开后的 DOM 条目与 reconstruction.stageEvents 逐条、同序、同文一致。
+        stage_events = recon.get("stageEvents") or []
+        sf = facts.get("stageSequence") or {}
+        algo = recon.get("actualAlgorithm")
+        algo_ui_text = norm(sf.get("algoText")) or statement_text
+        algo_ok = bool(algo) and str(algo) in algo_ui_text and str(algo) != "UNKNOWN"
+        add("算法细分 actualAlgorithm（修复后正例）", "reconstruction.actualAlgorithm", algo,
+            ".statement 重建判决「算法细分」药丸（10-statement.png / 10b-algo-stage.png）",
+            algo_ui_text[:300], algo_ok, algo)
+        judge_status = recon.get("judgementStatus")
+        add("判决状态 judgementStatus", "reconstruction.judgementStatus", judge_status,
+            ".statement 重建判决（AVAILABLE 时不得出现「判定不可用」）", algo_ui_text[:300],
+            judge_status == "AVAILABLE" and "判定不可用" not in algo_ui_text, judge_status)
+
+        if stage_events:
+            ui_items = sf.get("items") or []
+            count_ok = sf.get("expanded") is True and sf.get("count") == len(stage_events) == len(ui_items)
+            add("stage 序列条数（展开 DOM vs JSON）",
+                "reconstruction.stageEvents.length", len(stage_events),
+                "details.stage-seq[open] .stage-seq__item 数量（10b/10c/10d 关键帧）",
+                f"expanded={sf.get('expanded')}；summary={sf.get('summary')}；uiCount={sf.get('count')}",
+                count_ok, f"json={len(stage_events)} ui={sf.get('count')}")
+
+            first_mismatch = None
+            for idx, ev in enumerate(stage_events):
+                ui_ev = ui_items[idx] if idx < len(ui_items) else None
+                ok_i = ui_ev == ev
+                if not ok_i and first_mismatch is None:
+                    first_mismatch = {"index": idx + 1, "json": ev, "ui": ui_ev}
+                add(f"stage 条目 #{idx + 1:02d}", f"reconstruction.stageEvents[{idx}]", ev,
+                    f".stage-seq__item:nth-of-type({idx + 1}) .stage-seq__name（10d-stage-full.png）",
+                    ui_ev or "（UI 缺少该条目）", ok_i, ui_ev)
+
+            add("stage 序列逐条同序一致", "reconstruction.stageEvents",
+                f"{len(stage_events)} 条全等且顺序一致",
+                "facts.stageSequence.items（按 DOM 顺序采集）",
+                ("FIRST_MISMATCH=" + json.dumps(first_mismatch, ensure_ascii=False))
+                if first_mismatch else f"ALL_{len(stage_events)}_MATCH",
+                first_mismatch is None and len(ui_items) == len(stage_events),
+                "ALL_MATCH" if first_mismatch is None else "MISMATCH")
+        elif not stage_missing:
+            add("stage 序列（JSON 非空预期）", "reconstruction.stageEvents", stage_events,
+                "details.stage-seq（本次 run 既无条目也无 STAGE_EVIDENCE_MISSING，需人工判定）",
+                statement_text[:300], False, "EMPTY_WITHOUT_REASON")
+
     # ---------- 独立复算（不依赖前端） ----------
     recompute: dict = {}
     qps_points = [p for p in wi.get("series") or [] if p.get("qps") is not None]
@@ -649,8 +767,33 @@ def build_curve_checks(run_code: str, api: dict, facts: dict) -> None:
     }
     (HERE / "curve-check.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
+    # H3 诚实口径：区分「stage 有序列 → 具体算法」（a70e9bf 修复后正例）与
+    # 「stage 为空 → UNKNOWN/判定不可用」（修复前 RH-0015 形态），不再无条件写「stageEvents 为空」。
+    stage_honest_lines: list[str] = []
+    if stmts:
+        r0 = stmts[0].get("reconstruction") or {}
+        t0id = r0.get("tableId") or {}
+        evs = r0.get("stageEvents") or []
+        reasons = [x.get("code") for x in (r0.get("unavailableReasons") or [])]
+        if evs:
+            stage_honest_lines.append(
+                f"- 语句 #1 `reconstruction.actualAlgorithm={r0.get('actualAlgorithm')}`、"
+                f"`judgementStatus={r0.get('judgementStatus')}`、`stageEvents={len(evs)}` 条"
+                "（StageEvidenceWatcher 100ms 旁路轮询累积 + history_long 合并去重；"
+                "DOM 逐条核对见上表与 `facts.json -> stageSequence`，关键帧 `10b/10c/10d`）："
+                "算法细分显示具体算法药丸；TABLE_ID "
+                f"{t0id.get('before')}→{t0id.get('after')} 仍只表述「表被重建了」，"
+                "COPY/INPLACE_REBUILD 结论来自 stage 序列与探针返回，不由 TABLE_ID 变化反推（H3）。"
+            )
+        else:
+            stage_honest_lines.append(
+                f"- 语句 #1 `reconstruction.actualAlgorithm={r0.get('actualAlgorithm')}`、`stageEvents` 为空"
+                f"（unavailableReasons={reasons}）：按 H3 只表述「表被重建了」（TABLE_ID "
+                f"{t0id.get('before')}→{t0id.get('after')}）与探针支持矩阵，算法细分显示「判定不可用」。"
+            )
+
     md = [
-        f"# VS-7 曲线数值 × 报告 JSON 核对表（{run_code}）",
+        f"# VS-7 画面数值 × 报告 JSON 核对表（{run_code}，修复后重录版）",
         "",
         f"- 生成时间（UTC）：{payload['generatedAt']}",
         f"- 核对结果：**{passed}/{total} PASS**；浏览器 console/pageerror：{len(facts.get('consoleErrors', []))} 条",
@@ -687,10 +830,10 @@ def build_curve_checks(run_code: str, api: dict, facts: dict) -> None:
         ),
         f"- 恢复判据唯一事实源：`{crit}`；前端恢复线百分比/连续点数均从该字符串解析，无前端硬编码。",
         f"- 环境指纹完整度 `fingerprint.complete={fp.get('complete')}`，并发度 `{fp.get('concurrency', wi.get('threads'))}`（= sysbench threads）。",
-        f"- 语句 #1 `reconstruction.actualAlgorithm={ (stmts[0].get('reconstruction') or {}).get('actualAlgorithm') if stmts else '—' }`、"
-        f"`stageEvents` 为空：按 H3 只表述「表被重建了」（TABLE_ID {(((stmts[0].get('reconstruction') or {}).get('tableId') or {}).get('before'))}→"
-        f"{(((stmts[0].get('reconstruction') or {}).get('tableId') or {}).get('after'))}）与探针支持矩阵，算法细分显示「判定不可用」。",
-        "- 补采关键帧：`09b-impact-client.png`（客户端 QPS 口径 + sysbench 版本注记）、`09c-impact-p99.png`（P99 延迟口径）。",
+        *stage_honest_lines,
+        "- 关键帧：`10-statement.png`（语句卡与算法药丸）、`10b-algo-stage.png`（INPLACE_REBUILD 药丸与展开序列同框）、"
+        "`10c-stage-tail.png`（序列尾部与采集口径脚注）、`10d-stage-full.png`（整段序列元素截图，全条目物证）；"
+        "另补采 `09b-impact-client.png`（客户端 QPS 口径 + sysbench 版本注记）、`09c-impact-p99.png`（P99 延迟口径）。",
         "",
     ]
     (HERE / "CURVE-CHECK.md").write_text("\n".join(md), encoding="utf-8")

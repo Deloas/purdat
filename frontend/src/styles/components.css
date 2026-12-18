@@ -1742,6 +1742,55 @@
   border-radius: 0;
 }
 
+/* VS-7 重录：语句卡内的 stage 证据序列（只读渲染 reconstruction.stageEvents）。
+   外壳复用 .log-details，默认收起；展开后条目在文档流中完整呈现，不做内部滚动裁剪。 */
+.stage-seq {
+  margin-top: 0;
+}
+
+.stage-seq__list {
+  list-style: none;
+  margin: 0;
+  padding: 2px 16px 8px;
+}
+
+.stage-seq__item {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--rule);
+}
+
+.stage-seq__item:last-child {
+  border-bottom: 0;
+}
+
+.stage-seq__idx {
+  flex: 0 0 24px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-4);
+  text-align: right;
+}
+
+.stage-seq__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-1);
+  overflow-wrap: anywhere;
+}
+
+.stage-seq__note {
+  margin: 0;
+  padding: 10px 16px 12px;
+  border-top: 1px solid var(--rule);
+}
+
 /* VS-5：03 节三个原始日志块的折叠外壳（REVIEW 遗留 #1，design-system §10.7）。
    默认收起以压缩深色面积；展开后内部 .evidence__body 仍保持 420px 最大高内滚。 */
 .log-stack {

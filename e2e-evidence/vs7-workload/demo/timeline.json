@@ -1,71 +1,81 @@
 [
   {
     "shot": "01-entry",
-    "atSec": 3.9,
+    "atSec": 3.83,
     "note": "入口页加载，目标实例 REACHABLE"
   },
   {
     "shot": "02-paste-parse",
-    "atSec": 8.88,
+    "atSec": 8.76,
     "note": "解析为 1 条，表 ['exp3.orders']"
   },
   {
     "shot": "03-workload-enabled",
-    "atSec": 14.15,
+    "atSec": 14.05,
     "note": "负载面板开启 {'enabled': True, 'duration': '45', 'warmup': '10', 'threads': '8', 'fixed': 'script=orders_read_write · exp3.orders · interval=1s · seed=42'}"
   },
   {
     "shot": "04-presubmit",
-    "atSec": 19.6,
+    "atSec": 19.56,
     "note": "提交前：单条 FORCE + QPS_IMPACT(45/10/8)"
   },
   {
     "shot": "05-submitted",
-    "atSec": 21.4,
-    "note": "跳转运行页 RH-20261218-0015；请求体 scenario={\"type\": \"QPS_IMPACT\", \"targetSchema\": \"exp3\", \"targetTable\": \"orders\", \"workload\": {\"source\": \"SYSBENCH\", \"threads\": 8, \"durationS\": 45, \"warmupS\": 10, \"script\": \"orders_read_write\", \"reportIntervalS\": 1, \"seed\": 42}}"
+    "atSec": 21.38,
+    "note": "跳转运行页 RH-20261218-0018；请求体 scenario={\"type\": \"QPS_IMPACT\", \"targetSchema\": \"exp3\", \"targetTable\": \"orders\", \"workload\": {\"source\": \"SYSBENCH\", \"threads\": 8, \"durationS\": 45, \"warmupS\": 10, \"script\": \"orders_read_write\", \"reportIntervalS\": 1, \"seed\": 42}}"
   },
   {
     "shot": "06-waiting-early",
-    "atSec": 24.16,
+    "atSec": 24.08,
     "note": "等待早期 {'stage': '起临时实例', 'elapsed': '00:02', 'note': '（浏览器按 1 秒轮询观测，非服务端进度）', 'honest': '页面只展示服务端真实返回的阶段与耗时；在阶段点落库前，不会把任何阶段标记为完成，也不提供百分比或预计剩余时间。'}"
   },
   {
     "shot": "07-waiting-execute",
-    "atSec": 39.4,
+    "atSec": 39.35,
     "note": "等待中段 {'stage': '顺序执行 1 条', 'elapsed': '00:17'}"
   },
   {
     "shot": "08-hero",
-    "atSec": 88.9,
+    "atSec": 90.99,
     "note": "报告 hero 与批次结论"
   },
   {
     "shot": "09-metrics",
-    "atSec": 93.68,
+    "atSec": 95.8,
     "note": "指标行：跌幅/恢复/谷底/DDL 等待全部绑定 workloadImpact"
   },
   {
     "shot": "10-impact-curve",
-    "atSec": 100.43,
-    "note": "曲线标注 ['谷底 785.07 · −37.3%', '1.7 s 恢复', '峰值 5'] DDL标签=DDL 窗口 28.1 s"
+    "atSec": 102.57,
+    "note": "曲线标注 ['谷底 615.54 · −52.6%', '3.0 s 恢复'] DDL标签=DDL 窗口 28.8 s"
   },
   {
     "shot": "11-statement",
-    "atSec": 106.68,
+    "atSec": 108.86,
     "note": "语句级结论（真实算法/重建/TABLE_ID/耗时）"
   },
   {
+    "shot": "11a-stage-open",
+    "atSec": 116.13,
+    "note": "stage 序列展开 19 条；算法块含 INPLACE_REBUILD"
+  },
+  {
+    "shot": "11b-stage-tail",
+    "atSec": 122.87,
+    "note": "stage 序列尾部；10d-stage-full.png 为全条目元素截图"
+  },
+  {
     "shot": "12-evidence-chain",
-    "atSec": 113.74,
+    "atSec": 129.13,
     "note": "探针/证据链：errno/message/stage/evidenceRef"
   },
   {
     "shot": "13-environment",
-    "atSec": 119.58,
+    "atSec": 135.02,
     "note": "环境指纹六要素 + sql_mode + 克隆校验"
   },
   {
     "shot": "__end__",
-    "atSec": 122.79
+    "atSec": 138.23
   }
 ]

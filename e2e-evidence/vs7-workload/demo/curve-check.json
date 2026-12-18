@@ -1,15 +1,15 @@
 {
-  "runCode": "RH-20261218-0015",
-  "generatedAt": "2026-12-18T05:09:10.457412+00:00",
-  "passCount": 26,
-  "totalCount": 26,
+  "runCode": "RH-20261218-0018",
+  "generatedAt": "2026-12-18T07:04:00.781289+00:00",
+  "passCount": 48,
+  "totalCount": 48,
   "rows": [
     {
       "item": "运行终态",
       "jsonPath": "status",
       "jsonValue": "SUCCEEDED",
       "uiSource": "运行页跳转 + 报告 hero",
-      "uiExcerpt": "REHEARSAL REPORT · RH-20261218-0015\nSUCCEEDED\n\n「orders」表 FORCE 重建\n\nDDL 已执行（客户端耗时 28111 ms）。QPS 从 1252 掉到 785.07（-37.3%），",
+      "uiExcerpt": "REHEARSAL REPORT · RH-20261218-0018\nSUCCEEDED\n\n「orders」表 FORCE 重建\n\nDDL 已执行（客户端耗时 28767 ms）。QPS 从 1298.7 掉到 615.54（-52.6%",
       "match": "PASS",
       "matchedToken": "SUCCEEDED"
     },
@@ -18,7 +18,7 @@
       "jsonPath": "report.workloadImpact.recovered",
       "jsonValue": true,
       "uiSource": "指标行「恢复用时」/ 曲线恢复标注",
-      "uiExcerpt": "谷底 785.07 · -37.3% | 1.7 s 恢复 | 峰值 5",
+      "uiExcerpt": "谷底 615.54 · -52.6% | 3.0 s 恢复",
       "match": "PASS",
       "matchedToken": "True"
     },
@@ -61,92 +61,92 @@
     {
       "item": "QPS 跌幅（指标卡）",
       "jsonPath": "workloadImpact.dropPct",
-      "jsonValue": 37.3,
+      "jsonValue": 52.6,
       "uiSource": ".metric--drop",
-      "uiExcerpt": "QPS 跌幅 · 服务端差分 37.3% 基线 1252.00 → 谷底 785.07 QPS 恢复用时 1.7s DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90% QPS 谷底 785.07 约为基线的 62.7% DDL 客户端等待 28.11 s 锁等待上限 30 s · 锁已获得",
+      "uiExcerpt": "QPS 跌幅 · 服务端差分 52.6% 基线 1298.70 → 谷底 615.54 QPS 恢复用时 3.0s DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90% QPS 谷底 615.54 约为基线的 47.4% DDL 客户端等待 28.77 s 锁等待上限 30 s · 锁已获得",
       "match": "PASS",
-      "matchedToken": "37.3"
+      "matchedToken": "52.6"
     },
     {
       "item": "基线 QPS（指标卡 sub）",
       "jsonPath": "workloadImpact.baselineQps",
-      "jsonValue": 1252.0,
+      "jsonValue": 1298.7,
       "uiSource": ".metric--drop .metric__sub",
-      "uiExcerpt": "QPS 跌幅 · 服务端差分 37.3% 基线 1252.00 → 谷底 785.07 QPS 恢复用时 1.7s DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90% QPS 谷底 785.07 约为基线的 62.7% DDL 客户端等待 28.11 s 锁等待上限 30 s · 锁已获得",
+      "uiExcerpt": "QPS 跌幅 · 服务端差分 52.6% 基线 1298.70 → 谷底 615.54 QPS 恢复用时 3.0s DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90% QPS 谷底 615.54 约为基线的 47.4% DDL 客户端等待 28.77 s 锁等待上限 30 s · 锁已获得",
       "match": "PASS",
-      "matchedToken": "1252.00"
+      "matchedToken": "1298.70"
     },
     {
       "item": "谷底 QPS（指标卡 + 曲线标注）",
       "jsonPath": "workloadImpact.troughQps",
-      "jsonValue": 785.07,
+      "jsonValue": 615.54,
       "uiSource": ".metric--support / .chart-anno--accent",
-      "uiExcerpt": "QPS 跌幅 · 服务端差分 37.3% 基线 1252.00 → 谷底 785.07 QPS 恢复用时 1.7s DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90% QPS 谷底 785.07 约为基线的 62.7% DDL 客户端等待 28.11 s 锁等待上限 30 s · 锁已获得 || 谷底 785.07 · -37.3% | 1.7 s 恢复 | 峰值 5",
+      "uiExcerpt": "QPS 跌幅 · 服务端差分 52.6% 基线 1298.70 → 谷底 615.54 QPS 恢复用时 3.0s DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90% QPS 谷底 615.54 约为基线的 47.4% DDL 客户端等待 28.77 s 锁等待上限 30 s · 锁已获得 || 谷底 615.54 · -52.6% | 3.0 s 恢复",
       "match": "PASS",
-      "matchedToken": "785.07"
+      "matchedToken": "615.54"
     },
     {
       "item": "曲线谷底标注文本",
       "jsonPath": "troughQps + dropPct 格式化",
-      "jsonValue": "谷底 785.07 · -37.3%",
+      "jsonValue": "谷底 615.54 · -52.6%",
       "uiSource": "SVG text.chart-anno--accent",
-      "uiExcerpt": "谷底 785.07 · -37.3% | 1.7 s 恢复 | 峰值 5",
+      "uiExcerpt": "谷底 615.54 · -52.6% | 3.0 s 恢复",
       "match": "PASS",
-      "matchedToken": "谷底 785.07 · -37.3%"
+      "matchedToken": "谷底 615.54 · -52.6%"
     },
     {
       "item": "恢复用时（指标卡）",
       "jsonPath": "workloadImpact.recoverySeconds",
-      "jsonValue": 1.7,
+      "jsonValue": 3.0,
       "uiSource": ".metric--recovery",
-      "uiExcerpt": "QPS 跌幅 · 服务端差分 37.3% 基线 1252.00 → 谷底 785.07 QPS 恢复用时 1.7s DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90% QPS 谷底 785.07 约为基线的 62.7% DDL 客户端等待 28.11 s 锁等待上限 30 s · 锁已获得",
+      "uiExcerpt": "QPS 跌幅 · 服务端差分 52.6% 基线 1298.70 → 谷底 615.54 QPS 恢复用时 3.0s DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90% QPS 谷底 615.54 约为基线的 47.4% DDL 客户端等待 28.77 s 锁等待上限 30 s · 锁已获得",
       "match": "PASS",
-      "matchedToken": "1.7"
+      "matchedToken": "3.0"
     },
     {
       "item": "曲线恢复标注文本",
       "jsonPath": "recoverySeconds 格式化",
-      "jsonValue": "1.7 s 恢复",
+      "jsonValue": "3.0 s 恢复",
       "uiSource": "SVG text.chart-anno--ok",
-      "uiExcerpt": "谷底 785.07 · -37.3% | 1.7 s 恢复 | 峰值 5",
+      "uiExcerpt": "谷底 615.54 · -52.6% | 3.0 s 恢复",
       "match": "PASS",
-      "matchedToken": "1.7 s 恢复"
+      "matchedToken": "3.0 s 恢复"
     },
     {
       "item": "恢复判据原文",
       "jsonPath": "workloadImpact.recoveryCriterion",
       "jsonValue": "DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90%",
       "uiSource": ".metric--recovery .metric__sub + #sec-impact .dgrid",
-      "uiExcerpt": "QPS 跌幅 · 服务端差分 37.3% 基线 1252.00 → 谷底 785.07 QPS 恢复用时 1.7s DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90% QPS 谷底 785.07 约为基线的 62.7% DDL 客户端等待 28.11 s 锁等待上限 30 s · 锁已获得 || 负载镜像 / 脚本 severalnines/sysbench:latest orders_read_write 线程 / 时长 / 预热 8 线程 · 45 s ",
+      "uiExcerpt": "QPS 跌幅 · 服务端差分 52.6% 基线 1298.70 → 谷底 615.54 QPS 恢复用时 3.0s DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90% QPS 谷底 615.54 约为基线的 47.4% DDL 客户端等待 28.77 s 锁等待上限 30 s · 锁已获得 || 负载镜像 / 脚本 severalnines/sysbench:latest orders_read_write 线程 / 时长 / 预热 8 线程 · 45 s ",
       "match": "PASS",
       "matchedToken": "DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90%"
     },
     {
       "item": "DDL 窗口标注（end-start）",
       "jsonPath": "ddlEndOffsetMs-ddlStartOffsetMs",
-      "jsonValue": "28.1",
+      "jsonValue": "28.8",
       "uiSource": "SVG text.chart-ddl-label",
-      "uiExcerpt": "DDL 窗口 28.1 s",
+      "uiExcerpt": "DDL 窗口 28.8 s",
       "match": "PASS",
-      "matchedToken": "28.1"
+      "matchedToken": "28.8"
     },
     {
       "item": "DDL 客户端等待",
       "jsonPath": "workloadImpact.ddlWaitedClientMs",
-      "jsonValue": "28111 ms（画面 28.11 s）",
+      "jsonValue": "28767 ms（画面 28.77 s）",
       "uiSource": ".metric--support 第 4 卡 .metric__value（fmtMs）",
-      "uiExcerpt": "QPS 跌幅 · 服务端差分 37.3% 基线 1252.00 → 谷底 785.07 QPS 恢复用时 1.7s DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90% QPS 谷底 785.07 约为基线的 62.7% DDL 客户端等待 28.11 s 锁等待上限 30 s · 锁已获得",
+      "uiExcerpt": "QPS 跌幅 · 服务端差分 52.6% 基线 1298.70 → 谷底 615.54 QPS 恢复用时 3.0s DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线 90% QPS 谷底 615.54 约为基线的 47.4% DDL 客户端等待 28.77 s 锁等待上限 30 s · 锁已获得",
       "match": "PASS",
-      "matchedToken": "28.11"
+      "matchedToken": "28.77"
     },
     {
       "item": "MDL 排队峰值",
       "jsonPath": "workloadImpact.peakMdlPending",
-      "jsonValue": 5,
+      "jsonValue": 0,
       "uiSource": ".peak-row + MDL 子图 aria-label",
-      "uiExcerpt": "10 峰值连接 11 运行线程峰值 5 MDL 排队峰值 0 锁等待峰值",
+      "uiExcerpt": "11 峰值连接 11 运行线程峰值 0 MDL 排队峰值 0 锁等待峰值",
       "match": "PASS",
-      "matchedToken": "5"
+      "matchedToken": "0"
     },
     {
       "item": "sysbench 版本",
@@ -160,18 +160,18 @@
     {
       "item": "全程 P99（P99 tab 口径注记）",
       "jsonPath": "workloadImpact.p99WholeRunMs",
-      "jsonValue": "65.65 ms（画面 65.7 ms）",
+      "jsonValue": "68.05 ms（画面 68.0 ms）",
       "uiSource": ".chart-subtitle（P99 延迟 tab，见 09c-impact-p99.png）",
-      "uiExcerpt": "延迟口径：sysbench 每秒桶的 P99（ms）；整轮 P99 65.7 ms 来自 sysbench 末段显式统计行（非直方图近似；P95 才是直方图近似）。",
+      "uiExcerpt": "延迟口径：sysbench 每秒桶的 P99（ms）；整轮 P99 68.1 ms 来自 sysbench 末段显式统计行（非直方图近似；P95 才是直方图近似）。",
       "match": "PASS",
-      "matchedToken": "65.7"
+      "matchedToken": "68.1"
     },
     {
       "item": "线程/时长/预热/间隔 dgrid",
       "jsonPath": "threads/durationS/warmupS/reportIntervalS",
       "jsonValue": "8/45/10/1",
       "uiSource": "#sec-impact .dgrid",
-      "uiExcerpt": "负载镜像 / 脚本 severalnines/sysbench:latest orders_read_write 线程 / 时长 / 预热 8 线程 · 45 s · 预热 10 s · 间隔 1 s 目标表 / 规模 exp3.orders · 100000 行 · seed 42 DDL 偏移（相对负载起点） start 10.17 s / end 38.29 s 锁获取 已获得 MDL上限 30 s 恢复判据 DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线",
+      "uiExcerpt": "负载镜像 / 脚本 severalnines/sysbench:latest orders_read_write 线程 / 时长 / 预热 8 线程 · 45 s · 预热 10 s · 间隔 1 s 目标表 / 规模 exp3.orders · 100000 行 · seed 42 DDL 偏移（相对负载起点） start 10.20 s / end 38.98 s 锁获取 已获得 MDL上限 30 s 恢复判据 DDL 结束后 QPS 连续 3 个 1s 采样点 ≥ 基线",
       "match": "PASS",
       "matchedToken": "负载镜像 / 脚本 severalnines/sysbench:latest orders_read_write 线程 / 时长 / 预热 8 线程 · 45 s · 预热 10 s · 间隔 1 s 目标表 / 规模 exp3.orders · 100000 行 · seed 42 DDL 偏移（相对负载起点） st"
     },
@@ -198,25 +198,25 @@
       "jsonPath": "report.statements[0].execution.status",
       "jsonValue": "APPLIED",
       "uiSource": "#sec-statements .statement",
-      "uiExcerpt": "01 exp3.orders ALTER · 通用/其他变更 APPLIED 原始 SQL · RAWSQL 复制 ALTER TABLE exp3.orders FORCE 执行事实 APPLIED 客户端耗时 28.11 s 锁等待超时上限 30 s errno 无 SQLSTATE 无 重建判决 AVAILABLE 是否重建 是 · 表被重建 TABLE_ID 1071 → 1078 算法细分 判定不可用 STAGE_EVIDENCE_MISSING 未采集到 stag",
+      "uiExcerpt": "01 exp3.orders ALTER · 通用/其他变更 APPLIED 原始 SQL · RAWSQL 复制 ALTER TABLE exp3.orders FORCE 执行事实 APPLIED 客户端耗时 28.77 s 锁等待超时上限 30 s errno 无 SQLSTATE 无 重建判决 AVAILABLE 是否重建 是 · 表被重建 TABLE_ID 1071 → 1078 算法细分 INPLACE_REBUILD 判决纪律（H3）：TABLE_ID 变化只能",
       "match": "PASS",
       "matchedToken": "APPLIED"
     },
     {
       "item": "语句 #1 客户端耗时",
       "jsonPath": "statements[0].execution.elapsedClientMs",
-      "jsonValue": "28111 ms（画面 28.11 s）",
+      "jsonValue": "28767 ms（画面 28.77 s）",
       "uiSource": ".statement 执行事实",
-      "uiExcerpt": "01 exp3.orders ALTER · 通用/其他变更 APPLIED 原始 SQL · RAWSQL 复制 ALTER TABLE exp3.orders FORCE 执行事实 APPLIED 客户端耗时 28.11 s 锁等待超时上限 30 s errno 无 SQLSTATE 无 重建判决 AVAILABLE 是否重建 是 · 表被重建 TABLE_ID 1071 → 1078 算法细分 判定不可用 STAGE_EVIDENCE_MISSING 未采集到 stag",
+      "uiExcerpt": "01 exp3.orders ALTER · 通用/其他变更 APPLIED 原始 SQL · RAWSQL 复制 ALTER TABLE exp3.orders FORCE 执行事实 APPLIED 客户端耗时 28.77 s 锁等待超时上限 30 s errno 无 SQLSTATE 无 重建判决 AVAILABLE 是否重建 是 · 表被重建 TABLE_ID 1071 → 1078 算法细分 INPLACE_REBUILD 判决纪律（H3）：TABLE_ID 变化只能",
       "match": "PASS",
-      "matchedToken": "28.11"
+      "matchedToken": "28.77"
     },
     {
       "item": "TABLE_ID 变化（只表述重建）",
       "jsonPath": "statements[0].reconstruction.tableId",
       "jsonValue": "1071 → 1078",
       "uiSource": ".statement 重建判决",
-      "uiExcerpt": "01 exp3.orders ALTER · 通用/其他变更 APPLIED 原始 SQL · RAWSQL 复制 ALTER TABLE exp3.orders FORCE 执行事实 APPLIED 客户端耗时 28.11 s 锁等待超时上限 30 s errno 无 SQLSTATE 无 重建判决 AVAILABLE 是否重建 是 · 表被重建 TABLE_ID 1071 → 1078 算法细分 判定不可用 STAGE_EVIDENCE_MISSING 未采集到 stag",
+      "uiExcerpt": "01 exp3.orders ALTER · 通用/其他变更 APPLIED 原始 SQL · RAWSQL 复制 ALTER TABLE exp3.orders FORCE 执行事实 APPLIED 客户端耗时 28.77 s 锁等待超时上限 30 s errno 无 SQLSTATE 无 重建判决 AVAILABLE 是否重建 是 · 表被重建 TABLE_ID 1071 → 1078 算法细分 INPLACE_REBUILD 判决纪律（H3）：TABLE_ID 变化只能",
       "match": "PASS",
       "matchedToken": "1071 → 1078"
     },
@@ -225,29 +225,227 @@
       "jsonPath": "reconstruction.rebuilt",
       "jsonValue": "YES（画面本地化：是 · 表被重建）",
       "uiSource": ".statement「是否重建」",
-      "uiExcerpt": "01 exp3.orders ALTER · 通用/其他变更 APPLIED 原始 SQL · RAWSQL 复制 ALTER TABLE exp3.orders FORCE 执行事实 APPLIED 客户端耗时 28.11 s 锁等待超时上限 30 s errno 无 SQLSTATE 无 重建判决 AVAILABLE 是否重建 是 · 表被重建 TABLE_ID 1071 → 1078 算法细分 判定不可用 STAGE_EVIDENCE_MISSING 未采集到 stag",
+      "uiExcerpt": "01 exp3.orders ALTER · 通用/其他变更 APPLIED 原始 SQL · RAWSQL 复制 ALTER TABLE exp3.orders FORCE 执行事实 APPLIED 客户端耗时 28.77 s 锁等待超时上限 30 s errno 无 SQLSTATE 无 重建判决 AVAILABLE 是否重建 是 · 表被重建 TABLE_ID 1071 → 1078 算法细分 INPLACE_REBUILD 判决纪律（H3）：TABLE_ID 变化只能",
       "match": "PASS",
       "matchedToken": "是"
     },
     {
-      "item": "H3 算法判定不可用（stage 缺失）",
-      "jsonPath": "reconstruction.actualAlgorithm + unavailableReasons",
-      "jsonValue": "UNKNOWN / ['STAGE_EVIDENCE_MISSING']",
-      "uiSource": ".statement 算法细分 + 纪律注记",
-      "uiExcerpt": "01 exp3.orders ALTER · 通用/其他变更 APPLIED 原始 SQL · RAWSQL 复制 ALTER TABLE exp3.orders FORCE 执行事实 APPLIED 客户端耗时 28.11 s 锁等待超时上限 30 s errno 无 SQLSTATE 无 重建判决 AVAILABLE 是否重建 是 · 表被重建 TABLE_ID 1071 → 1078 算法细分 判定不可用 STAGE_EVIDENCE_MISSING 未采集到 stag",
+      "item": "算法细分 actualAlgorithm（修复后正例）",
+      "jsonPath": "reconstruction.actualAlgorithm",
+      "jsonValue": "INPLACE_REBUILD",
+      "uiSource": ".statement 重建判决「算法细分」药丸（10-statement.png / 10b-algo-stage.png）",
+      "uiExcerpt": "重建判决 AVAILABLE 是否重建 是 · 表被重建 TABLE_ID 1071 → 1078 算法细分 INPLACE_REBUILD 判决纪律（H3）：TABLE_ID 变化只能表述为「表被重建了」；在缺少 stage 序列时，不得据此判定 COPY 或 INPLACE。算法结论只来自 stage 序列与下方探针返回的 errno、服务端 message。",
       "match": "PASS",
-      "matchedToken": "判定不可用"
+      "matchedToken": "INPLACE_REBUILD"
+    },
+    {
+      "item": "判决状态 judgementStatus",
+      "jsonPath": "reconstruction.judgementStatus",
+      "jsonValue": "AVAILABLE",
+      "uiSource": ".statement 重建判决（AVAILABLE 时不得出现「判定不可用」）",
+      "uiExcerpt": "重建判决 AVAILABLE 是否重建 是 · 表被重建 TABLE_ID 1071 → 1078 算法细分 INPLACE_REBUILD 判决纪律（H3）：TABLE_ID 变化只能表述为「表被重建了」；在缺少 stage 序列时，不得据此判定 COPY 或 INPLACE。算法结论只来自 stage 序列与下方探针返回的 errno、服务端 message。",
+      "match": "PASS",
+      "matchedToken": "AVAILABLE"
+    },
+    {
+      "item": "stage 序列条数（展开 DOM vs JSON）",
+      "jsonPath": "reconstruction.stageEvents.length",
+      "jsonValue": 19,
+      "uiSource": "details.stage-seq[open] .stage-seq__item 数量（10b/10c/10d 关键帧）",
+      "uiExcerpt": "expanded=True；summary=展开完整 stage 序列（19 条）；uiCount=19",
+      "match": "PASS",
+      "matchedToken": "json=19 ui=19"
+    },
+    {
+      "item": "stage 条目 #01",
+      "jsonPath": "reconstruction.stageEvents[0]",
+      "jsonValue": "stage/sql/altering table",
+      "uiSource": ".stage-seq__item:nth-of-type(1) .stage-seq__name（10d-stage-full.png）",
+      "uiExcerpt": "stage/sql/altering table",
+      "match": "PASS",
+      "matchedToken": "stage/sql/altering table"
+    },
+    {
+      "item": "stage 条目 #02",
+      "jsonPath": "reconstruction.stageEvents[1]",
+      "jsonValue": "stage/innodb/alter table (read PK and internal sort)",
+      "uiSource": ".stage-seq__item:nth-of-type(2) .stage-seq__name（10d-stage-full.png）",
+      "uiExcerpt": "stage/innodb/alter table (read PK and internal sort)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (read PK and internal sort)"
+    },
+    {
+      "item": "stage 条目 #03",
+      "jsonPath": "reconstruction.stageEvents[2]",
+      "jsonValue": "stage/innodb/alter table (read PK and internal sort)",
+      "uiSource": ".stage-seq__item:nth-of-type(3) .stage-seq__name（10d-stage-full.png）",
+      "uiExcerpt": "stage/innodb/alter table (read PK and internal sort)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (read PK and internal sort)"
+    },
+    {
+      "item": "stage 条目 #04",
+      "jsonPath": "reconstruction.stageEvents[3]",
+      "jsonValue": "stage/innodb/alter table (read PK and internal sort)",
+      "uiSource": ".stage-seq__item:nth-of-type(4) .stage-seq__name（10d-stage-full.png）",
+      "uiExcerpt": "stage/innodb/alter table (read PK and internal sort)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (read PK and internal sort)"
+    },
+    {
+      "item": "stage 条目 #05",
+      "jsonPath": "reconstruction.stageEvents[4]",
+      "jsonValue": "stage/innodb/alter table (read PK and internal sort)",
+      "uiSource": ".stage-seq__item:nth-of-type(5) .stage-seq__name（10d-stage-full.png）",
+      "uiExcerpt": "stage/innodb/alter table (read PK and internal sort)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (read PK and internal sort)"
+    },
+    {
+      "item": "stage 条目 #06",
+      "jsonPath": "reconstruction.stageEvents[5]",
+      "jsonValue": "stage/innodb/alter table (merge sort)",
+      "uiSource": ".stage-seq__item:nth-of-type(6) .stage-seq__name（10d-stage-full.png）",
+      "uiExcerpt": "stage/innodb/alter table (merge sort)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (merge sort)"
+    },
+    {
+      "item": "stage 条目 #07",
+      "jsonPath": "reconstruction.stageEvents[6]",
+      "jsonValue": "stage/innodb/alter table (merge sort)",
+      "uiSource": ".stage-seq__item:nth-of-type(7) .stage-seq__name（10d-stage-full.png）",
+      "uiExcerpt": "stage/innodb/alter table (merge sort)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (merge sort)"
+    },
+    {
+      "item": "stage 条目 #08",
+      "jsonPath": "reconstruction.stageEvents[7]",
+      "jsonValue": "stage/innodb/alter table (insert)",
+      "uiSource": ".stage-seq__item:nth-of-type(8) .stage-seq__name（10d-stage-full.png）",
+      "uiExcerpt": "stage/innodb/alter table (insert)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (insert)"
+    },
+    {
+      "item": "stage 条目 #09",
+      "jsonPath": "reconstruction.stageEvents[8]",
+      "jsonValue": "stage/innodb/alter table (merge sort)",
+      "uiSource": ".stage-seq__item:nth-of-type(9) .stage-seq__name（10d-stage-full.png）",
+      "uiExcerpt": "stage/innodb/alter table (merge sort)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (merge sort)"
+    },
+    {
+      "item": "stage 条目 #10",
+      "jsonPath": "reconstruction.stageEvents[9]",
+      "jsonValue": "stage/innodb/alter table (insert)",
+      "uiSource": ".stage-seq__item:nth-of-type(10) .stage-seq__name（10d-stage-full.png）",
+      "uiExcerpt": "stage/innodb/alter table (insert)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (insert)"
+    },
+    {
+      "item": "stage 条目 #11",
+      "jsonPath": "reconstruction.stageEvents[10]",
+      "jsonValue": "stage/innodb/alter table (end)",
+      "uiSource": ".stage-seq__item:nth-of-type(11) .stage-seq__name（10d-stage-full.png）",
+      "uiExcerpt": "stage/innodb/alter table (end)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (end)"
+    },
+    {
+      "item": "stage 条目 #12",
+      "jsonPath": "reconstruction.stageEvents[11]",
+      "jsonValue": "stage/innodb/alter table (end)",
+      "uiSource": ".stage-seq__item:nth-of-type(12) .stage-seq__name（10d-stage-full.png）",
+      "uiExcerpt": "stage/innodb/alter table (end)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (end)"
+    },
+    {
+      "item": "stage 条目 #13",
+      "jsonPath": "reconstruction.stageEvents[12]",
+      "jsonValue": "stage/innodb/alter table (end)",
+      "uiSource": ".stage-seq__item:nth-of-type(13) .stage-seq__name（10d-stage-full.png）",
+      "uiExcerpt": "stage/innodb/alter table (end)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (end)"
+    },
+    {
+      "item": "stage 条目 #14",
+      "jsonPath": "reconstruction.stageEvents[13]",
+      "jsonValue": "stage/innodb/alter table (end)",
+      "uiSource": ".stage-seq__item:nth-of-type(14) .stage-seq__name（10d-stage-full.png）",
+      "uiExcerpt": "stage/innodb/alter table (end)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (end)"
+    },
+    {
+      "item": "stage 条目 #15",
+      "jsonPath": "reconstruction.stageEvents[14]",
+      "jsonValue": "stage/innodb/alter table (log apply table)",
+      "uiSource": ".stage-seq__item:nth-of-type(15) .stage-seq__name（10d-stage-full.png）",
+      "uiExcerpt": "stage/innodb/alter table (log apply table)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (log apply table)"
+    },
+    {
+      "item": "stage 条目 #16",
+      "jsonPath": "reconstruction.stageEvents[15]",
+      "jsonValue": "stage/sql/altering table",
+      "uiSource": ".stage-seq__item:nth-of-type(16) .stage-seq__name（10d-stage-full.png）",
+      "uiExcerpt": "stage/sql/altering table",
+      "match": "PASS",
+      "matchedToken": "stage/sql/altering table"
+    },
+    {
+      "item": "stage 条目 #17",
+      "jsonPath": "reconstruction.stageEvents[16]",
+      "jsonValue": "stage/sql/committing alter table to storage engine",
+      "uiSource": ".stage-seq__item:nth-of-type(17) .stage-seq__name（10d-stage-full.png）",
+      "uiExcerpt": "stage/sql/committing alter table to storage engine",
+      "match": "PASS",
+      "matchedToken": "stage/sql/committing alter table to storage engine"
+    },
+    {
+      "item": "stage 条目 #18",
+      "jsonPath": "reconstruction.stageEvents[17]",
+      "jsonValue": "stage/innodb/alter table (end)",
+      "uiSource": ".stage-seq__item:nth-of-type(18) .stage-seq__name（10d-stage-full.png）",
+      "uiExcerpt": "stage/innodb/alter table (end)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (end)"
+    },
+    {
+      "item": "stage 条目 #19",
+      "jsonPath": "reconstruction.stageEvents[18]",
+      "jsonValue": "stage/innodb/alter table (log apply table)",
+      "uiSource": ".stage-seq__item:nth-of-type(19) .stage-seq__name（10d-stage-full.png）",
+      "uiExcerpt": "stage/innodb/alter table (log apply table)",
+      "match": "PASS",
+      "matchedToken": "stage/innodb/alter table (log apply table)"
+    },
+    {
+      "item": "stage 序列逐条同序一致",
+      "jsonPath": "reconstruction.stageEvents",
+      "jsonValue": "19 条全等且顺序一致",
+      "uiSource": "facts.stageSequence.items（按 DOM 顺序采集）",
+      "uiExcerpt": "ALL_19_MATCH",
+      "match": "PASS",
+      "matchedToken": "ALL_MATCH"
     }
   ],
   "independentRecompute": {
-    "seriesMinQps": 785.07,
-    "seriesMinOffsetMs": 12023,
+    "seriesMinQps": 615.54,
+    "seriesMinOffsetMs": 31015,
     "troughQpsMatches": true,
-    "dropPctRecomputed": 37.3,
+    "dropPctRecomputed": 52.6,
     "dropPctMatches": true,
-    "recoveryFirstPointOffsetMs": 40030,
-    "recoverySecondsRecomputedFromDdlEnd": 1.7,
-    "recoverySecondsJson": 1.7,
+    "recoveryFirstPointOffsetMs": 42020,
+    "recoverySecondsRecomputedFromDdlEnd": 3.0,
+    "recoverySecondsJson": 3.0,
     "recoveryWithin2s": true
   },
   "consoleErrors": []
