@@ -1,0 +1,127 @@
+{
+  "base": "http://localhost:18080",
+  "sql": "ALTER TABLE orders ADD COLUMN channel VARCHAR(32) NOT NULL DEFAULT 'web';\nALTER TABLE orders FORCE;",
+  "parse": {
+    "count": "2",
+    "tables": [
+      "orders"
+    ],
+    "note": "第 2 条与第 1 条对象相同",
+    "issues": []
+  },
+  "cloneMethodBeforeSubmit": "",
+  "runCode": "RH-20261218-0013",
+  "hero": {
+    "text": "REHEARSAL REPORT · RH-20261218-0013\nSUCCEEDED\n\n「orders」表结构变更\n\n本 run 未包含 QPS_IMPACT 负载结论；以下展示批次、阶段与语句级证据。\n\n生成时间\n2026/12/18 03:47:38\n目标实例\nlocal-docker-80\n变更来源\nPASTE · 2 条\n基线 Schema\n2cee380c0945abb5360199963ec930c0fa21fe1e8e998326a2c283851cd0eb79\n编排状态\nSUCCEEDED\n结论级别\n实测结论\n判决状态\nAVAILABLE"
+  },
+  "conclusion": "01 / BATCH & PRECHECK\n\n批次结论与执行前预检\n\nstopOnFailure=true；任一条失败即停止后续语句。\n\n语句总数\n2\n已生效\n2\n失败序号\n—\n跳过 / 半应用\n0 / 否\n\n长事务预检：CLEAN （阈值 ≥ 3 s）\n\ninnodb_trx 无持续 >= 3s 的事务\n\nSchema 漂移检测：未检测\n\n未提供声明基线 hash，跳过漂移比对",
+  "track": "02 / STAGE TRACK\n\n六阶段耗时轨道\n\n阶段耗时来自编排器 stageTrack；条长按各段相对最大值编码，顶部堆叠条按总耗时占比。\n\n环境准备 · 克隆 · 校验 · 聚合\nEXECUTE 执行窗口（顺序执行语句）\nSTART_CONTAINER\n起临时实例（CLONE）\n4.80 s\n19.7%\nPHYSICAL_CLONE\nCLONE LOCAL 物理克隆（128315671 B，含固定税）\n787 ms\n3.2%\nDATADIR_PREPARE\n清 auto.cnf/pid/sock（共享卷直写，无宿主中转）\n385 ms\n1.6%\nVERIFY\nANALYZE + 校验（COUNT/CHECKSUM）\n287 ms\n1.2%\nEXECUTE\n顺序执行 2 条\n18.02 s\n74.2%\nAGGREGATE\n生成报告\n23 ms\n0.1%",
+  "impact": "03 / WORKLOAD IMPACT\n\nQPS 掉点、恢复曲线与 MDL 排队峰值\n\n负载源 NONE\n\n本 run 未启用 QPS_IMPACT 工作负载（workloadImpact 为空，load.source=NONE）。\nWORKLOAD_IMPACT_ABSENT",
+  "stmt1": "01\norders\nALTER_ADD_COLUMN\nAPPLIED\n原始 SQL · RAWSQL\n复制\nALTER TABLE orders ADD COLUMN channel VARCHAR(32) NOT NULL DEFAULT 'web'\n执行事实\nAPPLIED\n客户端耗时\n100 ms\n锁等待超时上限\n5 s\nerrno\n无\nSQLSTATE\n无\n重建判决\nAVAILABLE\n是否重建\n否 · 未重建\nTABLE_ID\n1071 → 1071\n算法细分\nINSTANT\n\n判决纪律（H3）：TABLE_ID 变化只能表述为「表被重建了」；在缺少 stage 序列时，不得据此判定 COPY 或 INPLACE。算法结论只来自下方探针返回的 errno 与服务端 message。\n\n探测阶梯 · ALGORITHM 探针实测\n先 INSTANT，再 INPLACE/LOCK=NONE，最后 COPY；errno 1845 解析 message 中的 Try 建议\nALGORITHM=INSTANT\n支持\n\n探针执行成功，服务端未返回错误。\n\nALGORITHM=INPLACE, LOCK=NONE\n支持\n\n探针执行成功，服务端未返回错误。\n\nALGORITHM=COPY\n支持\n\n探针执行成功，服务端未返回错误。\n\nBinlog 证据\nDDL 自身字节\n237 B\n并发 DML 字节\n未采集\n位点 Before\nbinlog.000001:4041\n位点 After\nbinlog.000001:4278\n可逆性与数据损失\nREVERSIBLE_METADATA\n是否可逆\n可逆\n截断行数估计\n无截断风险证据\n结论绑定的会话 sql_mode（AGENTS 规则 4）\n\n语句级性能字段未回填\n\nperformance.qpsAvg / qpsMin / p99Ms = null；本语句的性能结论以「03 · QPS 影响测量」的秒级负载数据与 workload 指纹为准，不用空字段伪造语句级数字。",
+  "stmt2": "02\norders\nALTER · 通用/其他变更\nAPPLIED\n原始 SQL · RAWSQL\n复制\nALTER TABLE orders FORCE\n执行事实\nAPPLIED\n客户端耗时\n11.72 s\n锁等待超时上限\n5 s\nerrno\n无\nSQLSTATE\n无\n重建判决\nAVAILABLE\n是否重建\n是 · 表被重建\nTABLE_ID\n1071 → 1084\n算法细分\nINPLACE_REBUILD\n\n判决纪律（H3）：TABLE_ID 变化只能表述为「表被重建了」；在缺少 stage 序列时，不得据此判定 COPY 或 INPLACE。算法结论只来自下方探针返回的 errno 与服务端 message。\n\n探测阶梯 · ALGORITHM 探针实测\n先 INSTANT，再 INPLACE/LOCK=NONE，最后 COPY；errno 1845 解析 message 中的 Try 建议\nALGORITHM=INSTANT\n不支持 · errno 1845\n\nALGORITHM=INSTANT is not supported for this operation. Try ALGORITHM=COPY/INPLACE.\n\nALGORITHM=INPLACE, LOCK=NONE\n支持\n\n探针执行成功，服务端未返回错误。\n\nALGORITHM=COPY\n支持\n\n探针执行成功，服务端未返回错误。\n\nBinlog 证据\nDDL 自身字节\n189 B\n并发 DML 字节\n未采集\n位点 Before\nbinlog.000001:7618\n位点 After\nbinlog.000001:7807\n可逆性与数据损失\nREVERSIBLE_REBUILD\n是否可逆\n可逆\n截断行数估计\n无截断风险证据\n结论绑定的会话 sql_mode（AGENTS 规则 4）\n\n语句级性能字段未回填\n\nperformance.qpsAvg / qpsMin / p99Ms = null；本语句的性能结论以「03 · QPS 影响测量」的秒级负载数据与 workload 指纹为准，不用空字段伪造语句级数字。",
+  "environment": "附录 / ENVIRONMENT & INTEGRITY\n\n环境指纹、克隆校验与报告产物\n\n性能数字必须与六要素环境指纹同屏（AGENTS 规则 2）；缺字段时显式列出，不得声称“实测完整”。\n\nMySQL 版本\n8.0.46 · MySQL Community Server - GPL\ninnodb_buffer_pool_size\n512.00 MB\ninnodb_flush_method\nfsync\ninnodb_io_capacity\n200\n磁盘类型 / 取证\ndocker-desktop/WSL2 overlayfs, 未独立标定\nchange_buffering\nall\n克隆方式\nCLONE\n\n六要素指纹完整\n\n版本、buffer pool、flush method、io capacity、磁盘、并发度均已记录（并发度见 03 节 threads=8）。\n\n克隆模式 / 行数\nFULL · 100,000 行\n数据 / 索引\n8.52 MB / 5.55 MB\n表 / buffer pool\n2.75%\n克隆耗时（总 / 物理 / 准备 / 校验）\n6.26 s / 787 ms / 385 ms / 287 ms\n物理克隆字节\n122.37 MB\n请求 / 实际方式\nCLONE → CLONE\n\n克隆校验\n\nCOUNT 一致 · CHECKSUM 一致；校验耗时 287 ms。\n\n报告指纹 · SHA256\n复制\n033407391b5f9ff845ee7a9367191de5a68da9ea9ee84e501bc259097e879585\n复现命令 · FINGERPRINT.REPRODUCECOMMAND\n复制\nrehearse --run RH-20261218-0013 --seed 42\n复制完整 Markdown 报告\n下载 RH-20261218-0013-report.md",
+  "markdownFile": "RH-20261218-0013-report.md",
+  "markdownBytes": 3677,
+  "recent": [
+    "RH-20261218-0013\nSUCCEEDED\n总 2 · 成 2 · 败 — · 跳 0\n26.47 s\n2026/12/18 03:47:38",
+    "RH-20261218-0012\nSUCCEEDED\n总 2 · 成 2 · 败 — · 跳 0\n23.17 s\n2026/12/18 03:41:47",
+    "RH-20261218-0011\nSUCCEEDED\n总 2 · 成 2 · 败 — · 跳 0\n19.44 s\n2026/12/18 03:38:23"
+  ],
+  "timeline": [
+    {
+      "shot": "01-entry",
+      "atSec": 3.81,
+      "note": "入口页加载，目标实例 REACHABLE"
+    },
+    {
+      "shot": "02-paste-parse",
+      "atSec": 9.21,
+      "note": "解析为 2 条，表 ['orders']"
+    },
+    {
+      "shot": "03-target-clone",
+      "atSec": 15.69,
+      "note": "克隆方式选中值=（空串=跟随服务端默认 CLONE）"
+    },
+    {
+      "shot": "04-advanced",
+      "atSec": 21.63,
+      "note": "展开高级参数并填写标题"
+    },
+    {
+      "shot": "05-presubmit",
+      "atSec": 24.61,
+      "note": "提交前最后一帧"
+    },
+    {
+      "shot": "06-submitted",
+      "atSec": 26.21,
+      "note": "跳转运行页 RH-20261218-0013"
+    },
+    {
+      "shot": "07-running-early",
+      "atSec": 28.26,
+      "note": "运行早期阶段条"
+    },
+    {
+      "shot": "08-running-mid",
+      "atSec": 31.78,
+      "note": "运行中段（EXECUTE 窗口）"
+    },
+    {
+      "shot": "09-hero",
+      "atSec": 55.08,
+      "note": "报告 hero 与批次结论"
+    },
+    {
+      "shot": "10-conclusion",
+      "atSec": 63.23,
+      "note": "01 批次结论（halfApplied 警示）"
+    },
+    {
+      "shot": "11-track",
+      "atSec": 68.56,
+      "note": "02 阶段轨迹（真实 stageTrack 耗时）"
+    },
+    {
+      "shot": "12-impact-empty",
+      "atSec": 74.71,
+      "note": "03 负载影响：当前入口未启用 QPS/MDL 场景，画面为真实空态"
+    },
+    {
+      "shot": "13-stmt1",
+      "atSec": 79.67,
+      "note": "语句 #1：预期 INSTANT / 不重建 / TABLE_ID 不变"
+    },
+    {
+      "shot": "14-stmt2",
+      "atSec": 86.83,
+      "note": "语句 #2：FORCE 真实重建（INPLACE_REBUILD + TABLE_ID 变化 + stage 序列）"
+    },
+    {
+      "shot": "15-probes",
+      "atSec": 93.37,
+      "note": "ALGORITHM 探针阶梯证据"
+    },
+    {
+      "shot": "16-environment",
+      "atSec": 98.32,
+      "note": "04 环境指纹 / 克隆校验 / 报告指纹"
+    },
+    {
+      "shot": "17-markdown",
+      "atSec": 104.5,
+      "note": "复制 + 真实下载 RH-20261218-0013-report.md（3677 B）"
+    },
+    {
+      "shot": "18-recent",
+      "atSec": 110.34,
+      "note": "返回入口，最近运行首条为 RH-20261218-0013"
+    },
+    {
+      "shot": "__end__",
+      "atSec": 114.16
+    }
+  ],
+  "consoleErrors": []
+}

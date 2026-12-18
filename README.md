@@ -1,8 +1,8 @@
-# DB Rehearsal · VS-1
+# DB Rehearsal · VS-6
 
-数据库变更预演第一个垂直切片的可运行实现：粘贴 3 条确定性失败批次，程序起一次性 MySQL 8.0 容器、逻辑克隆 10 万行 `orders`、按序真跑语句并产出四套状态分离的报告 JSON，持久化到元数据库 6 张表。
+数据库变更预演的可运行垂直切片：在一次性 MySQL 8.0 容器中克隆 10 万行 `orders`，按序真跑用户粘贴的 DDL，产出状态分离的报告 JSON/Markdown，并持久化到元数据库 6 张表。下文 §3 保留 VS-1 的 3 条确定性失败批次与冷启实测，VS-6 的默认 CLONE、warm LOGICAL 与两分钟演示入口见 §4、§5 及 `e2e-evidence/vs6-warm/`。
 
-技术栈：Java 21 + Spring Boot 3.5.0 + Maven；首页仍为零构建原生 HTML/JS，VS-4 起 `/runs/{runCode}` 主报告页为 Vue 3 + TypeScript + Vite 工程（构建产物已回灌 `static/` 并纳入 git，日常运行无需 npm；只有改动报告页时才需要 Node 20+ 重新构建，见 §5）。已在 Windows + Docker Desktop（WSL2）、JDK 21.0.10、Maven 3.9.14、`mysql:8.0.46` 上实测。
+技术栈：Java 21 + Spring Boot 3.5.0 + Maven；`/` 提交页与 `/runs/{runCode}` 报告页均为 Vue 3 + TypeScript + Vite 双入口 MPA（构建产物已回灌 `static/` 并纳入 git，日常运行无需 npm；改动任一前端入口后需要 Node 20+ 重新构建，见 §5）。VS-6 为 LOGICAL 路径增加预热 datadir 模板；已在 Windows + Docker Desktop（WSL2）、JDK 21.0.10、Maven 3.9.14、`mysql:8.0.46` 上实测。
 
 ---
 
@@ -43,7 +43,7 @@ cd <repo-root>
 mvn -o spring-boot:run
 ```
 
-启动后浏览器打开 <http://localhost:18080/> 。首页即粘贴 + 解析预览 + 高级参数（seed / sql_mode / 声明基线 hash）+ 最近运行表；报告页路由为 `/runs/{runCode}`，支持直接访问与硬刷新（`WebConfig` forward 到 VS-4 构建的 `report.html`，见 §5）。
+启动后浏览器打开 <http://localhost:18080/> 。VS-5 起首页也是 Vue 提交入口，包含粘贴、解析预览、克隆方式与高级参数（seed / sql_mode / 声明基线 hash）、最近运行表；报告页路由为 `/runs/{runCode}`，支持直接访问与硬刷新（`WebConfig` forward 到 Vite 构建的 `report.html`，见 §5）。
 
 也可以打 jar 运行：
 
@@ -52,7 +52,7 @@ mvn -o -DskipTests package
 java -jar target\db-rehearsal-0.1.0.jar
 ```
 
-单元测试（92 个纯 JUnit5 用例，覆盖 AC-7 切分 fixture、H1 聚合、1845/1846 message 解析、探测 SQL、重建判决、binlog 增量、指纹稳定性、克隆路径/命名规则、CLONE→LOGICAL 路由降级编排、长事务预检与 MDL 结论、QPS 影响分析（跌幅/恢复用时/谷底）与 sysbench 输出解析）：
+单元测试（当前 92 个纯 JUnit5 用例，覆盖 AC-7 切分 fixture、H1 聚合、1845/1846 message 解析、探测 SQL、重建判决、binlog 增量、指纹稳定性、克隆路径/命名规则、CLONE→LOGICAL 路由降级编排、VS-6 预热构造适配、长事务预检与 MDL 结论、QPS 影响分析（跌幅/恢复用时/谷底）与 sysbench 输出解析）：
 
 ```powershell
 mvn -o test
@@ -84,7 +84,7 @@ curl.exe -s http://localhost:18080/api/runs/RH-20261217-0006
 
 ---
 
-## 3. 复现 AC-1（确定性失败批次，约 40 秒）
+## 3. 复现 AC-1（确定性失败批次；下文数字保留 VS-1 冷启历史口径）
 
 ### 3.1 操作
 
@@ -97,8 +97,8 @@ curl.exe -s http://localhost:18080/api/runs/RH-20261217-0006
    CREATE TABLE slice_should_skip (id INT PRIMARY KEY);
    ```
 
-3. 保持高级参数默认：目标 `local-docker-80`、`seed=42`、sql_mode 留空（自动抓取源实例会话值，脚本内任何 `SET sql_mode` 都会被忽略）、模式固定「全量（逻辑克隆）」。
-4. 点 **「全量克隆并真跑」**。约 40 秒后进入报告页。
+3. 保持高级参数默认：目标 `local-docker-80`、`seed=42`、sql_mode 留空（自动抓取源实例会话值，脚本内任何 `SET sql_mode` 都会被忽略）。VS-1 历史批次固定使用「全量（逻辑克隆）」；当前默认克隆方式为 CLONE，要复现本节历史路径请在页面选择 LOGICAL。VS-6 起 LOGICAL 默认复用预热 datadir 模板（`WARM_DATADIR_ENABLED=true`），冷启复现需显式关闭该开关。
+4. 点 **「全量克隆并真跑」**。VS-1 冷启记录约 40 秒；VS-6 同量级 10 万行数据的 warm LOGICAL 实测客户端墙钟约 17.3 秒（CLONE 约 10–11 秒），具体以当次报告的 stageTrack 为准。
 
 ### 3.2 预期结果（与仓库内样例一致）
 
@@ -157,15 +157,16 @@ docker stop slice-src rehearsal-meta
 
 - 克隆默认走物理路径（`app.clone.method=CLONE`）：在 `slice-src` 内 `CLONE LOCAL DATA DIRECTORY='/clone-target/rh-clone-<suffix>'`，数据直接写入共享命名卷 `slice-clone-stage`；一次性实例把同一卷挂到 `/var/lib/mysql` 并以卷内副本子目录作为 `--datadir`。CLONE 失败且 `app.clone.logical-fallback=true` 时自动降级 VS-1 逻辑克隆，请求/实际路径与降级原因写入报告 JSON/Markdown。
 - VS-2.1 已移除旧的「docker cp 到 Windows 宿主 → 命名卷 → 递归 chown」中转。同机同请求配对实测（RH-20261217-0014 改造前 → RH-20261217-0015 改造后）：`datadirPrepareMs` 9588 → 343 ms（−96.4%），run 总耗时 17636 → 8698 ms（−50.7%），COUNT/CHECKSUM 一致；降级实测 RH-20261217-0016（`CLONE_STAGE_NOT_MOUNTED` → LOGICAL 成功）。完整指纹、口径与被否的远程 CLONE INSTANCE 方案见 [`e2e-evidence/clone-tax-comparison.md`](e2e-evidence/clone-tax-comparison.md)。
+- VS-6 为 LOGICAL 路径增加可重复预热的干净 datadir 模板：`scripts/setup-warm-datadir.ps1` 创建/校验命名卷 `rh-warm-datadir`，run 时复制到一次性 `rh-run-data-*` 卷并启动，不再每次执行 `mysqld --initialize`。同请求配对实测（RH-20261218-0004 冷启 → RH-20261218-0007/0008 warm）：`startContainerMs` 25734 → 5442/5701 ms（约 −78%），客户端墙钟 37676 → 17465/17283 ms（约 −54%）；容器 `docker run` 到 MySQL 就绪段约 2.4s，卷复制与 marker 校验计入 `startContainerMs`。CLONE 仍走共享命名卷直写主路径，实测 RH-0005/RH-0009 同量级无回归；CLONE→warm LOGICAL 降级由 RH-0010（`CLONE_STAGE_NOT_MOUNTED`）验证。模板镜像 ID/口令哈希不匹配会自动重建，warm 准备失败会清理候选卷并回退冷启；完整指纹、风险与保护措施见 [`e2e-evidence/vs6-warm/PAIRED-BENCHMARK.md`](e2e-evidence/vs6-warm/PAIRED-BENCHMARK.md)。
 - MDL/长事务实测场景与 VS-2 批次证据见 `e2e-evidence/run-a…run-i` 与 `e2e-evidence/app-log-excerpt.txt`。
 
 ---
 
-## 5. VS-4 报告页前端（Vue 3 + TypeScript + Vite）
+## 5. Vue 双入口前端（VS-4 报告页，VS-5 入口页替换，VS-6 演示修正）
 
-VS-4 用 Vue 3 + TypeScript + Vite 重建了 `/runs/{runCode}` 主报告页，替换 VS-1 时期仅作证据展示的原生报告视图。图表全部为自绘内联 SVG（无图表库、无组件库），视觉与交互基线（色板/字体阶梯/间距/圆角阴影/动效曲线/诚实状态表达）见 [`docs/design-system.md`](docs/design-system.md)；可复用的项目级设计技能沉淀在工作区 `.trae/skills/rehearsal-frontend-design/SKILL.md`（位于 rehearsal git 仓库之外，供本工作区后续会话直接调用）。
+`/runs/{runCode}` 主报告页与 `/` 提交入口均已重建为 Vue 3 + TypeScript + Vite 双入口 MPA；VS-1 时期的原生 `index.html`、`app.js`、`styles.css` 已被 Vite 入口与 Vue 组件取代，不再保留在 `src/main/resources/static/`。图表全部为自绘内联 SVG（无图表库、无组件库），视觉与交互基线（色板/字体阶梯/间距/圆角阴影/动效曲线/诚实状态表达）见 [`docs/design-system.md`](docs/design-system.md)；可复用的项目级设计技能沉淀在工作区 `.trae/skills/rehearsal-frontend-design/SKILL.md`（位于 rehearsal git 仓库之外，供本工作区后续会话直接调用）。
 
-范围边界：VS-1 原生首页 `src/main/resources/static/index.html` + `app.js` + `styles.css` 原样保留，仍承担 `/` 的粘贴提交、解析预览与最近运行列表；后端 `/api/**` 契约不变。唯一的 Java 改动是 `WebConfig` 把 `/runs/{runCode}` 的 forward 目标从 `/index.html` 改为 `/report.html`。
+当前入口边界：`frontend/index.html` 引导 `/` 的 `EntryView.vue`，`frontend/report.html` 引导 `/runs/{runCode}` 的 `ReportView.vue`；两个 HTML 共用 `src/main.ts` 与同一个 vue-router 实例。后端 `/api/**` 契约不变；`WebConfig` 仍把 `/runs/{runCode}` 的浏览器直达/硬刷新 forward 到 `/report.html`。
 
 ### 5.1 本地开发
 
@@ -176,7 +177,7 @@ npm.cmd run dev        # http://localhost:5173
 ```
 
 - dev server 把 `/api` 代理到 `http://localhost:18080`；完整联调需另开终端在 `rehearsal/` 跑 `mvn -o spring-boot:run`。
-- dev 下访问 <http://localhost:5173/> 会重写到报告应用并默认打开 `RH-20261217-0020?fixture=1`。`?fixture=1` 强制使用 `public/fixtures/RH-20261217-0020-view.json`——取自 [`e2e-evidence/run-j-view.json`](e2e-evidence/run-j-view.json) 的真实 `GET /api/runs/RH-20261217-0020` 快照（含 VS-3 QPS/MDL 秒级证据），完全离线，不请求后端。
+- dev 下访问 <http://localhost:5173/> 打开 Vue 提交入口；访问 `/runs/RH-20261217-0020?fixture=1` 可强制使用 `public/fixtures/RH-20261217-0020-view.json`——取自 [`e2e-evidence/run-j-view.json`](e2e-evidence/run-j-view.json) 的真实 `GET /api/runs/RH-20261217-0020` 快照（含 VS-3 QPS/MDL 秒级证据），完全离线，不请求后端。Vite 中间件只把 `/runs/*` 重写到 `report.html`，`/` 保持入口页。
 - 不带 `fixture` 时走真实接口 `GET /api/runs/{runCode}`；仅 dev 模式下网络错误或 5xx 才回退 fixture（404 不回退，避免把「run 不存在」伪装成数据）；生产构建不包含任何 fixture 自动回退逻辑。
 
 ### 5.2 构建与产物回灌
@@ -185,10 +186,10 @@ npm.cmd run dev        # http://localhost:5173
 npm.cmd run build      # 先 vue-tsc -b 类型检查，再 vite build
 ```
 
-- 产物直接写入 `../src/main/resources/static/`：入口 `report.html`、`report-assets/`（带内容 hash 的 JS/CSS/woff2 字体）、`fixtures/`（从 `frontend/public/fixtures/` 拷贝）。
-- `vite.config.ts` 设置 `emptyOutDir: false`，构建不会删除同目录 VS-1 的 `index.html` / `app.js` / `styles.css`。多次构建后 `report-assets/` 里会留下旧 hash 的 `report-*.js/css` 与字体文件，确认 `report.html` 只引用新 hash 后可手工清理旧文件；提交前应保持目录只含当前引用的资源。
-- Maven 未集成 node 插件：`static/` 下的构建产物已纳入 git，clone 后直接 `mvn -o spring-boot:run` 或 `mvn -o package` 即可访问新报告页；只有修改了 `frontend/src/` 才需要本机 Node 20+ 与 npm 重新执行上面的 build。
-- 生产路由：`/runs/{runCode}` 由 `WebConfig` forward 到 `/report.html`（History 路由，支持硬刷新与直接访问）；`/` 仍是 VS-1 原生首页，不受影响。
+- 产物直接写入 `../src/main/resources/static/`：双入口 `index.html`、`report.html`，公共哈希资源目录 `report-assets/`（带内容 hash 的 JS/CSS/woff2 字体），以及 `fixtures/`（从 `frontend/public/fixtures/` 拷贝）。
+- `vite.config.ts` 设置 `emptyOutDir: false`，构建不会清空 `static/` 下纳入版本管理的其他文件；它不会保留已经从源码入口移除的 VS-1 `app.js` / `styles.css`。多次构建后 `report-assets/` 里可能留下旧 hash 的 JS/CSS 与字体文件，确认两个 HTML/CSS 均无引用后可手工清理；提交前应保持目录只含当前引用资源与明确保留的兼容文件。
+- Maven 未集成 node 插件：`static/` 下的构建产物已纳入 git，clone 后直接 `mvn -o spring-boot:run` 或 `mvn -o package` 即可访问 Vue 入口与报告页；只有修改了 `frontend/` 下源码或入口 HTML 才需要本机 Node 20+ 与 npm 重新执行上面的 build。
+- 生产路由：`/` 直接由 `static/index.html` 引导 `EntryView.vue`；`/runs/{runCode}` 由 `WebConfig` forward 到 `/report.html`（History 路由，支持硬刷新与直接访问）。
 
 ### 5.3 前端验证基线（RH-20261217-0020 真实快照）
 

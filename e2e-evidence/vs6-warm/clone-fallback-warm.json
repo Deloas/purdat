@@ -1,0 +1,88 @@
+{
+  "label": "clone-to-warm-logical",
+  "requestedMethod": "CLONE",
+  "runCode": "RH-20261218-0010",
+  "terminalStatus": "SUCCEEDED",
+  "clientWallToTerminalMs": 18575,
+  "dbDurationMs": 17593,
+  "currentStageAtEnd": "生成报告",
+  "errorCode": null,
+  "errorMessage": null,
+  "clone": {
+    "mode": "FULL",
+    "rowsCloned": 100000,
+    "dataBytes": 8929280,
+    "indexBytes": 5816320,
+    "tableToPoolRatio": 0.0274658203125,
+    "durationMs": 11829,
+    "verify": {
+      "countMatch": true,
+      "checksumMatch": true
+    },
+    "startContainerMs": 5552,
+    "logicalCloneMs": 6061,
+    "verifyMs": 216,
+    "requestedMethod": "CLONE",
+    "actualMethod": "LOGICAL",
+    "fallbackReason": "CLONE 主路径失败[CLONE_STAGE_NOT_MOUNTED] donor slice-src 内不存在共享克隆卷挂载点 /clone-target-missing；请用更新后的 scripts/setup-source.ps1 重建 slice-src（需 -v <stageVolume>:/clone-target-missing），或接受本次自动降级 LOGICAL；已按 app.clone.logical-fallback=true 降级 LOGICAL",
+    "physicalCloneMs": null,
+    "physicalCloneBytes": null,
+    "datadirPrepareMs": null
+  },
+  "environment": {
+    "mysqlVersion": "8.0.46",
+    "versionComment": "MySQL Community Server - GPL",
+    "bufferPoolBytes": 536870912,
+    "flushMethod": "fsync",
+    "ioCapacity": 200,
+    "changeBuffering": "all",
+    "disk": "docker-desktop/WSL2 overlayfs, 未独立标定",
+    "cloneMethod": "LOGICAL",
+    "fingerprintComplete": true,
+    "missingFields": []
+  },
+  "stageTrack": [
+    {
+      "code": "START_CONTAINER",
+      "label": "起临时实例（LOGICAL）",
+      "status": "OK",
+      "durationMs": 5552
+    },
+    {
+      "code": "LOGICAL_CLONE",
+      "label": "逻辑克隆 100000 行",
+      "status": "OK",
+      "durationMs": 6061
+    },
+    {
+      "code": "VERIFY",
+      "label": "ANALYZE + 校验（COUNT/CHECKSUM）",
+      "status": "OK",
+      "durationMs": 216
+    },
+    {
+      "code": "EXECUTE",
+      "label": "顺序执行 3 条",
+      "status": "OK",
+      "durationMs": 4449
+    },
+    {
+      "code": "AGGREGATE",
+      "label": "生成报告",
+      "status": "OK",
+      "durationMs": 19
+    }
+  ],
+  "targetAtSubmit": {
+    "name": "local-docker-80",
+    "mysqlVersion": "8.0.46",
+    "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+    "reachable": true
+  },
+  "dockerHost": {
+    "dockerVersion": "29.9.2",
+    "storageDriver": "overlayfs",
+    "dockerRootDir": "/var/lib/docker",
+    "collectedAt": "2026-12-18 11:31:11"
+  }
+}

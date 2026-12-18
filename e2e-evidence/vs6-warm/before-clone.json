@@ -1,0 +1,94 @@
+{
+  "label": "before-clone",
+  "requestedMethod": "CLONE",
+  "runCode": "RH-20261218-0005",
+  "terminalStatus": "SUCCEEDED",
+  "clientWallToTerminalMs": 10223,
+  "dbDurationMs": 9330,
+  "currentStageAtEnd": "生成报告",
+  "errorCode": null,
+  "errorMessage": null,
+  "clone": {
+    "mode": "FULL",
+    "rowsCloned": 100000,
+    "dataBytes": 8929280,
+    "indexBytes": 5816320,
+    "tableToPoolRatio": 0.0274658203125,
+    "durationMs": 4160,
+    "verify": {
+      "countMatch": true,
+      "checksumMatch": true
+    },
+    "startContainerMs": 2994,
+    "logicalCloneMs": 0,
+    "verifyMs": 181,
+    "requestedMethod": "CLONE",
+    "actualMethod": "CLONE",
+    "fallbackReason": null,
+    "physicalCloneMs": 689,
+    "physicalCloneBytes": 128315671,
+    "datadirPrepareMs": 296
+  },
+  "environment": {
+    "mysqlVersion": "8.0.46",
+    "versionComment": "MySQL Community Server - GPL",
+    "bufferPoolBytes": 536870912,
+    "flushMethod": "fsync",
+    "ioCapacity": 200,
+    "changeBuffering": "all",
+    "disk": "docker-desktop/WSL2 overlayfs, 未独立标定",
+    "cloneMethod": "CLONE",
+    "fingerprintComplete": true,
+    "missingFields": []
+  },
+  "stageTrack": [
+    {
+      "code": "START_CONTAINER",
+      "label": "起临时实例（CLONE）",
+      "status": "OK",
+      "durationMs": 2994
+    },
+    {
+      "code": "PHYSICAL_CLONE",
+      "label": "CLONE LOCAL 物理克隆（128315671 B，含固定税）",
+      "status": "OK",
+      "durationMs": 689
+    },
+    {
+      "code": "DATADIR_PREPARE",
+      "label": "清 auto.cnf/pid/sock（共享卷直写，无宿主中转）",
+      "status": "OK",
+      "durationMs": 296
+    },
+    {
+      "code": "VERIFY",
+      "label": "ANALYZE + 校验（COUNT/CHECKSUM）",
+      "status": "OK",
+      "durationMs": 181
+    },
+    {
+      "code": "EXECUTE",
+      "label": "顺序执行 3 条",
+      "status": "OK",
+      "durationMs": 3387
+    },
+    {
+      "code": "AGGREGATE",
+      "label": "生成报告",
+      "status": "OK",
+      "durationMs": 0
+    }
+  ],
+  "targetAtSubmit": {
+    "name": "local-docker-80",
+    "mysqlVersion": "8.0.46",
+    "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+    "reachable": true
+  },
+  "dockerHost": {
+    "dockerVersion": "29.9.2",
+    "storageDriver": "overlayfs",
+    "dockerRootDir": "/var/lib/docker",
+    "collectedAt": "2026-12-18 11:11:53"
+  }
+}

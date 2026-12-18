@@ -456,7 +456,7 @@ onBeforeUnmount(stopPolling)
             <p class="section-aside">阶段耗时来自编排器 stageTrack；条长按各段相对最大值编码，顶部堆叠条按总耗时占比。</p>
           </div>
 
-          <StageTrack :items="stageItems">
+          <StageTrack :items="stageItems" :load-seconds="timeScope?.loadS ?? null">
             <div v-if="timeScope" class="callout callout--note" style="margin-top: 26px">
               <Icon name="info" />
               <div>

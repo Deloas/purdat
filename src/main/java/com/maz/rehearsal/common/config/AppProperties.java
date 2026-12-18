@@ -25,7 +25,10 @@ public record AppProperties(
                         boolean logicalFallback,       // CLONE 失败后是否自动降级逻辑克隆
                         String sourceContainer,        // donor 容器名（CLONE LOCAL 在其内执行）
                         String donorCloneBase,         // donor 内共享克隆卷挂载点（默认 /clone-target）
-                        String stageVolume) {          // 共享克隆命名卷（挂到 donor:donorCloneBase）
+                        String stageVolume,            // 共享克隆命名卷（挂到 donor:donorCloneBase）
+                        // VS-6：LOGICAL 冷启税治理——预初始化干净 datadir 模板，run 时卷内复制
+                        boolean warmDatadirEnabled,    // app.clone.warm-datadir-enabled（默认 true）
+                        String warmVolume) {           // 预热模板命名卷（默认 rh-warm-datadir）
     }
 
     public record Execution(int lockWaitTimeoutS, int hardTimeoutS,

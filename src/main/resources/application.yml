@@ -47,6 +47,10 @@ app:
     # 一次性实例把同一卷挂到 /var/lib/mysql，并以卷内副本子目录作为 --datadir。
     donor-clone-base: /clone-target
     stage-volume: slice-clone-stage
+    # VS-6：LOGICAL 兜底路径的预热 datadir 模板（一次性干净系统库；首次使用自动构建，
+    # 也可先跑 scripts/setup-warm-datadir.ps1 预建）。CLONE 主路径不使用该模板。
+    warm-datadir-enabled: ${WARM_DATADIR_ENABLED:true}
+    warm-volume: ${WARM_VOLUME:rh-warm-datadir}
   execution:
     lock-wait-timeout-s: 5    # 预演会话刻意短，快速失败
     hard-timeout-s: 900

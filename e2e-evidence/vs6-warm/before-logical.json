@@ -1,0 +1,88 @@
+{
+  "label": "before-logical-cold",
+  "requestedMethod": "LOGICAL",
+  "runCode": "RH-20261218-0004",
+  "terminalStatus": "SUCCEEDED",
+  "clientWallToTerminalMs": 37676,
+  "dbDurationMs": 36626,
+  "currentStageAtEnd": "生成报告",
+  "errorCode": null,
+  "errorMessage": null,
+  "clone": {
+    "mode": "FULL",
+    "rowsCloned": 100000,
+    "dataBytes": 8929280,
+    "indexBytes": 5816320,
+    "tableToPoolRatio": 0.0274658203125,
+    "durationMs": 31910,
+    "verify": {
+      "countMatch": true,
+      "checksumMatch": true
+    },
+    "startContainerMs": 25734,
+    "logicalCloneMs": 5935,
+    "verifyMs": 241,
+    "requestedMethod": "LOGICAL",
+    "actualMethod": "LOGICAL",
+    "fallbackReason": null,
+    "physicalCloneMs": null,
+    "physicalCloneBytes": null,
+    "datadirPrepareMs": null
+  },
+  "environment": {
+    "mysqlVersion": "8.0.46",
+    "versionComment": "MySQL Community Server - GPL",
+    "bufferPoolBytes": 536870912,
+    "flushMethod": "fsync",
+    "ioCapacity": 200,
+    "changeBuffering": "all",
+    "disk": "docker-desktop/WSL2 overlayfs, 未独立标定",
+    "cloneMethod": "LOGICAL",
+    "fingerprintComplete": true,
+    "missingFields": []
+  },
+  "stageTrack": [
+    {
+      "code": "START_CONTAINER",
+      "label": "起临时实例（LOGICAL）",
+      "status": "OK",
+      "durationMs": 25734
+    },
+    {
+      "code": "LOGICAL_CLONE",
+      "label": "逻辑克隆 100000 行",
+      "status": "OK",
+      "durationMs": 5935
+    },
+    {
+      "code": "VERIFY",
+      "label": "ANALYZE + 校验（COUNT/CHECKSUM）",
+      "status": "OK",
+      "durationMs": 241
+    },
+    {
+      "code": "EXECUTE",
+      "label": "顺序执行 3 条",
+      "status": "OK",
+      "durationMs": 4439
+    },
+    {
+      "code": "AGGREGATE",
+      "label": "生成报告",
+      "status": "OK",
+      "durationMs": 20
+    }
+  ],
+  "targetAtSubmit": {
+    "name": "local-docker-80",
+    "mysqlVersion": "8.0.46",
+    "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+    "reachable": true
+  },
+  "dockerHost": {
+    "dockerVersion": "29.9.2",
+    "storageDriver": "overlayfs",
+    "dockerRootDir": "/var/lib/docker",
+    "collectedAt": "2026-12-18 11:11:27"
+  }
+}

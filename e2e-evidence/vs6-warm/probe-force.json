@@ -1,0 +1,367 @@
+{
+  "runCode": "RH-20261218-0011",
+  "status": "SUCCEEDED",
+  "currentStage": "生成报告",
+  "queuedReason": null,
+  "stageTrack": [
+    {
+      "code": "START_CONTAINER",
+      "label": "起临时实例（CLONE）",
+      "status": "OK",
+      "durationMs": 3024
+    },
+    {
+      "code": "PHYSICAL_CLONE",
+      "label": "CLONE LOCAL 物理克隆（128315671 B，含固定税）",
+      "status": "OK",
+      "durationMs": 710
+    },
+    {
+      "code": "DATADIR_PREPARE",
+      "label": "清 auto.cnf/pid/sock（共享卷直写，无宿主中转）",
+      "status": "OK",
+      "durationMs": 287
+    },
+    {
+      "code": "VERIFY",
+      "label": "ANALYZE + 校验（COUNT/CHECKSUM）",
+      "status": "OK",
+      "durationMs": 167
+    },
+    {
+      "code": "EXECUTE",
+      "label": "顺序执行 2 条",
+      "status": "OK",
+      "durationMs": 13544
+    },
+    {
+      "code": "AGGREGATE",
+      "label": "生成报告",
+      "status": "OK",
+      "durationMs": 7
+    }
+  ],
+  "report": {
+    "schemaVersion": "0.1",
+    "runCode": "RH-20261218-0011",
+    "status": "SUCCEEDED",
+    "conclusionLevel": "MEASURED",
+    "verdictStatus": "AVAILABLE",
+    "createdAt": "2026-12-18T03:38:23.276",
+    "changeSet": {
+      "sourceType": "PASTE",
+      "sourceRef": "paste",
+      "targetRef": "local-docker-80",
+      "statementCount": 2,
+      "declaredSchemaHash": null,
+      "baselineSchemaHash": "2cee380c0945abb5360199963ec930c0fa21fe1e8e998326a2c283851cd0eb79",
+      "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+      "seed": 42
+    },
+    "environment": {
+      "mysqlVersion": "8.0.46",
+      "versionComment": "MySQL Community Server - GPL",
+      "bufferPoolBytes": 536870912,
+      "flushMethod": "fsync",
+      "ioCapacity": 200,
+      "changeBuffering": "all",
+      "disk": "docker-desktop/WSL2 overlayfs, 未独立标定",
+      "cloneMethod": "CLONE",
+      "fingerprintComplete": true,
+      "missingFields": []
+    },
+    "clone": {
+      "mode": "FULL",
+      "rowsCloned": 100000,
+      "dataBytes": 8929280,
+      "indexBytes": 5816320,
+      "tableToPoolRatio": 0.0274658203125,
+      "durationMs": 4188,
+      "verify": {
+        "countMatch": true,
+        "checksumMatch": true
+      },
+      "startContainerMs": 3024,
+      "logicalCloneMs": 0,
+      "verifyMs": 167,
+      "requestedMethod": "CLONE",
+      "actualMethod": "CLONE",
+      "fallbackReason": null,
+      "physicalCloneMs": 710,
+      "physicalCloneBytes": 128315671,
+      "datadirPrepareMs": 287
+    },
+    "drift": {
+      "detected": false,
+      "note": "未提供声明基线 hash，跳过漂移比对"
+    },
+    "load": {
+      "source": "NONE",
+      "concurrency": null,
+      "mix": null
+    },
+    "batch": {
+      "stopOnFailure": true,
+      "total": 2,
+      "applied": 2,
+      "failedSeq": null,
+      "skipped": 0,
+      "halfApplied": false,
+      "warning": null
+    },
+    "statements": [
+      {
+        "seq": 1,
+        "rawSql": "ALTER TABLE orders ADD COLUMN channel VARCHAR(32) NOT NULL DEFAULT 'web'",
+        "object": {
+          "schema": null,
+          "name": "orders"
+        },
+        "ddlType": "ALTER_ADD_COLUMN",
+        "parse": {
+          "status": "OK",
+          "parser": "REGEX+JSQLPARSER",
+          "issues": []
+        },
+        "execution": {
+          "status": "APPLIED",
+          "elapsedClientMs": 78,
+          "errno": null,
+          "sqlstate": null,
+          "errorMessageRaw": null,
+          "lockWaitTimeoutS": 5
+        },
+        "reconstruction": {
+          "rebuilt": "NO",
+          "actualAlgorithm": "INSTANT",
+          "judgementStatus": "AVAILABLE",
+          "unavailableReasons": [],
+          "tableId": {
+            "before": "1071",
+            "after": "1071",
+            "aggregatedPartitions": false
+          },
+          "stageEvents": [
+            "stage/sql/altering table",
+            "stage/sql/committing alter table to storage engine"
+          ],
+          "probe": {
+            "instant": {
+              "supported": true,
+              "errno": null,
+              "message": null
+            },
+            "inplaceLockNone": {
+              "supported": true,
+              "errno": null,
+              "message": null
+            },
+            "copy": {
+              "supported": true,
+              "errno": null,
+              "message": null
+            }
+          }
+        },
+        "lock": {
+          "blockedMs": null,
+          "mdlPeakQueue": null,
+          "mdlCurveRef": null
+        },
+        "performance": {
+          "qpsAvg": null,
+          "qpsMin": null,
+          "p50Ms": null,
+          "p99Ms": null
+        },
+        "binlog": {
+          "ddlSelfBytes": 237,
+          "concurrentDmlBytes": null,
+          "positionBefore": "binlog.000001:4041",
+          "positionAfter": "binlog.000001:4278"
+        },
+        "reversibility": {
+          "clazz": "REVERSIBLE_METADATA",
+          "reversible": true,
+          "truncatedRowsEstimate": null,
+          "truncationProbeSql": null,
+          "warnings": []
+        },
+        "staticPrecheck": {
+          "expectedAlgorithm": "INSTANT",
+          "ruleVersion": "mvp-0.1",
+          "matchObserved": true
+        }
+      },
+      {
+        "seq": 2,
+        "rawSql": "ALTER TABLE orders FORCE",
+        "object": {
+          "schema": null,
+          "name": "orders"
+        },
+        "ddlType": "ALTER_OTHER",
+        "parse": {
+          "status": "OK",
+          "parser": "REGEX+JSQLPARSER",
+          "issues": []
+        },
+        "execution": {
+          "status": "APPLIED",
+          "elapsedClientMs": 9493,
+          "errno": null,
+          "sqlstate": null,
+          "errorMessageRaw": null,
+          "lockWaitTimeoutS": 5
+        },
+        "reconstruction": {
+          "rebuilt": "YES",
+          "actualAlgorithm": "INPLACE_REBUILD",
+          "judgementStatus": "AVAILABLE",
+          "unavailableReasons": [],
+          "tableId": {
+            "before": "1071",
+            "after": "1084",
+            "aggregatedPartitions": false
+          },
+          "stageEvents": [
+            "stage/sql/altering table",
+            "stage/innodb/alter table (read PK and internal sort)",
+            "stage/innodb/alter table (read PK and internal sort)",
+            "stage/innodb/alter table (read PK and internal sort)",
+            "stage/innodb/alter table (read PK and internal sort)",
+            "stage/innodb/alter table (merge sort)",
+            "stage/innodb/alter table (merge sort)",
+            "stage/innodb/alter table (merge sort)",
+            "stage/innodb/alter table (insert)",
+            "stage/innodb/alter table (end)",
+            "stage/innodb/alter table (read PK and internal sort)",
+            "stage/innodb/alter table (end)",
+            "stage/innodb/alter table (read PK and internal sort)",
+            "stage/innodb/alter table (merge sort)",
+            "stage/innodb/alter table (insert)",
+            "stage/innodb/alter table (end)",
+            "stage/innodb/alter table (read PK and internal sort)",
+            "stage/innodb/alter table (merge sort)",
+            "stage/innodb/alter table (insert)",
+            "stage/innodb/alter table (end)",
+            "stage/innodb/alter table (read PK and internal sort)",
+            "stage/innodb/alter table (merge sort)",
+            "stage/innodb/alter table (insert)",
+            "stage/innodb/alter table (end)",
+            "stage/innodb/alter table (end)",
+            "stage/innodb/alter table (end)",
+            "stage/innodb/alter table (end)",
+            "stage/innodb/alter table (log apply table)",
+            "stage/sql/committing alter table to storage engine",
+            "stage/innodb/alter table (end)",
+            "stage/innodb/alter table (log apply table)"
+          ],
+          "probe": {
+            "instant": {
+              "supported": false,
+              "errno": 1845,
+              "message": "ALGORITHM=INSTANT is not supported for this operation. Try ALGORITHM=COPY/INPLACE."
+            },
+            "inplaceLockNone": {
+              "supported": true,
+              "errno": null,
+              "message": null
+            },
+            "copy": {
+              "supported": true,
+              "errno": null,
+              "message": null
+            }
+          }
+        },
+        "lock": {
+          "blockedMs": null,
+          "mdlPeakQueue": null,
+          "mdlCurveRef": null
+        },
+        "performance": {
+          "qpsAvg": null,
+          "qpsMin": null,
+          "p50Ms": null,
+          "p99Ms": null
+        },
+        "binlog": {
+          "ddlSelfBytes": 189,
+          "concurrentDmlBytes": null,
+          "positionBefore": "binlog.000001:7618",
+          "positionAfter": "binlog.000001:7807"
+        },
+        "reversibility": {
+          "clazz": "REVERSIBLE_REBUILD",
+          "reversible": true,
+          "truncatedRowsEstimate": null,
+          "truncationProbeSql": null,
+          "warnings": []
+        },
+        "staticPrecheck": {
+          "expectedAlgorithm": null,
+          "ruleVersion": "mvp-0.1",
+          "matchObserved": null
+        }
+      }
+    ],
+    "timeline": [],
+    "fingerprint": {
+      "sha256": "033407391b5f9ff845ee7a9367191de5a68da9ea9ee84e501bc259097e879585",
+      "reproduceCommand": "rehearse --run RH-20261218-0011 --seed 42"
+    },
+    "markdown": "# 数据库变更预演报告 RH-20261218-0011\n\n- 编排状态：**SUCCEEDED**　结论级别：**MEASURED**　判决可用性：**AVAILABLE**\n- 生成时间：2026-12-18T03:38:23.276\n\n## 批次结论\n\n> 全部 2 条语句在克隆实例执行成功。\n\n总计 2 · 已生效 2 · 失败 #- · 跳过 0\n\n## 环境与指纹\n\n| 项 | 值 |\n|---|---|\n| MySQL | 8.0.46 MySQL Community Server - GPL |\n| cloneMethod | CLONE |\n| bufferPool | 536870912 B |\n| flushMethod / ioCapacity / changeBuffering | fsync / 200 / all |\n| disk | docker-desktop/WSL2 overlayfs, 未独立标定 |\n| sql_mode | `ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION` |\n| seed | 42 |\n| baseline hash | `2cee380c0945abb5360199963ec930c0fa21fe1e8e998326a2c283851cd0eb79` |\n\n## 克隆\n\n- 克隆模式：请求 **CLONE** → 实际 **CLONE**\n- 行数：100000；落地 data/index：8929280 / 5816320 B；tableToPoolRatio=0.0275\n- 耗时：总 4188 ms（起实例 3024 / CLONE LOCAL 710 ms / 克隆体积 128315671 B（含 110-190MB 固定税，不含 binlog/redo） / 副本清理(auto.cnf/pid/sock) 287 ms / 校验 167）\n- 校验：countMatch=true，checksumMatch=true\n\n## 执行前长事务预检（innodb_trx）\n\n- 状态：**CLEAN**；阈值 3 s；命中=false；DDL 阻断=false；演练夹具=false\n- 警告：innodb_trx 无持续 >= 3s 的事务\n\n## 语句判决\n\n### #1 APPLIED\n\n```sql\nALTER TABLE orders ADD COLUMN channel VARCHAR(32) NOT NULL DEFAULT 'web'\n```\n\n- 执行：APPLIED，客户端耗时 78 ms\n- 重建判定：**rebuilt=NO**，actualAlgorithm=INSTANT，judgementStatus=AVAILABLE\n- TABLE_ID：before=1071 / after=1071 / aggregatedPartitions=false\n- stage：stage/sql/altering table → stage/sql/committing alter table to storage engine\n- binlog DDL 自身：237 B（binlog.000001:4041 → binlog.000001:4278）\n- 可逆性：REVERSIBLE_METADATA，reversible=true\n\n### #2 APPLIED\n\n```sql\nALTER TABLE orders FORCE\n```\n\n- 执行：APPLIED，客户端耗时 9493 ms\n- 重建判定：**rebuilt=YES**，actualAlgorithm=INPLACE_REBUILD，judgementStatus=AVAILABLE\n- TABLE_ID：before=1071 / after=1084 / aggregatedPartitions=false\n- stage：stage/sql/altering table → stage/innodb/alter table (read PK and internal sort) → stage/innodb/alter table (read PK and internal sort) → stage/innodb/alter table (read PK and internal sort) → stage/innodb/alter table (read PK and internal sort) → stage/innodb/alter table (merge sort) → stage/innodb/alter table (merge sort) → stage/innodb/alter table (merge sort) → stage/innodb/alter table (insert) → stage/innodb/alter table (end) → stage/innodb/alter table (read PK and internal sort) → stage/innodb/alter table (end) → stage/innodb/alter table (read PK and internal sort) → stage/innodb/alter table (merge sort) → stage/innodb/alter table (insert) → stage/innodb/alter table (end) → stage/innodb/alter table (read PK and internal sort) → stage/innodb/alter table (merge sort) → stage/innodb/alter table (insert) → stage/innodb/alter table (end) → stage/innodb/alter table (read PK and internal sort) → stage/innodb/alter table (merge sort) → stage/innodb/alter table (insert) → stage/innodb/alter table (end) → stage/innodb/alter table (end) → stage/innodb/alter table (end) → stage/innodb/alter table (end) → stage/innodb/alter table (log apply table) → stage/sql/committing alter table to storage engine → stage/innodb/alter table (end) → stage/innodb/alter table (log apply table)\n- binlog DDL 自身：189 B（binlog.000001:7618 → binlog.000001:7807）\n- 可逆性：REVERSIBLE_REBUILD，reversible=true\n\n## 复现与指纹\n\n- fingerprint sha256：`033407391b5f9ff845ee7a9367191de5a68da9ea9ee84e501bc259097e879585`\n- 复现命令：`rehearse --run RH-20261218-0011 --seed 42`\n",
+    "stageTrack": [
+      {
+        "code": "START_CONTAINER",
+        "label": "起临时实例（CLONE）",
+        "status": "OK",
+        "durationMs": 3024
+      },
+      {
+        "code": "PHYSICAL_CLONE",
+        "label": "CLONE LOCAL 物理克隆（128315671 B，含固定税）",
+        "status": "OK",
+        "durationMs": 710
+      },
+      {
+        "code": "DATADIR_PREPARE",
+        "label": "清 auto.cnf/pid/sock（共享卷直写，无宿主中转）",
+        "status": "OK",
+        "durationMs": 287
+      },
+      {
+        "code": "VERIFY",
+        "label": "ANALYZE + 校验（COUNT/CHECKSUM）",
+        "status": "OK",
+        "durationMs": 167
+      },
+      {
+        "code": "EXECUTE",
+        "label": "顺序执行 2 条",
+        "status": "OK",
+        "durationMs": 13544
+      },
+      {
+        "code": "AGGREGATE",
+        "label": "生成报告",
+        "status": "OK",
+        "durationMs": 7
+      }
+    ],
+    "longTransactionPrecheck": {
+      "status": "CLEAN",
+      "thresholdSeconds": 3,
+      "hit": false,
+      "ddlBlocked": false,
+      "scenarioInduced": false,
+      "warning": "innodb_trx 无持续 >= 3s 的事务",
+      "transactions": []
+    },
+    "mdlScenario": null,
+    "workloadImpact": null
+  },
+  "errorCode": null,
+  "errorMessage": null
+}

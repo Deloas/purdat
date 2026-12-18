@@ -1,0 +1,96 @@
+[
+  {
+    "shot": "01-entry",
+    "atSec": 3.81,
+    "note": "入口页加载，目标实例 REACHABLE"
+  },
+  {
+    "shot": "02-paste-parse",
+    "atSec": 9.21,
+    "note": "解析为 2 条，表 ['orders']"
+  },
+  {
+    "shot": "03-target-clone",
+    "atSec": 15.69,
+    "note": "克隆方式选中值=（空串=跟随服务端默认 CLONE）"
+  },
+  {
+    "shot": "04-advanced",
+    "atSec": 21.63,
+    "note": "展开高级参数并填写标题"
+  },
+  {
+    "shot": "05-presubmit",
+    "atSec": 24.61,
+    "note": "提交前最后一帧"
+  },
+  {
+    "shot": "06-submitted",
+    "atSec": 26.21,
+    "note": "跳转运行页 RH-20261218-0013"
+  },
+  {
+    "shot": "07-running-early",
+    "atSec": 28.26,
+    "note": "运行早期阶段条"
+  },
+  {
+    "shot": "08-running-mid",
+    "atSec": 31.78,
+    "note": "运行中段（EXECUTE 窗口）"
+  },
+  {
+    "shot": "09-hero",
+    "atSec": 55.08,
+    "note": "报告 hero 与批次结论"
+  },
+  {
+    "shot": "10-conclusion",
+    "atSec": 63.23,
+    "note": "01 批次结论（halfApplied 警示）"
+  },
+  {
+    "shot": "11-track",
+    "atSec": 68.56,
+    "note": "02 阶段轨迹（真实 stageTrack 耗时）"
+  },
+  {
+    "shot": "12-impact-empty",
+    "atSec": 74.71,
+    "note": "03 负载影响：当前入口未启用 QPS/MDL 场景，画面为真实空态"
+  },
+  {
+    "shot": "13-stmt1",
+    "atSec": 79.67,
+    "note": "语句 #1：预期 INSTANT / 不重建 / TABLE_ID 不变"
+  },
+  {
+    "shot": "14-stmt2",
+    "atSec": 86.83,
+    "note": "语句 #2：FORCE 真实重建（INPLACE_REBUILD + TABLE_ID 变化 + stage 序列）"
+  },
+  {
+    "shot": "15-probes",
+    "atSec": 93.37,
+    "note": "ALGORITHM 探针阶梯证据"
+  },
+  {
+    "shot": "16-environment",
+    "atSec": 98.32,
+    "note": "04 环境指纹 / 克隆校验 / 报告指纹"
+  },
+  {
+    "shot": "17-markdown",
+    "atSec": 104.5,
+    "note": "复制 + 真实下载 RH-20261218-0013-report.md（3677 B）"
+  },
+  {
+    "shot": "18-recent",
+    "atSec": 110.34,
+    "note": "返回入口，最近运行首条为 RH-20261218-0013"
+  },
+  {
+    "shot": "__end__",
+    "atSec": 114.16
+  }
+]

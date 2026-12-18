@@ -249,7 +249,7 @@ CSS 变量定义在 `frontend/src/styles/tokens.css`，组件只允许引用 `va
 - **L2 主证据**：02 六段时间轴、03 掉点曲线与 scrubber、04 语句判决卡。允许保留仪器感表面（图表卡、深色 SQL/证物块、探测阶梯轨道），但时间轴与曲线必须分成两个独立小节，不互相抢音量。
 - **L3 附录**：05 环境指纹/克隆校验/报告产物，以及原因码、证据引用、sql_mode、口径脚注。用 `.appendix`（`background:var(--paper-sunken)` + 顶部 1px rule + 更大纵向 padding）通栏退后；内部网格用 `.dgrid--quiet`（无框/无底色/无格线），提示条用 `.callout--quiet`（透明底 + 左 2px 语义色条）或 `.callout--note`（无盒 + 左 2px `--rule-strong` 引导线）。**禁止把 L3 网格做成与 L1 同重量的并排卡片。**
 
-1. **顶栏**（56px，实色 `--paper` + 底部 1px rule）：左侧产品字标 `DB Rehearsal` + 小型 `证据报告 / EVIDENCE REPORT` 眉标；右侧 runCode（mono）+ 来源标记。左侧含「返回新建」链接 `/`（旧原生首页本轮保留）。
+1. **顶栏**（56px，实色 `--paper` + 底部 1px rule）：左侧产品字标 `DB Rehearsal` + 小型 `证据报告 / EVIDENCE REPORT` 眉标；右侧 runCode（mono）+ 来源标记。左侧含「返回新建」链接 `/`（VS-5 起为 Vue `EntryView` 提交入口）。
 2. **报告头（不对称 8/4）**：左：eyebrow `REHEARSAL REPORT · RH-20261217-0020`、h1（对象 + 动作的人话标题，如「`orders` 表 `FORCE` 重建」）、结论导语（`workloadImpact.conclusion` 原文）；右：状态组（编排 SUCCEEDED / 结论级别 MEASURED / 判决 AVAILABLE 三枚小胶囊）+ 生成时间（`Intl.DateTimeFormat('zh-CN', …)`）。
 3. **英雄指标行（L1）**：无框开放排版的 4 列 Rule Row：QPS 跌幅 `41.2%`（`.metric--drop`，`--fs-lead` 赭橙，全页唯一最大）、恢复 `11.9 s`（`.metric--recovery`，`--fs-lead-sub` 墨色）、谷底 `906.53 QPS` 与 DDL 等待 `25.97 s`（`.metric--support`，`--fs-support`）；每个带 `.t-label` 小标签与 `.t-note` 口径副文；组间仅一根竖发丝线。
 4. **粘性小节导航**（sticky top:56px，实色纸底 + 底边线）：结论 / 阶段轨道 / 性能曲线 / 语句与证据 / 环境指纹；scroll-spy 激活态；锚点 `scroll-margin-top:120px`。
@@ -285,7 +285,7 @@ CSS 变量定义在 `frontend/src/styles/tokens.css`，组件只允许引用 `va
 - 焦点：`:focus-visible { outline:2px solid var(--accent-line); outline-offset:2px; border-radius:var(--r-xs); }`；禁止无替代的 `outline:none`。sticky 导航不得遮挡锚点焦点（`scroll-margin-top`）。
 - 颜色对比：正文 ≥ 4.5:1，大数字/大标题 ≥ 3:1；状态不靠颜色 alone。
 - 图表：键盘可逐点浏览（range 或方向键）、有视觉隐藏数据表、SVG 有标题与描述；动画遵守 §4.3。
-- 表单（后续首页重建时）：label 关联、`name`/`autocomplete`/`spellcheck=false`（SQL 框）、错误 `aria-live`、不阻止粘贴。
+- 表单（VS-5 入口页已落地）：label 关联、`name`/`autocomplete`/`spellcheck=false`（SQL 框）、错误 `aria-live`、不阻止粘贴。
 - `prefers-reduced-motion` 之外，尊重 `prefers-contrast: more`：把 `--rule` 提升为 `--rule-strong`、虚线改实线趋势（后续迭代）。
 - 屏幕阅读器播报：复制结果、加载错误、Tab 切换后的图表摘要用 `aria-live="polite"`；高频 scrubber 读数不播报。
 
@@ -304,23 +304,26 @@ CSS 变量定义在 `frontend/src/styles/tokens.css`，组件只允许引用 `va
 
 ## 11. 工程与构建契约
 
-```
+```text
 rehearsal/
-  frontend/                 # 本设计体系的唯一前端工程
-    report.html             # Vite MPA 入口（产出 report.html）
-    vite.config.ts          # outDir=../src/main/resources/static，emptyOutDir:false
-    src/                    # main.ts / App.vue / router / views / components / styles / lib
+  frontend/                 # 本设计体系的唯一前端工程（VS-5 起为双入口 MPA）
+    index.html              # Vite 入口：/ → EntryView.vue
+    report.html             # Vite 入口：/runs/{runCode} → ReportView.vue
+    vite.config.ts          # 双 rollup input；outDir=../src/main/resources/static，emptyOutDir:false
+    src/                    # main.ts / App.vue / router / views(EntryView,ReportView) / components / styles / lib
     public/fixtures/        # RH-20261217-0020-view.json（e2e-evidence 真实响应副本）
   src/main/resources/static/
-    index.html app.js styles.css   # VS-1 原生首页（粘贴 + 最近运行），本轮保留不动
-    report.html report-assets/     # 由 frontend 构建生成（Vite 不清空旧文件）
+    index.html              # 由 frontend/index.html 构建生成的 Vue 提交入口
+    report.html             # 由 frontend/report.html 构建生成的 Vue 报告入口
+    report-assets/          # 双入口共享的 hash JS/CSS/字体（Vite 不清空 static 下其他文件）
+    fixtures/               # 从 frontend/public/fixtures 回灌
   docs/design-system.md     # 本文件
 ```
 
-- **API 契约不变**：`/api/runs/{runCode}` 等五个接口的路径/JSON 结构一字不改；前端只消费 `ApiDtos.RunViewResponse` 只读字段。
-- Spring `WebConfig` 唯一允许的后端改动：`/runs/{runCode}` 的 forward 目标由 `/index.html` 改为 `/report.html`（视图转发，非 API 契约）。
-- 开发：`cd rehearsal/frontend; npm install; npm run dev`（:5173，`/api` 代理到 :18080；dev 中间件把 `/runs/*` 重写到 `/report.html`）。后端未启动时访问 `http://localhost:5173/runs/RH-20261217-0020` 会自动回退 fixture 并显示快照条带；也可加 `?fixture=1` 强制。
-- 构建：`npm run build`（先 `vue-tsc -b` 类型检查再 vite build），产物直接写入 Spring static；随后 `mvn -o -DskipTests package` 打 jar。Maven 不集成 node 插件（避免后端构建强依赖 Node），构建顺序写进 README。
+- **API 契约不变**：`/api/runs/{runCode}` 等接口的路径/JSON 结构保持兼容；前端消费 `ApiDtos.RunViewResponse` 只读字段，并在 VS-5 后增加提交入口所需的目标、解析预览与最近运行接口。
+- Spring `WebConfig` 的视图转发：`/runs/{runCode}` forward 到 `/report.html`（History 路由直达/硬刷新支持，非 API 契约）；`/` 直接由构建后的 `index.html` 引导 Vue `EntryView`。
+- 开发：`cd rehearsal/frontend; npm install; npm run dev`（:5173，`/api` 代理到 :18080；dev 中间件把 `/runs/*` 重写到 `/report.html`，`/` 走 `index.html`）。后端未启动时访问 `http://localhost:5173/runs/RH-20261217-0020` 会自动回退 fixture 并显示快照条带；也可加 `?fixture=1` 强制。
+- 构建：`npm run build`（先 `vue-tsc -b` 类型检查再 vite build），双入口产物直接写入 Spring static；随后 `mvn -o -DskipTests package` 打 jar。Maven 不集成 node 插件（避免后端构建强依赖 Node），构建顺序写进 README。
 - 验证：`npm run build` 必须零 TS 错误；用浏览器实测键盘、焦点、缩放 200%、reduced-motion；用 `e2e-evidence/run-j-view.json` 作为视觉回归基准数据。
 - VS-4 视觉层级批次的证据脚本：`e2e-evidence/vs4-ui-review/evidence.py before|after`（同一脚本产出三视口截图、区域截图、交互/焦点/reduced-motion 截图、10–20s webm 录像与 `checks.json`，目标 after 16/16）；`make_compare.py` 生成改前/改后对照图；结论与遗留见 `e2e-evidence/vs4-ui-review/REVIEW.md`。注意 Chromium 会把 `transition-duration:0.01ms` 序列化为 `1e-05s`，断言两种写法都要接受。
 
