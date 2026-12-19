@@ -12,7 +12,9 @@ public record AppProperties(
         Execution execution,
         // QPS_IMPACT 场景的可插拔负载源默认参数（sysbench 为首个实现）
         Workload workload,
-        String benchLockName
+        String benchLockName,
+        // 硬崩溃残留（rh-run-*/rh-sb-*/rhbench-* 及一次性卷）的标签化孤儿回收
+        Reaper reaper
 ) {
     public record Target(String name, String host, int port, String user,
                          String password, String defaultSchema) {}
@@ -62,4 +64,15 @@ public record AppProperties(
             int recoveryConsecutive,       // 连续 N 个采样点达标才算恢复
             int prepareTimeoutS,           // sysbench prepare 容器硬超时
             int runTimeoutS) {}            // sysbench run 容器硬超时（应 ≥ durationS+余量）
+
+    /**
+     * 孤儿回收器配置（app.reaper）。
+     * 只回收带 com.maz.rehearsal.owner=purdat 标签、年龄超过 staleAfterMs
+     * 且归属 run 在本进程非运行态的资源；禁止按名字前缀删除。
+     */
+    public record Reaper(
+            boolean enabled,          // 默认 true，可由 ORPHAN_REAPER_ENABLED=false 关闭
+            long intervalMs,          // 周期扫描间隔（默认 5 分钟）
+            long staleAfterMs,        // 年龄阈值（默认 30 分钟）
+            boolean reapVolumes) {}   // 是否回收带标签的一次性卷（rh-run-data-* 等）
 }

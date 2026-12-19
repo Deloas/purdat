@@ -74,17 +74,39 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup-source.ps1
 
 > 仓内 `scripts/sql/` 已自带演示 schema 与灌数存储过程，clone 到任意机器均可独立完成初始化；脚本也兼容作者工作区中仓外的 `../experiments/exp3_*.sql` 布局作为回退。
 
-### 1.2 元数据库 rehearsal-meta（端口 13307，存 6 张表与报告快照）
+### 1.2 元数据库 rehearsal-meta（端口 13307，存 5 张表与报告快照）
 
 ```powershell
 docker run -d --name rehearsal-meta -p 13307:3306 -e MYSQL_ROOT_PASSWORD=meta mysql:8.0
 ```
 
-不需要手工建库建表：应用 JDBC URL 带 `createDatabaseIfNotExist=true`，首次启动自动创建 `rehearsal` 库，Flyway 自动执行 `src/main/resources/db/migration/V1__init.sql` 建好 6 张表：`change_order`、`change_statement`、`baseline_snapshot`、`rehearsal_run`、`statement_run`、`metric_sample`。
+不需要手工建库建表：应用 JDBC URL 带 `createDatabaseIfNotExist=true`，首次启动自动创建 `rehearsal` 库，Flyway 依次执行 `src/main/resources/db/migration/` 下的迁移：`V1__init.sql` 建立 `change_order`、`change_statement`、`baseline_snapshot`、`rehearsal_run`、`statement_run`、`metric_sample` 六张表；`V2__drop_metric_sample.sql` 删除从未接线、无任何读写方的死表 `metric_sample`（定性与「以后要加时序落库该怎么做」见 [决策记录](docs/decisions/2026-12-19-metric-sample-drop-and-orphan-reaper.md)），最终为 5 张表。报告曲线不依赖该表，实际时序是采样器内存点序列写入 `report_json.workloadImpact.series`。
 
-> 每次预演另外创建名为 `rh-run-<runCode 小写>` 的一次性容器（宿主端口自动分配），run 结束（含失败）在 finally 中销毁。同一时刻只允许一个计时 run：编排层用 MySQL 命名锁 `GET_LOCK('db_rehearsal_bench', 0)` 串行化。
+> 每次预演另外创建名为 `rh-run-<runCode 小写>` 的一次性容器（宿主端口自动分配），正常 run 结束（含失败）在 finally 中销毁；**进程被强杀/断电等 finally 不执行的场景由 §1.3 的孤儿回收器兜底**。同一时刻只允许一个计时 run：编排层用 MySQL 命名锁 `GET_LOCK('db_rehearsal_bench', 0)` 串行化。
 
 连接配置见 `src/main/resources/application.yml`（目标 `local-docker-80` → `localhost:13306/exp3`，元数据库 `localhost:13307/rehearsal`）。
+
+### 1.3 硬崩溃残留回收（孤儿回收器，默认开启）
+
+正常路径靠 finally 清理；但 JVM 被 `kill -9`、断电或 Docker Desktop 强退后，`rh-run-*` 容器、`rh-sb-*` sysbench 容器、`rhbench-*` 网络与 `rh-run-data-*` 一次性卷会残留。应用启动就绪后会异步扫一轮，之后**每 5 分钟**扫描一次（`OrphanReaper`）。
+
+安全边界（误删防护）：
+
+- 所有自建容器/网络/卷在创建时都打标签 `com.maz.rehearsal.owner=purdat`、`com.maz.rehearsal.run=<runCode>`、`com.maz.rehearsal.created_at=<ISO>`；回收**只认标签**，叠加「年龄 ≥ 30 分钟」且「归属 run 在本进程已不在运行」两个条件才删除；
+- **绝不按 `rh-run-`/`rh-sb-`/`rhbench-` 名字前缀删除，也不跑全局 `docker prune`**；`slice-src`、`rehearsal-meta`、`rh-warm-datadir`、`slice-clone-stage` 等 fixture 资源不带我们的标签，永远不会被选中；
+- 无标签、陌生 owner、缺 run、时间戳解析失败、年龄不足、run 仍在运行、存活判定异常——一律保留并打印 `KEEP` 理由；清单/inspect 失败按资源种类整体跳过（fail-closed）；
+- 每个候选资源的 id、名字、年龄、运行态与判定理由，以及 `deleted/kept/deleteFailed/scanErrors` 汇总都会写进应用日志（`[orphan-reaper]` 前缀），可审计。
+
+配置（`application.yml` 的 `app.reaper`，均可用环境变量覆盖）：
+
+| 键 | 环境变量 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `enabled` | `ORPHAN_REAPER_ENABLED` | `true` | 关闭后启动扫描与周期扫描都不执行，也不探测 docker |
+| `interval-ms` | `ORPHAN_REAPER_INTERVAL_MS` | `300000` | 周期扫描间隔（5 分钟，fixedDelay） |
+| `stale-after-ms` | `ORPHAN_REAPER_STALE_AFTER_MS` | `1800000` | 资源年龄阈值（30 分钟） |
+| `reap-volumes` | `ORPHAN_REAPER_REAP_VOLUMES` | `true` | 是否回收带标签的一次性卷 |
+
+> 升级本机制**之前**产生的历史残留没有标签，回收器不会碰；确认无运行中的工作后按 [决策记录 §二.5](docs/decisions/2026-12-19-metric-sample-drop-and-orphan-reaper.md) 人工 inspect 后逐条清理，不要用全局 prune。
 
 ---
 
@@ -106,7 +128,7 @@ mvn -o -DskipTests package
 java -jar target\db-rehearsal-0.1.0.jar
 ```
 
-单元测试（当前 **117 个**纯 JUnit 5 用例，`mvn -o test` 全绿：0 失败 / 0 错误 / 0 跳过；覆盖 AC-7 切分 fixture、H1 聚合、1845/1846 message 解析、探测 SQL、重建判决、binlog 增量、指纹稳定性、克隆路径/命名规则、CLONE→LOGICAL 路由降级编排、预热 datadir 构造适配、长事务预检与 MDL 结论、QPS 影响分析（跌幅/恢复用时/谷底）与 sysbench 输出解析）：
+单元测试（当前 **150 个**纯 JUnit 5 用例，`mvn -o test` 全绿：0 失败 / 0 错误 / 0 跳过；覆盖 AC-7 切分 fixture、H1 聚合、1845/1846 message 解析、探测 SQL、重建判决、binlog 增量、指纹稳定性、克隆路径/命名规则、CLONE→LOGICAL 路由降级编排、预热 datadir 构造适配、长事务预检与 MDL 结论、QPS 影响分析（跌幅/恢复用时/谷底）与 sysbench 输出解析，以及孤儿回收判定矩阵/编排/fail-closed、run 活性（含 repeat 子轮回溯）、docker inspect 解析与标签契约）：
 
 ```powershell
 mvn -o test
@@ -166,7 +188,7 @@ curl.exe -s http://localhost:18080/api/runs/<runCode>
   - `#2 FAILED`，`errno=1060`、`SQLSTATE=42S21`、逐字 message `Duplicate column name 'channel'`，`rebuilt=UNKNOWN`、`judgementStatus=UNAVAILABLE`、原因码 `DDL_FAILED`（不得显示「未重建」）。
   - `#3 SKIPPED`，`rebuilt=UNKNOWN`、原因 `SKIPPED_NO_EVIDENCE`，`elapsed_client_ms=NULL`，`statement_run.evidence_json IS NULL`，无任何执行证据。
 - 环境区：`MySQL 8.0.46`、实际 sql_mode、`seed=42`、`cloneMethod=LOGICAL`、克隆 100000 行、落地 `dataBytes=8929280` / `indexBytes=5816320`、`tableToPoolRatio=0.0274658203125`、指纹 sha256 非空；Markdown 可一键复制/下载，含批次结论与复现命令 `rehearse --run RH-... --seed 42`。
-- 该批次不采集 MDL/QPS/锁等待（早期无负载测量的运行），`metric_sample` 0 行，时间轴为空态，不展示模拟曲线。
+- 该批次不采集 MDL/QPS/锁等待（早期无负载测量的运行），时间轴为空态，不展示模拟曲线；当时 `metric_sample` 表存在但为 0 行——该死表已由 V2 migration 删除（见 [决策记录](docs/decisions/2026-12-19-metric-sample-drop-and-orphan-reaper.md)），现行曲线数据在 `workloadImpact.series`。
 
 ### 3.3 该次真实运行的输出（RH-20261217-0006）
 
@@ -190,19 +212,21 @@ curl.exe -s http://localhost:18080/api/runs/<runCode>
 
 公开仓库不携带该 run 的 JSON 快照文件；你可以用 §2 的 curl 步骤在本地一次性容器中重新生成同结构报告，或直接参考仓库内保留的另一次真实运行快照 `frontend/public/fixtures/RH-20261217-0020-view.json`（见 §5.1；注意它是 RH-20261217-0020，与本节 RH-20261217-0006 不是同一次运行，数字不可混用）。
 
-AC-4 核验：`GET /api/runs/RH-20261217-0006` 二次拉取与首次终态响应一致；浏览器硬刷新 `/runs/RH-20261217-0006` 不 404 且渲染相同。作者本机当时元数据库为 `change_order=6`、`change_statement=18`（每单 3 行）、`rehearsal_run=6`、`statement_run=12`（成功 run 每单 3 行）、`baseline_snapshot=4`（run 0003–0006）、`metric_sample=0`；全新 clone 的元数据库自增编号会不同，以实际为准。其中 RH-20261217-0001/0002 是开发早期保留的编排级失败记录（无报告），不影响 AC-1～AC-7 的证据。
+AC-4 核验：`GET /api/runs/RH-20261217-0006` 二次拉取与首次终态响应一致；浏览器硬刷新 `/runs/RH-20261217-0006` 不 404 且渲染相同。作者本机当时元数据库为 `change_order=6`、`change_statement=18`（每单 3 行）、`rehearsal_run=6`、`statement_run=12`（成功 run 每单 3 行）、`baseline_snapshot=4`（run 0003–0006）、`metric_sample=0`（V1 时代的历史观察；该表后由 V2 删除，全新库不再有此表）；全新 clone 的元数据库自增编号会不同，以实际为准。其中 RH-20261217-0001/0002 是开发早期保留的编排级失败记录（无报告），不影响 AC-1～AC-7 的证据。
 
 AC-5 核验：0004 与 0005 为同输入连续两次真实运行，#1/#2/#3 结果逐字段一致、指纹相同；每次 run 结束后 `docker ps -a --filter name=rh-run-` 均为空。
 
 ### 3.4 清理
 
 ```powershell
-# 停止应用（Ctrl+C 或结束 mvn 进程）。一次性 rh-run-* 容器由程序 finally 自动销毁。
+# 停止应用（Ctrl+C 或结束 mvn 进程）。正常退出时一次性 rh-run-* / rh-sb-* 容器、
+# rhbench-* 网络与 rh-run-data-* 卷由程序 finally 销毁；
+# 若进程被强杀/断电导致 finally 未执行，重启应用后由孤儿回收器按标签+年龄+run 活性回收（见 §1.3）。
 # 如需彻底关闭依赖：
 docker stop slice-src rehearsal-meta
 ```
 
-不要删除 `rehearsal-meta` 容器，除非你想让 Flyway 与全部运行历史从头初始化；`slice-src` 中的 `orders` 始终是 100000 行且不含 `channel` 列（所有 DDL 只打在一次性克隆容器上）。
+不要删除 `rehearsal-meta` 容器，除非你想让 Flyway 与全部运行历史从头初始化；`slice-src` 中的 `orders` 始终是 100000 行且不含 `channel` 列（所有 DDL 只打在一次性克隆容器上）。回收器不会触碰 `slice-src`、`rehearsal-meta`、`rh-warm-datadir`、`slice-clone-stage` 这些无标签 fixture 资源。
 
 ---
 
@@ -277,5 +301,6 @@ npm.cmd run build      # 先 vue-tsc -b 类型检查，再 vite build
 延伸文档：
 
 - [`docs/design-system.md`](docs/design-system.md)：报告页设计系统与诚实数据表达规范（状态语义、H1–H4 判决、图表口径、`sql_mode` 绑定、无障碍基线）。
+- [`docs/decisions/2026-12-19-metric-sample-drop-and-orphan-reaper.md`](docs/decisions/2026-12-19-metric-sample-drop-and-orphan-reaper.md)：删除死表 `metric_sample` 的定性证据与未来时序落库方案；标签化孤儿回收器的安全模型、审计字段与测试矩阵。
 - [`docs/benchmarks/clone-tax-comparison.md`](docs/benchmarks/clone-tax-comparison.md)：CLONE 共享命名卷直写消除 datadir 搬运税的同机配对实测（`datadirPrepareMs` 9588 → 343 ms，−96.4%），含完整环境指纹、降级实测与被否方案。
 - [`docs/benchmarks/warm-datadir-paired-benchmark.md`](docs/benchmarks/warm-datadir-paired-benchmark.md)：LOGICAL 路径预热 datadir 模板的配对实测（`startContainerMs` 25734 → 5442/5701 ms），含口径边界、模板过期保护与 CLONE→LOGICAL 组合降级验证。

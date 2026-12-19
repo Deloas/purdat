@@ -1,5 +1,6 @@
 package com.maz.rehearsal.clone;
 
+import com.maz.rehearsal.cleanup.RehearsalLabels;
 import com.maz.rehearsal.common.model.DbObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -313,7 +314,10 @@ public class PhysicalCloneProvisioner implements CloneProvisioner {
         // 否则 entrypoint 会走初始化分支；root 口令沿用 donor（req.source().password()）。
         // 共享卷挂到 /var/lib/mysql，真正 datadir 是卷内副本子目录（--datadir）。
         List<String> args = new ArrayList<>(List.of(
-                "run", "-d", "--name", containerName,
+                "run", "-d", "--name", containerName));
+        // 归属标签：硬崩溃后由 OrphanReaper 按标签+年龄+run 存活回收（不按 rh-run- 前缀删除）
+        args.addAll(RehearsalLabels.labelArgs(req.runCode()));
+        args.addAll(List.of(
                 "-p", port + ":3306",
                 "-v", stageVolume + ":" + ClonePaths.MYSQL_DATADIR_MOUNT,
                 req.image(),

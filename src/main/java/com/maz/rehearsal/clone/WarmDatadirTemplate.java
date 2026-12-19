@@ -1,11 +1,13 @@
 package com.maz.rehearsal.clone;
 
+import com.maz.rehearsal.cleanup.RehearsalLabels;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -94,7 +96,12 @@ public class WarmDatadirTemplate {
      */
     public long copyToRunVolume(CloneRequest req, String runVolume) {
         long t0 = System.currentTimeMillis();
-        DockerCli.Result created = docker.run(List.of("volume", "create", runVolume), 60);
+        // 一次性 run 卷打归属标签（区别于无标签 fixture 模板卷 rh-warm-datadir），
+        // 硬崩溃残留时由 OrphanReaper 按标签+年龄+run 存活回收。
+        List<String> volumeArgs = new ArrayList<>(List.of("volume", "create"));
+        volumeArgs.addAll(RehearsalLabels.labelArgs(req.runCode()));
+        volumeArgs.add(runVolume);
+        DockerCli.Result created = docker.run(volumeArgs, 60);
         if (!created.ok()) {
             throw new CloneProvisioner.CloneException("WARM_RUN_VOLUME_CREATE_FAILED",
                     "创建一次性数据卷 " + runVolume + " 失败: " + created.stderr());
@@ -103,12 +110,15 @@ public class WarmDatadirTemplate {
                 "cp -a /template/. /data/",
                 "rm -f /data/auto.cnf /data/mysqld.pid /data/mysql.sock /data/mysql.sock.lock",
                 "rm -f /data/" + MARKER_FILE);
-        DockerCli.Result cp = docker.run(List.of(
-                "run", "--rm",
+        List<String> copyArgs = new ArrayList<>(List.of(
+                "run", "--rm"));
+        copyArgs.addAll(RehearsalLabels.labelArgs(req.runCode()));
+        copyArgs.addAll(List.of(
                 "-v", volumeName(req) + ":/template:ro",
                 "-v", runVolume + ":/data",
                 req.image(),
-                "sh", "-c", script), 180);
+                "sh", "-c", script));
+        DockerCli.Result cp = docker.run(copyArgs, 180);
         if (!cp.ok()) {
             throw new CloneProvisioner.CloneException("WARM_COPY_FAILED",
                     "模板卷复制到 " + runVolume + " 失败: " + cp.stderr());

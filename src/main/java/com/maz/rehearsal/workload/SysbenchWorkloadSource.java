@@ -1,5 +1,6 @@
 package com.maz.rehearsal.workload;
 
+import com.maz.rehearsal.cleanup.RehearsalLabels;
 import com.maz.rehearsal.clone.CloneHandle;
 import com.maz.rehearsal.clone.DockerCli;
 import com.maz.rehearsal.clone.PhysicalCloneProvisioner;
@@ -59,8 +60,12 @@ public class SysbenchWorkloadSource implements WorkloadSource {
 
     @Override
     public Preparation prepare(WorkloadOptions o, CloneHandle handle) {
-        // 1) 自建 bridge（幂等：已存在不报错）
-        DockerCli.Result net = docker.run(List.of("network", "create", o.networkName()), 30);
+        // 1) 自建 bridge（幂等：已存在不报错）。带归属标签供硬崩溃孤儿回收；
+        //    已存在但无标签的旧网络不会被补标签，回收器也不会按名字前缀碰它。
+        List<String> netArgs = new ArrayList<>(List.of("network", "create"));
+        netArgs.addAll(RehearsalLabels.labelArgs(handle.runCode()));
+        netArgs.add(o.networkName());
+        DockerCli.Result net = docker.run(netArgs, 30);
         if (!net.ok() && !net.stderr().contains("already exists")) {
             throw new WorkloadException("NETWORK_CREATE_FAILED",
                     "docker network create " + o.networkName() + " 失败: " + net.stderr());
@@ -230,6 +235,9 @@ public class SysbenchWorkloadSource implements WorkloadSource {
         a.add(o.networkName());
         a.add("--name");
         a.add(timed ? o.containerName() : o.prepareContainerName());
+        // 归属标签（owner/run/created_at）：prepare 与 run 容器都是 --rm 一次性容器，
+        // 被强杀残留时由 OrphanReaper 按标签+年龄+run 存活回收，不按名字前缀删除。
+        a.addAll(RehearsalLabels.labelArgs(o.runCode()));
         if (custom) {
             // 单文件只读挂载；宿主路径统一用正斜杠给 Docker Desktop
             a.add("-v");

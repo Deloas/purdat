@@ -13,7 +13,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 6 张元数据表的唯一读写入口（规格 §2）。
+ * 5 张元数据表的唯一读写入口（规格 §2；原第 6 张 metric_sample 因从未接线，
+ * 已由 V2 migration 删除，决策记录见
+ * docs/decisions/2026-12-19-metric-sample-drop-and-orphan-reaper.md）。
  * JSON 列以 String 写入（MySQL 负责校验）；时间由数据库默认值与显式 Timestamp 双轨。
  */
 @Repository
@@ -238,16 +240,6 @@ public class MetaStore {
                 actualAlgorithm, tableIdBefore, tableIdAfter, evidenceJson, binlogDdlBytes,
                 binlogDmlBytes, lockBlockedMs, mdlPeakQueue, reversibleClass,
                 Timestamp.valueOf(LocalDateTime.now()), statementRunId);
-    }
-
-    // ---------------- metric_sample ----------------
-
-    public void insertMetricSample(long runId, Integer seq, int tOffsetMs, Integer mdlQueueLen,
-                                   java.math.BigDecimal qps, Integer p50, Integer p99,
-                                   Integer threadsRunning) {
-        jdbc.update("INSERT INTO metric_sample(run_id,seq,t_offset_ms,mdl_queue_len,qps,p50_ms,p99_ms,"
-                        + "threads_running) VALUES(?,?,?,?,?,?,?,?)",
-                runId, seq, tOffsetMs, mdlQueueLen, qps, p50, p99, threadsRunning);
     }
 
     private static String truncate(String s, int max) {

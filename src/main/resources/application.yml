@@ -84,6 +84,15 @@ app:
     prepare-timeout-s: 300
     run-timeout-s: 180
   bench-lock-name: db_rehearsal_bench
+  # 硬崩溃（强杀 JVM/断电）后 finally 不会执行，残留 rh-run-* / rh-sb-* / rhbench-*
+  # 及一次性卷由孤儿回收器处理：启动后扫一轮，之后每 5 分钟一轮。
+  # 安全边界：只删带 com.maz.rehearsal.owner=purdat 标签、年龄 > stale-after-ms
+  # 且对应 run 在本进程已不在运行的资源；绝不按名字前缀删除，也不跑全局 docker prune。
+  reaper:
+    enabled: ${ORPHAN_REAPER_ENABLED:true}
+    interval-ms: ${ORPHAN_REAPER_INTERVAL_MS:300000}
+    stale-after-ms: ${ORPHAN_REAPER_STALE_AFTER_MS:1800000}
+    reap-volumes: ${ORPHAN_REAPER_REAP_VOLUMES:true}
 
 logging:
   level:

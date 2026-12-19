@@ -1,5 +1,6 @@
 package com.maz.rehearsal.clone;
 
+import com.maz.rehearsal.cleanup.RehearsalLabels;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -158,8 +159,10 @@ public class DockerCloneProvisioner implements CloneProvisioner {
 
     /** 原始冷启：空匿名卷 + root 口令 + 业务库名，entrypoint 执行 mysqld --initialize（~25s）。 */
     private List<String> coldStartArgs(CloneRequest req, String containerName, int port) {
-        return new ArrayList<>(List.of(
-                "run", "-d", "--name", containerName,
+        List<String> args = new ArrayList<>(List.of(
+                "run", "-d", "--name", containerName));
+        args.addAll(RehearsalLabels.labelArgs(req.runCode()));
+        args.addAll(List.of(
                 "-p", port + ":3306",
                 "-e", "MYSQL_ROOT_PASSWORD=" + req.rootPassword(),
                 "-e", "MYSQL_DATABASE=" + req.schemaName(),
@@ -168,6 +171,7 @@ public class DockerCloneProvisioner implements CloneProvisioner {
                 "--performance-schema=ON",
                 "--local-infile=ON"
         ));
+        return args;
     }
 
     /**
@@ -177,8 +181,10 @@ public class DockerCloneProvisioner implements CloneProvisioner {
      */
     private List<String> warmStartArgs(CloneRequest req, String containerName, int port,
                                        String runVolume, String suffix) {
-        return new ArrayList<>(List.of(
-                "run", "-d", "--name", containerName,
+        List<String> args = new ArrayList<>(List.of(
+                "run", "-d", "--name", containerName));
+        args.addAll(RehearsalLabels.labelArgs(req.runCode()));
+        args.addAll(List.of(
                 "-p", port + ":3306",
                 "-v", runVolume + ":/var/lib/mysql",
                 req.image(),
@@ -188,6 +194,7 @@ public class DockerCloneProvisioner implements CloneProvisioner {
                 // 双保险：复制后已删 auto.cnf，显式唯一 server-id 避免同机标识冲突
                 "--server-id=" + (30000 + Math.floorMod(suffix.hashCode(), 40000))
         ));
+        return args;
     }
 
     /** 预热实例上补建业务库（等价冷启 entrypoint 的 MYSQL_DATABASE 行为），幂等。 */

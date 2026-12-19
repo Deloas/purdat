@@ -25,7 +25,7 @@ class ImpactAnalyzerTest {
                 "SYSBENCH", "img:latest", "rhbench-x", "rh-sb-x", "rh-sb-prep-x",
                 "rh-run-x", 3306, "sb", "pw", "exp3", "oltp_read_write",
                 1, 100_000, 8, 75, 15, 1, 42L, 99,
-                30, 0.9d, 3, 300, 180);
+                30, 0.9d, 3, 300, 180, "RH-TEST");
     }
 
     private Point p(long offset, double qps, int conn, int mdl, int locks) {

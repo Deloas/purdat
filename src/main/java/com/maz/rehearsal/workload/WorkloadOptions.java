@@ -33,7 +33,10 @@ public record WorkloadOptions(
         double recoveryThreshold,
         int recoveryConsecutive,
         int prepareTimeoutS,
-        int runTimeoutS
+        int runTimeoutS,
+        // 资源归属身份：打在 rh-sb-* 容器与 rhbench-* 网络的 com.maz.rehearsal.run 标签上，
+        // 供硬崩溃孤儿回收器判定归属 run（含 repeat 子轮码）
+        String runCode
 ) {
 
     public static WorkloadOptions resolve(AppProperties.Workload d,
@@ -88,7 +91,8 @@ public record WorkloadOptions(
                 recoveryThreshold,
                 recoveryConsecutive,
                 d.prepareTimeoutS(),
-                d.runTimeoutS());
+                d.runTimeoutS(),
+                runCode);
     }
 
     private static String pick(String requestValue, String defaultValue, String fallback) {
